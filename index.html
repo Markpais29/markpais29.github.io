@@ -5,277 +5,427 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Mark Pais</title>
 <meta name="description" content="Mark Pais — astrophysics senior at Michigan State. Lead guitar, lead vocals, and an old projector currently becoming a 3D scanner." />
-<meta name="theme-color" content="#0b0b0c" />
+<meta name="theme-color" content="#008080" />
 <meta property="og:title" content="Mark Pais" />
 <meta property="og:description" content="Astrophysics senior at Michigan State. Lead guitar, lead vocals, and a habit of taking things apart." />
 <meta property="og:type" content="website" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b0b0c'/%3E%3Ctext x='50' y='68' font-family='Helvetica,Arial' font-size='54' font-weight='700' fill='%23ff5c2b' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23008080'/%3E%3Crect x='4' y='6' width='24' height='17' fill='%23c0c0c0' stroke='%23000' stroke-width='2'/%3E%3Crect x='7' y='9' width='18' height='11' fill='%23000080'/%3E%3C/svg%3E" />
 <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
 
-<div class="grain" aria-hidden="true"></div>
-<div class="progress" aria-hidden="true"><span data-progress-bar></span></div>
-<div class="cursor" aria-hidden="true"><span class="cursor__label"></span></div>
-<div class="cursor-ring" aria-hidden="true"></div>
+<!-- ░░ icon sprite ░░ -->
+<svg class="sprite" aria-hidden="true" focusable="false"><defs>
 
-<div class="loader" aria-hidden="true">
-  <div class="loader__inner">
-    <span class="loader__name">MARK PAIS</span>
-    <span class="loader__bar"><i></i></span>
+  <symbol id="ico-computer" viewBox="0 0 32 32">
+    <rect x="3" y="4" width="26" height="19" fill="#c0c0c0" stroke="#000" stroke-width="1"/>
+    <rect x="5" y="6" width="22" height="15" fill="#008080"/>
+    <rect x="6" y="7" width="20" height="2" fill="#00a0a0"/>
+    <rect x="12" y="23" width="8" height="3" fill="#c0c0c0" stroke="#000"/>
+    <rect x="7" y="26" width="18" height="3" fill="#c0c0c0" stroke="#000"/>
+  </symbol>
+
+  <symbol id="ico-note" viewBox="0 0 32 32">
+    <rect x="6" y="3" width="20" height="26" fill="#fff" stroke="#000"/>
+    <rect x="9" y="8" width="14" height="1" fill="#808080"/>
+    <rect x="9" y="12" width="14" height="1" fill="#808080"/>
+    <rect x="9" y="16" width="14" height="1" fill="#808080"/>
+    <rect x="9" y="20" width="9" height="1" fill="#808080"/>
+    <rect x="6" y="3" width="20" height="3" fill="#000080"/>
+  </symbol>
+
+  <symbol id="ico-music" viewBox="0 0 32 32">
+    <rect x="16" y="5" width="2" height="17" fill="#000"/>
+    <rect x="18" y="5" width="7" height="2" fill="#000"/>
+    <rect x="23" y="7" width="2" height="4" fill="#000"/>
+    <rect x="18" y="9" width="5" height="2" fill="#000"/>
+    <rect x="10" y="20" width="8" height="5" fill="#000080"/>
+    <rect x="11" y="21" width="2" height="1" fill="#1084d0"/>
+  </symbol>
+
+  <symbol id="ico-folder" viewBox="0 0 32 32">
+    <rect x="3" y="7" width="11" height="3" fill="#ffd83b" stroke="#000"/>
+    <rect x="3" y="9" width="26" height="17" fill="#ffd83b" stroke="#000"/>
+    <rect x="5" y="12" width="22" height="1" fill="#fff" opacity="0.6"/>
+  </symbol>
+
+  <symbol id="ico-globe" viewBox="0 0 32 32">
+    <circle cx="16" cy="16" r="12" fill="#3b7dd8" stroke="#000"/>
+    <path d="M8 11h6v3h4v3h-5v4h4v4" fill="none" stroke="#2f7a3d" stroke-width="3"/>
+    <path d="M20 9h4v4h-3v3h4" fill="none" stroke="#2f7a3d" stroke-width="3"/>
+    <ellipse cx="16" cy="16" rx="12" ry="5" fill="none" stroke="#000" opacity="0.45"/>
+    <path d="M16 4v24" stroke="#000" opacity="0.45"/>
+  </symbol>
+
+  <symbol id="ico-planet" viewBox="0 0 32 32">
+    <circle cx="16" cy="15" r="8" fill="#e0a35c" stroke="#000"/>
+    <path d="M9 12h14M8 16h16M10 19h12" stroke="#b97f3e"/>
+    <ellipse cx="16" cy="16" rx="14" ry="4.5" fill="none" stroke="#000" stroke-width="1.5" transform="rotate(-18 16 16)"/>
+  </symbol>
+
+  <symbol id="ico-mail" viewBox="0 0 32 32">
+    <rect x="3" y="8" width="26" height="17" fill="#fff" stroke="#000"/>
+    <path d="M3 8l13 10L29 8" fill="none" stroke="#000"/>
+    <path d="M3 25l9-8M29 25l-9-8" fill="none" stroke="#808080"/>
+  </symbol>
+
+  <symbol id="ico-projector" viewBox="0 0 32 32">
+    <rect x="3" y="11" width="14" height="11" fill="#c0c0c0" stroke="#000"/>
+    <circle cx="10" cy="16" r="3" fill="#000080" stroke="#000"/>
+    <path d="M17 13l11-5v16l-11-5z" fill="#ffe9a8" stroke="#000"/>
+    <rect x="5" y="22" width="3" height="2" fill="#808080"/>
+    <rect x="12" y="22" width="3" height="2" fill="#808080"/>
+  </symbol>
+
+  <symbol id="ico-book" viewBox="0 0 32 32">
+    <rect x="4" y="5" width="24" height="22" fill="#a52a2a" stroke="#000"/>
+    <rect x="6" y="7" width="20" height="18" fill="#fff" stroke="#000"/>
+    <rect x="15" y="7" width="2" height="18" fill="#000"/>
+    <rect x="8" y="10" width="5" height="1" fill="#808080"/>
+    <rect x="8" y="13" width="5" height="1" fill="#808080"/>
+    <rect x="19" y="10" width="5" height="1" fill="#808080"/>
+    <rect x="19" y="13" width="5" height="1" fill="#808080"/>
+  </symbol>
+
+  <symbol id="ico-info" viewBox="0 0 32 32">
+    <circle cx="16" cy="16" r="13" fill="#000080" stroke="#000"/>
+    <rect x="14" y="8" width="4" height="4" fill="#fff"/>
+    <rect x="14" y="14" width="4" height="11" fill="#fff"/>
+  </symbol>
+
+</defs></svg>
+
+<!-- ░░ boot splash ░░ -->
+<div class="boot" aria-hidden="true">
+  <div class="boot__inner">
+    <p class="boot__logo">Mark<span>Pais</span>&nbsp;95</p>
+    <p class="boot__sub">Starting Mark Pais&#8230;</p>
   </div>
 </div>
 
-<header class="topbar">
-  <a class="topbar__mark" href="#top" data-cursor="home">
-    <span>MP</span>
-    <em>— mark pais</em>
-  </a>
-  <p class="topbar__meta">East Lansing, MI<br /><span class="clock" data-clock>—</span></p>
-  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">
-    <span class="menu-btn__lines"><i></i><i></i></span>
-    <span class="menu-btn__text"><span data-open>Menu</span><span data-close>Close</span></span>
-  </button>
-</header>
+<!-- ░░ desktop ░░ -->
+<main class="desktop" id="desktop">
 
-<nav class="menu" id="menu" aria-hidden="true">
-  <div class="menu__inner">
-    <ul class="menu__list">
-      <li><a href="#about"><span class="menu__num">01</span><span class="menu__word">About</span></a></li>
-      <li><a href="#things"><span class="menu__num">02</span><span class="menu__word">Things I do</span></a></li>
-      <li><a href="#lab"><span class="menu__num">03</span><span class="menu__word">The lab</span></a></li>
-      <li><a href="#now"><span class="menu__num">04</span><span class="menu__word">Right now</span></a></li>
-      <li><a href="#contact"><span class="menu__num">05</span><span class="menu__word">Say hello</span></a></li>
-    </ul>
-    <div class="menu__side">
-      <p class="label">Elsewhere</p>
-      <a href="https://github.com/Markpais29" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://www.linkedin.com/in/markpais/" target="_blank" rel="noopener">LinkedIn</a>
-      <a href="mailto:itsmarkpais@gmail.com">Email</a>
-    </div>
-  </div>
-</nav>
+  <h1 class="sr-only">Mark Pais — astrophysics senior at Michigan State</h1>
 
-<main id="top">
+  <ul class="icons">
+    <li><button class="icon" data-open="readme">
+      <svg><use href="#ico-computer"/></svg><span>About Me</span></button></li>
+    <li><button class="icon" data-open="music">
+      <svg><use href="#ico-music"/></svg><span>My Music</span></button></li>
+    <li><button class="icon" data-open="projects">
+      <svg><use href="#ico-folder"/></svg><span>Projects</span></button></li>
+    <li><button class="icon" data-open="travel">
+      <svg><use href="#ico-globe"/></svg><span>Travel</span></button></li>
+    <li><button class="icon" data-open="learning">
+      <svg><use href="#ico-book"/></svg><span>Learning</span></button></li>
+    <li><button class="icon" data-open="now">
+      <svg><use href="#ico-note"/></svg><span>NOW.TXT</span></button></li>
+    <li><button class="icon" data-open="contact">
+      <svg><use href="#ico-mail"/></svg><span>Contact</span></button></li>
+  </ul>
 
-  <!-- ░░ HERO ░░ -->
-  <section class="hero">
-    <div class="hero__glow" aria-hidden="true"></div>
-    <div class="hero__top">
-      <p class="label" data-reveal>Senior @ Michigan State · Astrophysics &amp; Data Science</p>
-    </div>
-
-    <h1 class="hero__name" data-split>MARK PAIS</h1>
-
-    <div class="hero__bottom">
-      <p class="hero__tag" data-reveal>
-        I sing, I play <em>lead guitar</em>, and I take things apart to see
-        what <em>pattern</em> is hiding inside.
-      </p>
-      <a class="scroll-cue" href="#about" data-cursor="scroll">
-        <span class="scroll-cue__line" aria-hidden="true"></span>
-        <span>Scroll</span>
-      </a>
-    </div>
-  </section>
-
-  <!-- ░░ MARQUEE ░░ -->
-  <div class="marquee" aria-hidden="true">
-    <div class="marquee__track">
-      <span>Michigan State</span><b>✳</b><span>Astrophysics</span><b>✳</b><span>Lead guitar</span><b>✳</b>
-      <span>N-body simulations</span><b>✳</b><span>Structured light</span><b>✳</b><span>East Lansing</span><b>✳</b>
-      <span>Michigan State</span><b>✳</b><span>Astrophysics</span><b>✳</b><span>Lead guitar</span><b>✳</b>
-      <span>N-body simulations</span><b>✳</b><span>Structured light</span><b>✳</b><span>East Lansing</span><b>✳</b>
-    </div>
-  </div>
-
-  <!-- ░░ ABOUT ░░ -->
-  <section class="section about" id="about">
-    <p class="sticky-label">(01) &mdash; About</p>
-    <div class="about__body">
-      <h2 class="h-lead" data-split>
-        The short version fits on a form. The <em>long</em> version is more fun.
-      </h2>
-      <div class="about__cols">
-        <p data-reveal>
-          I'm a senior at Michigan State studying astrophysics with a data science minor,
-          graduating May 2027, living in East Lansing. That's the form.
-        </p>
-        <p data-reveal>
-          The rest of it: I sang long before I played anything &mdash; ensembles, performances,
-          competitions. Guitar came later and became the thing I reach for when I need to
-          think. Coding and research came later still. I got in by writing to professors
-          until one said yes, then learning the rest on the job.
-        </p>
-        <p data-reveal>
-          Most of what I love has the same shape: something messy and random-looking on the
-          surface with a pattern buried in it, if you sit with it long enough. A solo.
-          A dataset. A projector currently in pieces on my desk.
-        </p>
+  <!-- ── About Me ── -->
+  <section class="window" id="win-readme" data-window data-x="120" data-y="48" data-w="470" hidden>
+    <div class="title-bar" data-drag>
+      <svg class="title-bar__icon"><use href="#ico-computer"/></svg>
+      <h2 class="title-bar__text">About Me</h2>
+      <div class="title-bar__controls">
+        <button type="button" data-min aria-label="Minimize"></button>
+        <button type="button" data-max aria-label="Maximize"></button>
+        <button type="button" data-close aria-label="Close"></button>
       </div>
-      <ul class="facts" data-stagger>
-        <li><span>01</span>Sang before I played</li>
-        <li><span>02</span>A projector on my desk, in pieces</li>
-        <li><span>03</span>Wrote to professors until one said yes</li>
-        <li><span>04</span>One backpack, four shortlisted countries</li>
+    </div>
+    <div class="window__body window__body--paper">
+      <p class="ascii">MARK PAIS<br />=========</p>
+      <p>
+        I'm a senior at Michigan State studying astrophysics with a data science minor,
+        graduating May 2027, living in East Lansing. That's the form.
+      </p>
+      <p>
+        The rest of it: I sang long before I played anything &mdash; ensembles, performances,
+        competitions. Guitar came later and became the thing I reach for when I need to think.
+        Coding and research came later still. I got in by writing to professors until one said
+        yes, then learning the rest on the job.
+      </p>
+      <p>
+        Most of what I love has the same shape: something messy and random-looking on the
+        surface with a pattern buried in it, if you sit with it long enough. A solo. A dataset.
+        A projector currently in pieces on my desk.
+      </p>
+      <hr />
+      <ul class="bullets">
+        <li>Sang before I played</li>
+        <li>A projector on my desk, in pieces</li>
+        <li>Wrote to professors until one said yes</li>
+        <li>One backpack, four shortlisted countries</li>
       </ul>
     </div>
+    <div class="status-bar">
+      <span>4 items</span><span>East Lansing, MI</span>
+    </div>
   </section>
 
-  <!-- ░░ THINGS I DO (horizontal) ░░ -->
-  <section class="things" id="things">
-    <div class="things__head">
-      <p class="sticky-label static">(02) &mdash; Things I do</p>
-      <h2 class="h-big" data-split>OFF THE CLOCK</h2>
-      <p class="things__hint" data-reveal>Keep scrolling &mdash; this part goes sideways &rarr;</p>
+  <!-- ── Music ── -->
+  <section class="window" id="win-music" data-window data-x="210" data-y="120" data-w="420" hidden>
+    <div class="title-bar" data-drag>
+      <svg class="title-bar__icon"><use href="#ico-music"/></svg>
+      <h2 class="title-bar__text">My Music</h2>
+      <div class="title-bar__controls">
+        <button type="button" data-min aria-label="Minimize"></button>
+        <button type="button" data-max aria-label="Maximize"></button>
+        <button type="button" data-close aria-label="Close"></button>
+      </div>
     </div>
-
-    <div class="things__pin" data-pin>
-      <div class="things__viewport">
-        <div class="things__track" data-track>
-        <article class="card" data-card>
-          <span class="card__num">01</span>
-          <h3>Music</h3>
-          <p class="card__kicker">Lead guitar and lead vocals.</p>
-          <p>
-            Years of ensemble singing, performances and competitions before I ever picked up
-            a guitar. Guitar came later and stuck hardest &mdash; most weeks it's the last
-            thing I put down.
-          </p>
-          <span class="card__tag">Voice first, strings second</span>
-          <svg class="card__glyph" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-            <path d="M32 6c6 0 11 4 11 10 0 7-6 9-6 14 0 12 8 12 8 20 0 5-6 8-13 8s-13-3-13-8c0-8 8-8 8-20 0-5-6-7-6-14 0-6 5-10 11-10Z" stroke="currentColor" stroke-width="1.2"/>
-            <circle cx="32" cy="46" r="7" stroke="currentColor" stroke-width="1.2"/>
-            <path d="M32 6v33" stroke="currentColor" stroke-width="1.2"/>
-          </svg>
-        </article>
-
-        <article class="card" data-card>
-          <span class="card__num">02</span>
-          <h3>Building</h3>
-          <p class="card__kicker">An old projector becoming a 3D scanner.</p>
-          <p>
-            Structured light in, point cloud out, scans opened up in Blender. Calibration is
-            the hard part and where most of the time goes, but it's close to producing
-            something I'd actually trust.
-          </p>
-          <span class="card__tag">Currently in pieces</span>
-          <svg class="card__glyph" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-            <rect x="6" y="22" width="24" height="18" rx="3" stroke="currentColor" stroke-width="1.2"/>
-            <circle cx="18" cy="31" r="5" stroke="currentColor" stroke-width="1.2"/>
-            <path d="M30 26 58 14v36L30 38" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
-            <path d="M38 24v18M46 20v26M52 17v30" stroke="currentColor" stroke-width="0.8" opacity="0.6"/>
-          </svg>
-        </article>
-
-        <article class="card" data-card>
-          <span class="card__num">03</span>
-          <h3>Travel</h3>
-          <p class="card__kicker">First solo trip, small budget, order still undecided.</p>
-          <p>
-            Colombia, Mexico, Southeast Asia, Portugal. The shortlist keeps reshuffling
-            depending on the week. The real tiebreaker is which one I can eat my way through
-            on the least money.
-          </p>
-          <span class="card__tag">Four on the shortlist</span>
-          <svg class="card__glyph" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-            <circle cx="32" cy="32" r="22" stroke="currentColor" stroke-width="1.2"/>
-            <path d="M32 10c7 6 7 38 0 44M32 10c-7 6-7 38 0 44M10 32h44" stroke="currentColor" stroke-width="1.2"/>
-            <path d="M14 20c10 6 26 6 36 0M14 44c10-6 26-6 36 0" stroke="currentColor" stroke-width="0.9" opacity="0.7"/>
-          </svg>
-        </article>
-
-        <article class="card" data-card>
-          <span class="card__num">04</span>
-          <h3>Learning</h3>
-          <p class="card__kicker">Came to code and research late.</p>
-          <p>
-            I wrote to professors at MSU until one said yes, then picked up the rest on the
-            job &mdash; Python, simulations, and the parts of astrophysics that don't show up
-            in lectures.
-          </p>
-          <span class="card__tag">Ongoing</span>
-          <svg class="card__glyph" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-            <circle cx="27" cy="27" r="17" stroke="currentColor" stroke-width="1.2"/>
-            <path d="M39 39 56 56" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
-            <path d="M21 22a6 6 0 1 1 8 6c-1.6.8-2 1.8-2 3.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
-            <circle cx="27" cy="36" r="1.3" fill="currentColor"/>
-          </svg>
-        </article>
-
-        <article class="card card--end" data-card>
-          <h3>That's the gist.</h3>
-          <p>Come say hi. I answer everything.</p>
-          <a class="btn" href="#contact" data-magnetic data-cursor="go">Say hello</a>
-        </article>
+    <div class="window__body">
+      <div class="field">
+        <h3>Lead guitar and lead vocals.</h3>
+        <p>
+          Years of ensemble singing, performances and competitions before I ever picked up a
+          guitar. Guitar came later and stuck hardest &mdash; most weeks it's the last thing I
+          put down.
+        </p>
+      </div>
+      <div class="player">
+        <div class="player__screen">
+          <span class="player__marquee">Voice first, strings second &#9835;</span>
+        </div>
+        <div class="player__buttons">
+          <button type="button" class="btn" disabled>&#9198;</button>
+          <button type="button" class="btn" disabled>&#9654;</button>
+          <button type="button" class="btn" disabled>&#9199;</button>
         </div>
       </div>
-      <div class="things__rail" aria-hidden="true">
-        <span class="things__rail-fill" data-rail></span>
+      <p class="hint">A clip goes here once I record one.</p>
+    </div>
+    <div class="status-bar"><span>No media loaded</span><span>&#9835;</span></div>
+  </section>
+
+  <!-- ── Projects (folder) ── -->
+  <section class="window" id="win-projects" data-window data-x="150" data-y="180" data-w="430" hidden>
+    <div class="title-bar" data-drag>
+      <svg class="title-bar__icon"><use href="#ico-folder"/></svg>
+      <h2 class="title-bar__text">Projects</h2>
+      <div class="title-bar__controls">
+        <button type="button" data-min aria-label="Minimize"></button>
+        <button type="button" data-max aria-label="Maximize"></button>
+        <button type="button" data-close aria-label="Close"></button>
       </div>
     </div>
-  </section>
-
-  <!-- ░░ LAB (small research mention) ░░ -->
-  <section class="section lab" id="lab">
-    <p class="sticky-label">(03) &mdash; The lab</p>
-    <div class="lab__body">
-      <p class="label" data-reveal>Also, briefly</p>
-      <p class="lab__line" data-split>
-        I run <em>N-body simulations</em> of planet formation in the Planetary Makerspace Lab at MSU.
-      </p>
-      <p class="lab__note" data-reveal>
-        A few million years of chaos, resolving into something that looks like a solar system.
-        It's a big part of my week &mdash; just not the whole picture.
-      </p>
-    </div>
-  </section>
-
-  <!-- ░░ NOW ░░ -->
-  <section class="section now" id="now">
-    <p class="sticky-label">(04) &mdash; Right now</p>
-    <div class="now__body">
-      <h2 class="h-lead" data-split>What's open on my desk</h2>
-      <ul class="now__list" data-stagger>
-        <li><span class="now__k">Learning</span><span class="now__v">A solo that's taken three weeks so far</span></li>
-        <li><span class="now__k">Teaching myself</span><span class="now__v">Blender, for the scan renders</span></li>
-        <li><span class="now__k">Building</span><span class="now__v">The projector scanner, calibration stage</span></li>
-        <li><span class="now__k">Planning</span><span class="now__v">A solo trip, one backpack, low budget</span></li>
-        <li><span class="now__k">Chasing</span><span class="now__v">Patterns in things that look random</span></li>
+    <div class="window__body window__body--paper">
+      <ul class="filelist">
+        <li><button class="icon icon--sm" data-open="scanner">
+          <svg><use href="#ico-projector"/></svg><span>Scanner</span></button></li>
+        <li><button class="icon icon--sm" data-open="research">
+          <svg><use href="#ico-planet"/></svg><span>N-Body</span></button></li>
       </ul>
     </div>
+    <div class="status-bar"><span>2 object(s)</span><span>Double-click to open</span></div>
   </section>
 
-  <!-- ░░ CONTACT ░░ -->
-  <section class="section contact" id="contact">
-    <p class="sticky-label">(05) &mdash; Say hello</p>
-    <div class="contact__body">
-      <h2 class="h-big" data-split>LET'S TALK</h2>
-      <p class="contact__note" data-reveal>
-        Music, side projects, terrible travel advice, or something you're building &mdash;
-        all welcome.
-      </p>
-      <a class="mail" href="mailto:itsmarkpais@gmail.com" data-magnetic data-cursor="mail">
-        <span>itsmarkpais@gmail.com</span>
-      </a>
-      <div class="contact__links" data-stagger>
-        <a href="https://github.com/Markpais29" target="_blank" rel="noopener">GitHub <i>&#8599;</i></a>
-        <a href="https://www.linkedin.com/in/markpais/" target="_blank" rel="noopener">LinkedIn <i>&#8599;</i></a>
-        <a href="mailto:itsmarkpais@gmail.com">Email <i>&#8599;</i></a>
+  <!-- ── Scanner ── -->
+  <section class="window" id="win-scanner" data-window data-x="260" data-y="230" data-w="440" hidden>
+    <div class="title-bar" data-drag>
+      <svg class="title-bar__icon"><use href="#ico-projector"/></svg>
+      <h2 class="title-bar__text">Scanner</h2>
+      <div class="title-bar__controls">
+        <button type="button" data-min aria-label="Minimize"></button>
+        <button type="button" data-max aria-label="Maximize"></button>
+        <button type="button" data-close aria-label="Close"></button>
       </div>
+    </div>
+    <div class="window__body">
+      <div class="field">
+        <h3>An old projector becoming a 3D scanner.</h3>
+        <p>
+          Structured light in, point cloud out, scans opened up in Blender. Calibration is the
+          hard part and where most of the time goes, but it's close to producing something I'd
+          actually trust.
+        </p>
+      </div>
+      <table class="props">
+        <tr><th scope="row">Status</th><td>Currently in pieces</td></tr>
+        <tr><th scope="row">Method</th><td>Structured light</td></tr>
+        <tr><th scope="row">Output</th><td>Point cloud &rarr; Blender</td></tr>
+      </table>
+    </div>
+    <div class="status-bar"><span>In progress</span><span></span></div>
+  </section>
+
+  <!-- ── Research ── -->
+  <section class="window" id="win-research" data-window data-x="300" data-y="150" data-w="450" hidden>
+    <div class="title-bar" data-drag>
+      <svg class="title-bar__icon"><use href="#ico-planet"/></svg>
+      <h2 class="title-bar__text">N-Body</h2>
+      <div class="title-bar__controls">
+        <button type="button" data-min aria-label="Minimize"></button>
+        <button type="button" data-max aria-label="Maximize"></button>
+        <button type="button" data-close aria-label="Close"></button>
+      </div>
+    </div>
+    <div class="window__body">
+      <div class="field">
+        <h3>N-body simulations of planet formation.</h3>
+        <p>
+          I work in the Planetary Makerspace Lab at MSU. A few million years of chaos,
+          resolving into something that looks like a solar system. It's a big part of my week
+          &mdash; just not the whole picture.
+        </p>
+      </div>
+      <table class="props">
+        <tr><th scope="row">Lab</th><td>Planetary Makerspace, MSU</td></tr>
+        <tr><th scope="row">Field</th><td>Planet formation</td></tr>
+      </table>
+    </div>
+    <div class="status-bar"><span>Running</span><span></span></div>
+  </section>
+
+  <!-- ── Travel ── -->
+  <section class="window" id="win-travel" data-window data-x="330" data-y="200" data-w="420" hidden>
+    <div class="title-bar" data-drag>
+      <svg class="title-bar__icon"><use href="#ico-globe"/></svg>
+      <h2 class="title-bar__text">Travel</h2>
+      <div class="title-bar__controls">
+        <button type="button" data-min aria-label="Minimize"></button>
+        <button type="button" data-max aria-label="Maximize"></button>
+        <button type="button" data-close aria-label="Close"></button>
+      </div>
+    </div>
+    <div class="window__body">
+      <div class="field">
+        <h3>First solo trip, small budget, order still undecided.</h3>
+        <p>
+          Colombia, Mexico, Southeast Asia, Portugal. The shortlist keeps reshuffling depending
+          on the week. The real tiebreaker is which one I can eat my way through on the least
+          money.
+        </p>
+      </div>
+      <ul class="bullets bullets--check">
+        <li>Colombia</li><li>Mexico</li><li>Southeast Asia</li><li>Portugal</li>
+      </ul>
+    </div>
+    <div class="status-bar"><span>4 on the shortlist</span><span>Not booked</span></div>
+  </section>
+
+  <!-- ── Learning ── -->
+  <section class="window" id="win-learning" data-window data-x="190" data-y="260" data-w="430" hidden>
+    <div class="title-bar" data-drag>
+      <svg class="title-bar__icon"><use href="#ico-book"/></svg>
+      <h2 class="title-bar__text">Learning</h2>
+      <div class="title-bar__controls">
+        <button type="button" data-min aria-label="Minimize"></button>
+        <button type="button" data-max aria-label="Maximize"></button>
+        <button type="button" data-close aria-label="Close"></button>
+      </div>
+    </div>
+    <div class="window__body">
+      <div class="field">
+        <h3>Came to code and research late.</h3>
+        <p>
+          I wrote to professors at MSU until one said yes, then picked up the rest on the job
+          &mdash; Python, simulations, and the parts of astrophysics that don't show up in
+          lectures.
+        </p>
+      </div>
+    </div>
+    <div class="status-bar"><span>Ongoing</span><span></span></div>
+  </section>
+
+  <!-- ── NOW.TXT ── -->
+  <section class="window" id="win-now" data-window data-x="380" data-y="90" data-w="400" hidden>
+    <div class="title-bar" data-drag>
+      <svg class="title-bar__icon"><use href="#ico-note"/></svg>
+      <h2 class="title-bar__text">NOW.TXT &mdash; Notepad</h2>
+      <div class="title-bar__controls">
+        <button type="button" data-min aria-label="Minimize"></button>
+        <button type="button" data-max aria-label="Maximize"></button>
+        <button type="button" data-close aria-label="Close"></button>
+      </div>
+    </div>
+    <div class="menu-strip"><span>File</span><span>Edit</span><span>Search</span><span>Help</span></div>
+    <div class="window__body window__body--paper">
+      <pre class="txt">Learning .......... a solo that's taken three weeks so far
+Building .......... the projector scanner, calibration stage
+Teaching myself ... Blender, for the scan renders
+Planning .......... a solo trip, one backpack, low budget
+Chasing ........... patterns in things that look random</pre>
+    </div>
+    <div class="status-bar"><span>Ln 5, Col 1</span><span></span></div>
+  </section>
+
+  <!-- ── Contact ── -->
+  <section class="window" id="win-contact" data-window data-x="250" data-y="140" data-w="400" hidden>
+    <div class="title-bar" data-drag>
+      <svg class="title-bar__icon"><use href="#ico-mail"/></svg>
+      <h2 class="title-bar__text">Contact</h2>
+      <div class="title-bar__controls">
+        <button type="button" data-min aria-label="Minimize"></button>
+        <button type="button" data-max aria-label="Maximize"></button>
+        <button type="button" data-close aria-label="Close"></button>
+      </div>
+    </div>
+    <div class="window__body">
+      <p>Music, side projects, terrible travel advice, or something you're building &mdash; all
+        welcome. I answer everything.</p>
+      <div class="links">
+        <a class="btn btn--wide" href="mailto:itsmarkpais@gmail.com">
+          <svg class="btn__ico"><use href="#ico-mail"/></svg>itsmarkpais@gmail.com</a>
+        <a class="btn btn--wide" href="https://github.com/Markpais29" target="_blank" rel="noopener">
+          <svg class="btn__ico"><use href="#ico-folder"/></svg>github.com/Markpais29</a>
+        <a class="btn btn--wide" href="https://www.linkedin.com/in/markpais/" target="_blank" rel="noopener">
+          <svg class="btn__ico"><use href="#ico-computer"/></svg>linkedin.com/in/markpais</a>
+      </div>
+    </div>
+    <div class="status-bar"><span>3 link(s)</span><span></span></div>
+  </section>
+
+  <!-- ── About this site (dialog) ── -->
+  <section class="window window--dialog" id="win-about" data-window data-x="300" data-y="220" data-w="380" hidden>
+    <div class="title-bar" data-drag>
+      <svg class="title-bar__icon"><use href="#ico-info"/></svg>
+      <h2 class="title-bar__text">About This Site</h2>
+      <div class="title-bar__controls">
+        <button type="button" data-close aria-label="Close"></button>
+      </div>
+    </div>
+    <div class="window__body">
+      <div class="dialog__row">
+        <svg class="dialog__ico"><use href="#ico-info"/></svg>
+        <div>
+          <p><strong>Mark Pais</strong><br />Personal site, built by hand.</p>
+          <p class="small">No frameworks. Three files. Every icon drawn as pixel art.</p>
+        </div>
+      </div>
+      <div class="dialog__actions"><button type="button" class="btn" data-close>OK</button></div>
     </div>
   </section>
 
 </main>
 
-<footer class="footer">
-  <p>&copy; <span data-year>2026</span> Mark Pais</p>
-  <p>Built in East Lansing, MI &mdash; with a guitar within reach</p>
-  <a href="#top" data-cursor="up">Back to top &uarr;</a>
-</footer>
+<!-- ░░ taskbar ░░ -->
+<div class="taskbar">
+  <button class="start-btn" type="button" aria-expanded="false" aria-controls="start-menu">
+    <span class="start-btn__logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Start
+  </button>
+  <div class="taskbar__items" id="tasks"></div>
+  <div class="tray"><span class="clock" data-clock>--:--</span></div>
+</div>
+
+<!-- ░░ start menu ░░ -->
+<div class="start-menu" id="start-menu" hidden>
+  <div class="start-menu__rail"><span>Mark Pais 95</span></div>
+  <ul class="start-menu__list">
+    <li><button type="button" data-open="readme"><svg><use href="#ico-computer"/></svg>About Me</button></li>
+    <li><button type="button" data-open="projects"><svg><use href="#ico-folder"/></svg>Projects</button></li>
+    <li><button type="button" data-open="now"><svg><use href="#ico-note"/></svg>NOW.TXT</button></li>
+    <li class="sep"></li>
+    <li><a href="https://github.com/Markpais29" target="_blank" rel="noopener"><svg><use href="#ico-folder"/></svg>GitHub</a></li>
+    <li><a href="https://www.linkedin.com/in/markpais/" target="_blank" rel="noopener"><svg><use href="#ico-computer"/></svg>LinkedIn</a></li>
+    <li><a href="mailto:itsmarkpais@gmail.com"><svg><use href="#ico-mail"/></svg>Email Me</a></li>
+    <li class="sep"></li>
+    <li><button type="button" data-open="about"><svg><use href="#ico-info"/></svg>About This Site</button></li>
+  </ul>
+</div>
 
 <script src="script.js" defer></script>
 </body>
