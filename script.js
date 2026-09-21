@@ -21,69 +21,71 @@
     requestAnimationFrame(tick);
   })();
 
-  /* ── smooth scroll (desktop pointer only) ──────────────────── */
+  /* ── scrolling ───────────────────────────────────────────────
+     Trackpads already emit pixel-level inertial momentum, so we stay
+     out of their way: no easing on top of theirs, and no non-passive
+     wheel listener (one alone would force every scroll off the
+     compositor and onto the main thread). Only a classic mouse wheel,
+     which really does arrive in coarse steps, gets eased.          */
 
-  var smooth = null;
+  var docMax = 1;
+  function refreshMetrics() {
+    docMax = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  }
+  refreshMetrics();
 
-  if (fine && !reduced) {
-    smooth = {
-      target: window.scrollY,
-      current: window.scrollY,
-      velocity: 0,
-      running: false,
-      lock: false
-    };
+  var wheelEase = null;
+  var menuLocked = false;
 
-    var maxScroll = function () {
-      return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-    };
+  function wheelKind(e) {
+    if (e.deltaMode !== 0) return "mouse";
+    var d = Math.abs(e.deltaY);
+    if (!d) return null;
+    if (d < 50 || e.deltaY % 1 !== 0) return "trackpad";
+    return "mouse";
+  }
+
+  function easeMouseWheel() {
+    wheelEase = { target: window.scrollY, current: window.scrollY, running: false };
 
     window.addEventListener("wheel", function (e) {
-      if (smooth.lock || e.ctrlKey) return;
+      if (menuLocked || e.ctrlKey) return;
+      if (wheelKind(e) !== "mouse") { wheelEase.running = false; return; }
       e.preventDefault();
       var delta = e.deltaY;
       if (e.deltaMode === 1) delta *= 16;
       else if (e.deltaMode === 2) delta *= window.innerHeight;
-      smooth.target = clamp(smooth.target + delta, 0, maxScroll());
-      smooth.running = true;
+      var from = wheelEase.running ? wheelEase.target : window.scrollY;
+      if (!wheelEase.running) wheelEase.current = window.scrollY;
+      wheelEase.target = clamp(from + delta, 0, docMax);
+      wheelEase.running = true;
     }, { passive: false });
 
-    // keyboard / scrollbar / anything native: resync so we never fight the browser
-    window.addEventListener("scroll", function () {
-      if (!smooth.running) {
-        smooth.target = window.scrollY;
-        smooth.current = window.scrollY;
-      }
-    }, { passive: true });
-
-    window.addEventListener("resize", function () {
-      smooth.target = clamp(smooth.target, 0, maxScroll());
-    });
-
     onFrame(function () {
-      if (!smooth.running) { smooth.velocity *= 0.9; return; }
-      var next = smooth.current + (smooth.target - smooth.current) * 0.12;
-      smooth.velocity = next - smooth.current;
-      smooth.current = next;
-      if (Math.abs(smooth.target - smooth.current) < 0.35) {
-        smooth.current = smooth.target;
-        smooth.running = false;
+      if (!wheelEase.running) return;
+      var next = wheelEase.current + (wheelEase.target - wheelEase.current) * 0.18;
+      if (Math.abs(wheelEase.target - next) < 0.5) {
+        next = wheelEase.target;
+        wheelEase.running = false;
       }
-      window.scrollTo(0, smooth.current);
+      wheelEase.current = next;
+      window.scrollTo(0, next);
     });
+  }
+
+  if (fine && !reduced) {
+    var sniff = function (e) {
+      if (wheelKind(e) !== "mouse") return;
+      window.removeEventListener("wheel", sniff);
+      easeMouseWheel();
+    };
+    window.addEventListener("wheel", sniff, { passive: true });
   }
 
   function scrollToY(y) {
-    y = clamp(y, 0, Math.max(0, document.documentElement.scrollHeight - window.innerHeight));
-    if (smooth) {
-      smooth.target = y;
-      smooth.running = true;
-    } else {
-      window.scrollTo({ top: y, behavior: reduced ? "auto" : "smooth" });
-    }
+    if (wheelEase) wheelEase.running = false;
+    window.scrollTo({ top: clamp(y, 0, docMax), behavior: reduced ? "auto" : "smooth" });
   }
-
-  function scrollVelocity() { return smooth ? smooth.velocity : 0; }
 
   /* ── split headings into masked words ──────────────────────── */
 
@@ -156,12 +158,18 @@
   var pin = document.querySelector("[data-pin]");
   var track = document.querySelector("[data-track]");
   var things = document.querySelector(".things");
+  var rail = document.querySelector("[data-rail]");
   var pinned = false;
   var travel = 0;
-  var eased = 0;
+  var pinTop = 0;
+  var pinRange = 1;
+  var cards = [];
 
+  // All layout reads happen here, never in the frame loop.
   function layoutPin() {
+    refreshMetrics();
     if (!pin || !track || !things) return;
+    cards = [].slice.call(document.querySelectorAll("[data-card]"));
     var wide = window.matchMedia("(min-width: 900px)").matches && !reduced;
 
     if (!wide) {
@@ -169,7 +177,7 @@
       things.style.height = "";
       track.style.transform = "";
       pin.classList.remove("is-pinned");
-      document.querySelectorAll("[data-card]").forEach(function (c) { c.classList.add("is-in"); });
+      cards.forEach(function (c) { c.classList.add("is-in"); });
       return;
     }
 
@@ -179,31 +187,39 @@
     travel = Math.max(0, track.scrollWidth - window.innerWidth);
     // extra viewport height so the last card gets a beat before the section releases
     things.style.height = (window.innerHeight + travel + window.innerHeight * 0.35) + "px";
-    eased = 0;
+    pinTop = things.offsetTop;
+    pinRange = Math.max(1, things.offsetHeight - window.innerHeight);
+    cards.forEach(function (c) { c.left = c.offsetLeft; });
+    refreshMetrics();
   }
 
-  var rail = document.querySelector("[data-rail]");
+  var lastProgress = -1;
+  var allCardsShown = false;
 
-  function updatePin() {
-    if (!pinned || !pin || !track) return;
-    var rect = things.getBoundingClientRect();
-    var total = things.offsetHeight - window.innerHeight;
-    var progress = clamp(-rect.top / total, 0, 1);
+  function updatePin(y) {
+    if (!pinned) return;
+    var progress = clamp((y - pinTop) / pinRange, 0, 1);
+    if (Math.abs(progress - lastProgress) < 0.0004) return;
+    lastProgress = progress;
+
     var x = -progress * travel;
-    if (rail) rail.style.transform = "scaleX(" + progress.toFixed(4) + ")";
-    eased += (x - eased) * 0.14;
-    if (Math.abs(x - eased) < 0.2) eased = x;
-    track.style.transform = "translate3d(" + eased.toFixed(2) + "px,0,0)";
+    track.style.transform = "translate3d(" + x.toFixed(1) + "px,0,0)";
+    if (rail) rail.style.transform = "scaleX(" + progress.toFixed(3) + ")";
 
-    // reveal cards as they enter the viewport horizontally
-    document.querySelectorAll("[data-card]").forEach(function (card) {
-      if (card.classList.contains("is-in")) return;
-      if (card.getBoundingClientRect().left < window.innerWidth * 0.92) card.classList.add("is-in");
-    });
+    if (allCardsShown) return;
+    var edge = window.innerWidth * 0.92;
+    var pending = 0;
+    for (var i = 0; i < cards.length; i++) {
+      if (cards[i].shown) continue;
+      if (cards[i].left + x < edge) {
+        cards[i].classList.add("is-in");
+        cards[i].shown = true;
+      } else pending++;
+    }
+    allCardsShown = pending === 0;
   }
 
   layoutPin();
-  onFrame(updatePin);
 
   var resizeTimer;
   window.addEventListener("resize", function () {
@@ -211,48 +227,72 @@
     resizeTimer = setTimeout(layoutPin, 150);
   });
 
-  if (!window.matchMedia("(min-width: 900px)").matches || reduced) {
-    document.querySelectorAll("[data-card]").forEach(function (c) { c.classList.add("is-in"); });
-  }
-
   /* ── hero parallax, marquee velocity, progress, nav hiding ─── */
 
   var heroName = document.querySelector(".hero__name");
   var marquee = document.querySelector(".marquee__track");
   var progressBar = document.querySelector("[data-progress-bar]");
   var lastDir = 1;
-  var lastY = window.scrollY;
+  var lastNavY = window.scrollY;
+  var prevY = window.scrollY;
+  var heroWasVisible = true;
+  var lastPct = -1;
+  var lastHeroP = -1;
+  var lastDur = -1;
+  var navHidden = false;
 
   if (!reduced) {
     onFrame(function () {
       var y = window.scrollY;
-      var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      if (y === prevY) return;          // nothing moved: do no work at all
+      var velocity = y - prevY;
+      prevY = y;
 
+      updatePin(y);
+
+      // Every write below is guarded: an unchanged value costs a style
+      // recalc for nothing, 60 times a second.
       if (progressBar) {
-        progressBar.style.transform = "scaleX(" + (y / max).toFixed(4) + ")";
+        var pct = Math.round((y / docMax) * 1000) / 1000;
+        if (pct !== lastPct) {
+          progressBar.style.transform = "scaleX(" + pct + ")";
+          lastPct = pct;
+        }
       }
 
-      if (Math.abs(y - lastY) > 4) {
-        var down = y > lastY;
-        document.body.classList.toggle("nav-hidden", down && y > window.innerHeight * 0.6);
-        lastY = y;
+      if (Math.abs(y - lastNavY) > 4) {
+        var hide = y > lastNavY && y > window.innerHeight * 0.6;
+        if (hide !== navHidden) {
+          document.body.classList.toggle("nav-hidden", hide);
+          navHidden = hide;
+        }
+        lastNavY = y;
       }
 
-      if (heroName && y < window.innerHeight * 1.2) {
-        var p = clamp(y / window.innerHeight, 0, 1);
-        heroName.style.transform = "translate3d(0," + (-p * 14) + "%,0)";
-        heroName.style.opacity = String(1 - p * 0.72);
+      var heroVisible = y < window.innerHeight * 1.2;
+      if (heroName && (heroVisible || heroWasVisible)) {
+        var p = Math.round(clamp(y / window.innerHeight, 0, 1) * 500) / 500;
+        if (p !== lastHeroP) {
+          heroName.style.transform = "translate3d(0," + (-p * 14) + "%,0)";
+          heroName.style.opacity = String(1 - p * 0.72);
+          lastHeroP = p;
+        }
+        heroWasVisible = heroVisible;
       }
 
       if (marquee) {
-        var v = scrollVelocity();
-        var dir = v < -0.4 ? -1 : v > 0.4 ? 1 : lastDir;
+        var dir = velocity < -0.4 ? -1 : velocity > 0.4 ? 1 : lastDir;
         if (dir !== lastDir) {
           marquee.style.animationDirection = dir === 1 ? "normal" : "reverse";
           lastDir = dir;
         }
-        var boost = clamp(Math.abs(v) / 26, 0, 2.6);
-        marquee.style.animationDuration = (34 / (1 + boost)).toFixed(2) + "s";
+        // quantised hard: restyling a 24-span marquee every frame is not free
+        var boost = clamp(Math.abs(velocity) / 26, 0, 2.6);
+        var dur = Math.round((34 / (1 + boost)) * 4) / 4;
+        if (dur !== lastDur) {
+          marquee.style.animationDuration = dur + "s";
+          lastDur = dur;
+        }
       }
     });
   }
@@ -266,7 +306,7 @@
     document.body.classList.toggle("menu-open", open);
     if (menuBtn) menuBtn.setAttribute("aria-expanded", String(open));
     if (menu) menu.setAttribute("aria-hidden", String(!open));
-    if (smooth) smooth.lock = open;
+    menuLocked = open;
   }
 
   if (menuBtn) {
