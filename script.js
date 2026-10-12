@@ -1,288 +1,129 @@
-/* ─────────────────────────────────────────────
-   Mark Pais 95 — window manager. No dependencies.
-   ───────────────────────────────────────────── */
-
+/* Mark Pais — the elevator. No dependencies. */
 (function () {
   "use strict";
 
-  var desktop = document.getElementById("desktop");
-  var tasks = document.getElementById("tasks");
-  var startBtn = document.querySelector(".start-btn");
-  var startMenu = document.getElementById("start-menu");
-  var mobile = function () { return window.matchMedia("(max-width: 720px)").matches; };
-  var touch = function () { return window.matchMedia("(hover: none), (pointer: coarse)").matches; };
+  var root = document.documentElement;
+  root.classList.add("js");
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  var z = 10;
-  var windows = {};
+  /* ── the floor dial follows the scroll ─────────────────────── */
 
-  /* ── register every window ─────────────────────────────────── */
-
-  [].forEach.call(document.querySelectorAll("[data-window]"), function (el) {
-    var id = el.id.replace(/^win-/, "");
-    windows[id] = {
-      id: id,
-      el: el,
-      title: el.querySelector(".title-bar__text").textContent.trim(),
-      iconHref: (el.querySelector(".title-bar__icon use") || {}).getAttribute
-        ? el.querySelector(".title-bar__icon use").getAttribute("href")
-        : "#ico-computer",
-      task: null,
-      open: false,
-      maximised: false,
-      placed: false
-    };
+  var floors = [].slice.call(document.querySelectorAll("[data-floor]"));
+  var links = [].slice.call(document.querySelectorAll(".dial__floors a"));
+  var needle = document.querySelector(".dial__needle");
+  var readout = document.querySelector("[data-readout]");
+  var angles = links.map(function (a) {
+    return parseFloat(a.parentNode.style.getPropertyValue("--a")) || 0;
   });
 
-  function place(w) {
-    if (w.placed || mobile()) return;
-    var el = w.el;
-    var x = parseInt(el.dataset.x || "80", 10);
-    var y = parseInt(el.dataset.y || "60", 10);
-    var width = parseInt(el.dataset.w || "420", 10);
+  var tops = [];
+  var docH = 0;
+  var lastFloor = -1;
+  var lastAngle = null;
+  var queued = false;
 
-    // keep the window on screen on smaller desktops
-    var maxX = Math.max(8, desktop.clientWidth - width - 8);
-    var maxY = Math.max(8, desktop.clientHeight - 200);
-    el.style.width = Math.min(width, desktop.clientWidth - 16) + "px";
-    el.style.left = Math.min(x, maxX) + "px";
-    el.style.top = Math.min(y, maxY) + "px";
-    w.placed = true;
+  // all layout reads live here, never in the scroll path
+  function measure() {
+    tops = floors.map(function (f) { return f.getBoundingClientRect().top + window.scrollY; });
+    docH = document.documentElement.scrollHeight;
+    update();
   }
 
-  function focusWindow(w) {
-    Object.keys(windows).forEach(function (k) {
-      windows[k].el.classList.toggle("is-active", k === w.id);
-      if (windows[k].task) windows[k].task.classList.toggle("is-active", k === w.id);
-    });
-    w.el.style.zIndex = ++z;
-  }
+  function update() {
+    queued = false;
+    if (!tops.length) return;
+    var probe = window.scrollY + window.innerHeight * 0.4;
+    var i = 0;
+    while (i < tops.length - 1 && probe >= tops[i + 1]) i++;
 
-  function openWindow(id) {
-    var w = windows[id];
-    if (!w) return;
-    place(w);
-    w.el.hidden = false;
-    w.open = true;
-    if (!w.task) addTask(w);
-    w.task.hidden = false;
-    focusWindow(w);
-    closeStart();
-  }
+    var atBottom = window.scrollY + window.innerHeight >= docH - 4;
+    if (atBottom) i = tops.length - 1;
 
-  function closeWindow(w) {
-    w.el.hidden = true;
-    w.open = false;
-    if (w.task) { w.task.remove(); w.task = null; }
-    focusTopmost();
-  }
+    var start = tops[i];
+    var end = i < tops.length - 1 ? tops[i + 1] : docH;
+    var f = atBottom ? 0 : Math.min(1, Math.max(0, (probe - start) / (end - start)));
+    var next = i < angles.length - 1 ? angles[i + 1] : angles[i];
+    var angle = Math.round((angles[i] + (next - angles[i]) * f) * 10) / 10;
 
-  function minimise(w) {
-    w.el.hidden = true;
-    if (w.task) w.task.classList.remove("is-active");
-    focusTopmost();
-  }
-
-  function toggleMax(w) {
-    if (mobile()) return;
-    w.maximised = !w.maximised;
-    var el = w.el;
-    if (w.maximised) {
-      w.restore = { left: el.style.left, top: el.style.top, width: el.style.width };
-      el.style.left = "0px";
-      el.style.top = "0px";
-      el.style.width = desktop.clientWidth + "px";
-      el.style.height = desktop.clientHeight + "px";
-    } else {
-      el.style.left = w.restore.left;
-      el.style.top = w.restore.top;
-      el.style.width = w.restore.width;
-      el.style.height = "";
+    if (angle !== lastAngle) {
+      needle.style.setProperty("--needle", angle + "deg");
+      lastAngle = angle;
     }
-  }
-
-  function focusTopmost() {
-    var best = null;
-    Object.keys(windows).forEach(function (k) {
-      var w = windows[k];
-      if (w.el.hidden) return;
-      if (!best || +w.el.style.zIndex > +best.el.style.zIndex) best = w;
-    });
-    if (best) focusWindow(best);
-  }
-
-  /* ── taskbar ───────────────────────────────────────────────── */
-
-  function addTask(w) {
-    var b = document.createElement("button");
-    b.type = "button";
-    b.className = "task";
-    b.innerHTML =
-      '<svg aria-hidden="true"><use href="' + w.iconHref + '"></use></svg><span></span>';
-    b.querySelector("span").textContent = w.title;
-    b.addEventListener("click", function () {
-      if (w.el.hidden) { w.el.hidden = false; focusWindow(w); }
-      else if (w.el.classList.contains("is-active")) minimise(w);
-      else focusWindow(w);
-    });
-    tasks.appendChild(b);
-    w.task = b;
-  }
-
-  /* ── window chrome events ──────────────────────────────────── */
-
-  Object.keys(windows).forEach(function (k) {
-    var w = windows[k];
-
-    w.el.addEventListener("mousedown", function () { focusWindow(w); });
-    w.el.addEventListener("focusin", function () { focusWindow(w); });
-
-    var close = w.el.querySelectorAll("[data-close]");
-    [].forEach.call(close, function (b) {
-      b.addEventListener("click", function (e) { e.stopPropagation(); closeWindow(w); });
-    });
-    var min = w.el.querySelector("[data-min]");
-    if (min) min.addEventListener("click", function (e) { e.stopPropagation(); minimise(w); });
-    var max = w.el.querySelector("[data-max]");
-    if (max) max.addEventListener("click", function (e) { e.stopPropagation(); toggleMax(w); });
-
-    var bar = w.el.querySelector("[data-drag]");
-    if (bar) {
-      bar.addEventListener("dblclick", function (e) {
-        if (e.target.closest("button")) return;
-        toggleMax(w);
+    if (i !== lastFloor) {
+      links.forEach(function (a, k) {
+        if (k === i) a.setAttribute("aria-current", "location");
+        else a.removeAttribute("aria-current");
       });
-      dragify(w, bar);
-    }
-  });
-
-  /* ── dragging ──────────────────────────────────────────────── */
-
-  function dragify(w, handle) {
-    handle.addEventListener("pointerdown", function (e) {
-      if (mobile() || w.maximised) return;
-      if (e.target.closest("button")) return;
-      if (e.button !== 0) return;
-
-      var rect = w.el.getBoundingClientRect();
-      var offX = e.clientX - rect.left;
-      var offY = e.clientY - rect.top;
-      focusWindow(w);
-      handle.setPointerCapture(e.pointerId);
-
-      function move(ev) {
-        var x = ev.clientX - offX;
-        var y = ev.clientY - offY;
-        // keep the title bar reachable
-        x = Math.max(-rect.width + 80, Math.min(x, desktop.clientWidth - 60));
-        y = Math.max(0, Math.min(y, desktop.clientHeight - 24));
-        w.el.style.left = x + "px";
-        w.el.style.top = y + "px";
+      readout.textContent = floors[i].getAttribute("data-name");
+      if (lastFloor !== -1 && !reduced) {
+        readout.classList.add("ding");
+        setTimeout(function () { readout.classList.remove("ding"); }, 60);
       }
-      function up(ev) {
-        handle.releasePointerCapture(ev.pointerId);
-        handle.removeEventListener("pointermove", move);
-        handle.removeEventListener("pointerup", up);
-      }
-      handle.addEventListener("pointermove", move);
-      handle.addEventListener("pointerup", up);
-      e.preventDefault();
-    });
-  }
-
-  /* ── icons ─────────────────────────────────────────────────── */
-
-  [].forEach.call(document.querySelectorAll("[data-open]"), function (btn) {
-    var id = btn.getAttribute("data-open");
-
-    // Double-click to open is the authentic gesture, but it's miserable on a
-    // touchscreen — there, one tap opens.
-    if (btn.classList.contains("icon")) {
-      btn.addEventListener("click", function (e) {
-        if (touch()) { openWindow(id); return; }
-        if (e.detail > 1) return;
-        select(btn);
-      });
-      btn.addEventListener("dblclick", function () { openWindow(id); });
-      btn.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openWindow(id); }
-      });
-    } else {
-      btn.addEventListener("click", function () { openWindow(id); });
+      lastFloor = i;
     }
-  });
-
-  function select(btn) {
-    [].forEach.call(document.querySelectorAll(".icon"), function (i) {
-      i.classList.toggle("is-selected", i === btn);
-    });
   }
 
-  desktop.addEventListener("mousedown", function (e) {
-    if (e.target === desktop || e.target.closest(".icons") === null) {
-      if (!e.target.closest(".icon")) select(null);
-    }
-  });
+  window.addEventListener("scroll", function () {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(update);
+  }, { passive: true });
 
-  /* ── start menu ────────────────────────────────────────────── */
-
-  function closeStart() {
-    startMenu.hidden = true;
-    startBtn.setAttribute("aria-expanded", "false");
-  }
-  startBtn.addEventListener("click", function (e) {
-    e.stopPropagation();
-    var open = startMenu.hidden;
-    startMenu.hidden = !open;
-    startBtn.setAttribute("aria-expanded", String(open));
-  });
-  document.addEventListener("click", function (e) {
-    if (!startMenu.hidden && !e.target.closest(".start-menu") && !e.target.closest(".start-btn")) {
-      closeStart();
-    }
-  });
-  document.addEventListener("keydown", function (e) {
-    if (e.key !== "Escape") return;
-    if (!startMenu.hidden) { closeStart(); return; }
-    var top = document.querySelector(".window.is-active");
-    if (top && !top.hidden) closeWindow(windows[top.id.replace(/^win-/, "")]);
-  });
-
-  /* ── clock ─────────────────────────────────────────────────── */
-
-  var clock = document.querySelector("[data-clock]");
-  function tick() {
-    if (!clock) return;
-    try {
-      clock.textContent = new Intl.DateTimeFormat("en-US", {
-        timeZone: "America/Detroit", hour: "numeric", minute: "2-digit"
-      }).format(new Date());
-    } catch (err) { clock.textContent = ""; }
-  }
-  tick();
-  setInterval(tick, 20000);
-
-  /* ── reflow on resize ──────────────────────────────────────── */
-
-  var t;
+  var resizeTimer;
   window.addEventListener("resize", function () {
-    clearTimeout(t);
-    t = setTimeout(function () {
-      Object.keys(windows).forEach(function (k) {
-        var w = windows[k];
-        if (mobile() || !w.placed || w.maximised) return;
-        var el = w.el;
-        var left = parseInt(el.style.left, 10) || 0;
-        var top = parseInt(el.style.top, 10) || 0;
-        el.style.left = Math.min(left, Math.max(8, desktop.clientWidth - 120)) + "px";
-        el.style.top = Math.min(top, Math.max(8, desktop.clientHeight - 40)) + "px";
-      });
-    }, 150);
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(measure, 150);
   });
+  window.addEventListener("load", measure);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+  measure();
 
-  /* ── open the front door ───────────────────────────────────────
-     On a phone a window covers the whole screen, so opening one on
-     load would hide the icons entirely. There, the desktop is the
-     landing page.                                                 */
+  /* ── ambient motion only runs on floors in view ────────────── */
 
-  if (!mobile()) openWindow("readme");
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { e.target.classList.toggle("is-on", e.isIntersecting); });
+    }, { rootMargin: "120px 0px" });
+    floors.forEach(function (f) { io.observe(f); });
+  } else {
+    floors.forEach(function (f) { f.classList.add("is-on"); });
+  }
+
+  // SMIL orbits don't honour reduced motion on their own
+  if (reduced) {
+    [].forEach.call(document.querySelectorAll(".orrery svg"), function (s) {
+      if (s.pauseAnimations) s.pauseAnimations();
+    });
+  }
+
+  /* ── copy the email address ────────────────────────────────── */
+
+  var copyBtn = document.getElementById("copy-email");
+  if (copyBtn) {
+    copyBtn.addEventListener("click", function () {
+      var text = copyBtn.getAttribute("data-copy");
+      var done = function () {
+        copyBtn.textContent = "Copied";
+        setTimeout(function () { copyBtn.textContent = "Copy"; }, 1800);
+      };
+      var fallback = function () {
+        var addr = document.querySelector(".email__addr");
+        var range = document.createRange();
+        range.selectNodeContents(addr);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        copyBtn.textContent = "Selected";
+        setTimeout(function () { copyBtn.textContent = "Copy"; }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, fallback);
+      } else {
+        fallback();
+      }
+    });
+  }
+
+  var year = document.querySelector("[data-year]");
+  if (year) year.textContent = String(new Date().getFullYear());
 })();

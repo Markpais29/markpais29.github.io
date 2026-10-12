@@ -5,294 +5,305 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Mark Pais</title>
 <meta name="description" content="Mark Pais — astrophysics senior at Michigan State. Lead guitar, lead vocals, and an old projector currently becoming a 3D scanner." />
-<meta name="theme-color" content="#008080" />
+<meta name="theme-color" content="#0a0b24" />
 <meta property="og:title" content="Mark Pais" />
 <meta property="og:description" content="Astrophysics senior at Michigan State. Lead guitar, lead vocals, and a habit of taking things apart." />
 <meta property="og:type" content="website" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23008080'/%3E%3Crect x='4' y='6' width='24' height='17' fill='%23c0c0c0' stroke='%23000' stroke-width='2'/%3E%3Crect x='7' y='9' width='18' height='11' fill='%23000080'/%3E%3C/svg%3E" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0b24'/%3E%3Cg stroke='%23e3b45a' stroke-width='1.6'%3E%3Cpath d='M16 26V8M16 26L7 11M16 26l9-15M16 26L4 18M16 26l12-8'/%3E%3C/g%3E%3Ccircle cx='16' cy='26' r='3' fill='%23e3b45a'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@1,400&family=Jost:wght@300;400;500&family=Poiret+One&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
 
-<!-- ░░ icon sprite ░░ -->
-<svg class="sprite" aria-hidden="true" focusable="false"><defs>
+<svg class="defs" aria-hidden="true" focusable="false"><symbol id="sky" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
+<defs>
+<linearGradient id="skyFill" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#070923"/><stop offset=".42" stop-color="#1d1650"/>
+  <stop offset=".72" stop-color="#3b1d63"/><stop offset=".9" stop-color="#6a2a6c"/><stop offset="1" stop-color="#8a3a6e"/>
+</linearGradient>
+<radialGradient id="moonGlow"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".42"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+<radialGradient id="moonFill" cx=".4" cy=".38"><stop offset="0" stop-color="#fffbe6"/><stop offset="1" stop-color="#f0d27e"/></radialGradient>
+</defs>
+<rect width="1600" height="900" fill="url(#skyFill)"/>
+<g class="stars"><circle cx="1208" cy="272" r="1" class="tw" style="animation-delay:0s"/><circle cx="137" cy="154" r="0.8"/><circle cx="222" cy="287" r="0.8"/><circle cx="1297" cy="98" r="1"/><circle cx="568" cy="351" r="1.7"/><circle cx="1358" cy="378" r="1.4"/><circle cx="1225" cy="22" r="0.6"/><circle cx="1203" cy="160" r="1.3" class="tw" style="animation-delay:2s"/><circle cx="1215" cy="31" r="1.7"/><circle cx="751" cy="22" r="1.1"/><circle cx="857" cy="443" r="0.9"/><circle cx="51" cy="165" r="0.7"/><circle cx="495" cy="143" r="1.4"/><circle cx="402" cy="399" r="1.6"/><circle cx="434" cy="149" r="1.2" class="tw" style="animation-delay:4s"/><circle cx="1047" cy="126" r="1.2"/><circle cx="992" cy="328" r="1.5"/><circle cx="356" cy="395" r="1.3"/><circle cx="17" cy="216" r="0.7"/><circle cx="231" cy="67" r="1.2"/><circle cx="1146" cy="107" r="1.8"/><circle cx="1172" cy="298" r="1.7" class="tw" style="animation-delay:1s"/><circle cx="106" cy="161" r="0.7"/><circle cx="614" cy="137" r="1.1"/><circle cx="445" cy="459" r="1.2"/><circle cx="603" cy="386" r="0.9"/><circle cx="1127" cy="95" r="0.7"/><circle cx="1111" cy="55" r="1.8"/><circle cx="1171" cy="306" r="1.6" class="tw" style="animation-delay:3s"/><circle cx="361" cy="383" r="1.6"/><circle cx="552" cy="15" r="1.3"/><circle cx="474" cy="292" r="0.6"/><circle cx="1299" cy="362" r="1.7"/><circle cx="984" cy="279" r="0.7"/><circle cx="621" cy="364" r="1.6"/><circle cx="1305" cy="294" r="1.1" class="tw" style="animation-delay:0s"/><circle cx="597" cy="386" r="1.1"/><circle cx="222" cy="450" r="1.4"/><circle cx="755" cy="439" r="0.8"/><circle cx="782" cy="150" r="1"/><circle cx="253" cy="216" r="0.8"/><circle cx="186" cy="305" r="0.9"/><circle cx="575" cy="343" r="1.2" class="tw" style="animation-delay:2s"/><circle cx="228" cy="281" r="1.8"/><circle cx="497" cy="455" r="1"/><circle cx="1575" cy="337" r="0.7"/><circle cx="349" cy="419" r="1.6"/><circle cx="1117" cy="274" r="0.9"/><circle cx="1546" cy="332" r="1.2"/><circle cx="1508" cy="181" r="1" class="tw" style="animation-delay:4s"/><circle cx="1558" cy="378" r="0.7"/><circle cx="466" cy="257" r="1.6"/><circle cx="1289" cy="239" r="1.5"/><circle cx="772" cy="79" r="0.8"/><circle cx="22" cy="23" r="1.4"/><circle cx="286" cy="460" r="0.8"/><circle cx="139" cy="382" r="1.2" class="tw" style="animation-delay:1s"/><circle cx="1484" cy="440" r="1.7"/><circle cx="1589" cy="238" r="1.5"/><circle cx="246" cy="467" r="0.8"/><circle cx="770" cy="126" r="1.1"/><circle cx="1205" cy="378" r="0.6"/><circle cx="470" cy="12" r="1.3"/><circle cx="712" cy="253" r="1.2" class="tw" style="animation-delay:3s"/></g>
+<circle cx="640" cy="122" r="170" fill="url(#moonGlow)"/>
+<circle cx="640" cy="122" r="52" fill="url(#moonFill)"/>
+<g class="cloud"><g class="cloud-rim"><circle cx="858" cy="268" r="35.7"/><circle cx="934.4" cy="258.1" r="35.3"/><circle cx="993.7" cy="237.5" r="40.8"/><circle cx="1030.1" cy="239.2" r="56"/><circle cx="1104.5" cy="230.3" r="61.2"/><circle cx="1158.8" cy="222.5" r="80.1"/><circle cx="1204.2" cy="239.3" r="47.8"/><circle cx="1273.5" cy="220.7" r="64.7"/><circle cx="1332.9" cy="240" r="62.5"/><circle cx="1371.3" cy="243.6" r="63.1"/><circle cx="1440.6" cy="257.4" r="37.8"/><circle cx="1491" cy="268" r="30.1"/><ellipse cx="1180" cy="287.5" rx="345" ry="52.5"/></g><g class="cloud-body"><circle cx="863" cy="275" r="35.7"/><circle cx="939.4" cy="265.1" r="35.3"/><circle cx="998.7" cy="244.5" r="40.8"/><circle cx="1035.1" cy="246.2" r="56"/><circle cx="1109.5" cy="237.3" r="61.2"/><circle cx="1163.8" cy="229.5" r="80.1"/><circle cx="1209.2" cy="246.3" r="47.8"/><circle cx="1278.5" cy="227.7" r="64.7"/><circle cx="1337.9" cy="247" r="62.5"/><circle cx="1376.3" cy="250.6" r="63.1"/><circle cx="1445.6" cy="264.4" r="37.8"/><circle cx="1496" cy="275" r="30.1"/><ellipse cx="1185" cy="294.5" rx="345" ry="52.5"/></g></g>
+<g class="cloud"><g class="cloud-rim"><circle cx="439" cy="174" r="16.8"/><circle cx="461.3" cy="153.5" r="23.8"/><circle cx="524.7" cy="134.8" r="29.5"/><circle cx="556" cy="123" r="30"/><circle cx="603.3" cy="129.6" r="31.7"/><circle cx="649.7" cy="144" r="23.8"/><circle cx="693" cy="177" r="20.3"/><ellipse cx="560" cy="184.5" rx="147" ry="25.5"/></g><g class="cloud-body"><circle cx="444" cy="181" r="16.8"/><circle cx="466.3" cy="160.5" r="23.8"/><circle cx="529.7" cy="141.8" r="29.5"/><circle cx="561" cy="130" r="30"/><circle cx="608.3" cy="136.6" r="31.7"/><circle cx="654.7" cy="151" r="23.8"/><circle cx="698" cy="184" r="20.3"/><ellipse cx="565" cy="191.5" rx="147" ry="25.5"/></g></g>
+<g class="cloud"><g class="cloud-rim"><circle cx="41" cy="599" r="27.3"/><circle cx="108.2" cy="575.1" r="42.7"/><circle cx="169.4" cy="565.1" r="40.9"/><circle cx="228.7" cy="569" r="46.5"/><circle cx="288.9" cy="547.9" r="37"/><circle cx="363.1" cy="546.8" r="50.1"/><circle cx="412.3" cy="565.3" r="40.8"/><circle cx="483.6" cy="573.4" r="49"/><circle cx="544.8" cy="585.1" r="37.5"/><circle cx="619" cy="594" r="28"/><ellipse cx="330" cy="612.5" rx="305" ry="37.5"/></g><g class="cloud-body"><circle cx="46" cy="606" r="27.3"/><circle cx="113.2" cy="582.1" r="42.7"/><circle cx="174.4" cy="572.1" r="40.9"/><circle cx="233.7" cy="576" r="46.5"/><circle cx="293.9" cy="554.9" r="37"/><circle cx="368.1" cy="553.8" r="50.1"/><circle cx="417.3" cy="572.3" r="40.8"/><circle cx="488.6" cy="580.4" r="49"/><circle cx="549.8" cy="592.1" r="37.5"/><circle cx="624" cy="601" r="28"/><ellipse cx="335" cy="619.5" rx="305" ry="37.5"/></g></g>
+<g class="cloud"><g class="cloud-rim"><circle cx="1030" cy="638" r="21.7"/><circle cx="1085" cy="622.1" r="33"/><circle cx="1161" cy="614.3" r="36.9"/><circle cx="1217" cy="602.1" r="38.3"/><circle cx="1268" cy="590" r="43.2"/><circle cx="1342" cy="577.2" r="36"/><circle cx="1405" cy="618.8" r="31.6"/><circle cx="1467" cy="613" r="33.9"/><circle cx="1529" cy="643" r="25.2"/><ellipse cx="1280" cy="651.5" rx="283" ry="34.5"/></g><g class="cloud-body"><circle cx="1035" cy="645" r="21.7"/><circle cx="1090" cy="629.1" r="33"/><circle cx="1166" cy="621.3" r="36.9"/><circle cx="1222" cy="609.1" r="38.3"/><circle cx="1273" cy="597" r="43.2"/><circle cx="1347" cy="584.2" r="36"/><circle cx="1410" cy="625.8" r="31.6"/><circle cx="1472" cy="620" r="33.9"/><circle cx="1534" cy="650" r="25.2"/><ellipse cx="1285" cy="658.5" rx="283" ry="34.5"/></g></g>
+<g class="cloud"><g class="cloud-rim"><circle cx="719" cy="647" r="24.5"/><circle cx="772" cy="625.8" r="27.8"/><circle cx="829" cy="593.8" r="34.1"/><circle cx="893" cy="588.8" r="31.7"/><circle cx="955" cy="617.8" r="30.8"/><circle cx="1019" cy="651" r="23.8"/><ellipse cx="860" cy="659" rx="168" ry="27"/></g><g class="cloud-body"><circle cx="724" cy="654" r="24.5"/><circle cx="777" cy="632.8" r="27.8"/><circle cx="834" cy="600.8" r="34.1"/><circle cx="898" cy="595.8" r="31.7"/><circle cx="960" cy="624.8" r="30.8"/><circle cx="1024" cy="658" r="23.8"/><ellipse cx="865" cy="666" rx="168" ry="27"/></g></g>
+</symbol>
+<symbol id="city" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
+<defs><pattern id="wf1" width="44" height="45" patternUnits="userSpaceOnUse"><rect x="2" y="3" width="6" height="8" fill="#d9b56a"/><rect x="13" y="3" width="6" height="8" fill="#231c57"/><rect x="24" y="3" width="6" height="8" fill="#d9b56a"/><rect x="35" y="3" width="6" height="8" fill="#231c57"/><rect x="2" y="18" width="6" height="8" fill="#231c57"/><rect x="13" y="18" width="6" height="8" fill="#231c57"/><rect x="24" y="18" width="6" height="8" fill="#231c57"/><rect x="35" y="18" width="6" height="8" fill="#d9b56a"/><rect x="2" y="33" width="6" height="8" fill="#d9b56a"/><rect x="13" y="33" width="6" height="8" fill="#d9b56a"/><rect x="24" y="33" width="6" height="8" fill="#d9b56a"/><rect x="35" y="33" width="6" height="8" fill="#231c57"/></pattern><pattern id="wf2" width="44" height="45" patternUnits="userSpaceOnUse"><rect x="2" y="3" width="6" height="8" fill="#231c57"/><rect x="13" y="3" width="6" height="8" fill="#231c57"/><rect x="24" y="3" width="6" height="8" fill="#9fe6dc"/><rect x="35" y="3" width="6" height="8" fill="#231c57"/><rect x="2" y="18" width="6" height="8" fill="#231c57"/><rect x="13" y="18" width="6" height="8" fill="#231c57"/><rect x="24" y="18" width="6" height="8" fill="#231c57"/><rect x="35" y="18" width="6" height="8" fill="#231c57"/><rect x="2" y="33" width="6" height="8" fill="#231c57"/><rect x="13" y="33" width="6" height="8" fill="#231c57"/><rect x="24" y="33" width="6" height="8" fill="#231c57"/><rect x="35" y="33" width="6" height="8" fill="#231c57"/></pattern><pattern id="wf3" width="44" height="45" patternUnits="userSpaceOnUse"><rect x="2" y="3" width="6" height="8" fill="#231c57"/><rect x="13" y="3" width="6" height="8" fill="#231c57"/><rect x="24" y="3" width="6" height="8" fill="#d9b56a"/><rect x="35" y="3" width="6" height="8" fill="#d9b56a"/><rect x="2" y="18" width="6" height="8" fill="#231c57"/><rect x="13" y="18" width="6" height="8" fill="#d9b56a"/><rect x="24" y="18" width="6" height="8" fill="#d9b56a"/><rect x="35" y="18" width="6" height="8" fill="#231c57"/><rect x="2" y="33" width="6" height="8" fill="#231c57"/><rect x="13" y="33" width="6" height="8" fill="#231c57"/><rect x="24" y="33" width="6" height="8" fill="#231c57"/><rect x="35" y="33" width="6" height="8" fill="#231c57"/></pattern><pattern id="wn1" width="52" height="51" patternUnits="userSpaceOnUse"><rect x="2" y="3" width="8" height="10" fill="#ffd98a"/><rect x="15" y="3" width="8" height="10" fill="#110e2e"/><rect x="28" y="3" width="8" height="10" fill="#110e2e"/><rect x="41" y="3" width="8" height="10" fill="#ffd98a"/><rect x="2" y="20" width="8" height="10" fill="#ffd98a"/><rect x="15" y="20" width="8" height="10" fill="#110e2e"/><rect x="28" y="20" width="8" height="10" fill="#110e2e"/><rect x="41" y="20" width="8" height="10" fill="#110e2e"/><rect x="2" y="37" width="8" height="10" fill="#110e2e"/><rect x="15" y="37" width="8" height="10" fill="#ffd98a"/><rect x="28" y="37" width="8" height="10" fill="#ffd98a"/><rect x="41" y="37" width="8" height="10" fill="#110e2e"/></pattern><pattern id="wn2" width="52" height="51" patternUnits="userSpaceOnUse"><rect x="2" y="3" width="8" height="10" fill="#110e2e"/><rect x="15" y="3" width="8" height="10" fill="#110e2e"/><rect x="28" y="3" width="8" height="10" fill="#ffe7b0"/><rect x="41" y="3" width="8" height="10" fill="#110e2e"/><rect x="2" y="20" width="8" height="10" fill="#ffe7b0"/><rect x="15" y="20" width="8" height="10" fill="#110e2e"/><rect x="28" y="20" width="8" height="10" fill="#ffe7b0"/><rect x="41" y="20" width="8" height="10" fill="#110e2e"/><rect x="2" y="37" width="8" height="10" fill="#110e2e"/><rect x="15" y="37" width="8" height="10" fill="#110e2e"/><rect x="28" y="37" width="8" height="10" fill="#ffe7b0"/><rect x="41" y="37" width="8" height="10" fill="#110e2e"/></pattern><pattern id="wn3" width="52" height="51" patternUnits="userSpaceOnUse"><rect x="2" y="3" width="8" height="10" fill="#110e2e"/><rect x="15" y="3" width="8" height="10" fill="#110e2e"/><rect x="28" y="3" width="8" height="10" fill="#110e2e"/><rect x="41" y="3" width="8" height="10" fill="#110e2e"/><rect x="2" y="20" width="8" height="10" fill="#110e2e"/><rect x="15" y="20" width="8" height="10" fill="#110e2e"/><rect x="28" y="20" width="8" height="10" fill="#110e2e"/><rect x="41" y="20" width="8" height="10" fill="#110e2e"/><rect x="2" y="37" width="8" height="10" fill="#110e2e"/><rect x="15" y="37" width="8" height="10" fill="#7fe3d8"/><rect x="28" y="37" width="8" height="10" fill="#110e2e"/><rect x="41" y="37" width="8" height="10" fill="#110e2e"/></pattern>
+<radialGradient id="redGlow"><stop offset="0" stop-color="#d4304e" stop-opacity=".45"/><stop offset="1" stop-color="#d4304e" stop-opacity="0"/></radialGradient>
+<linearGradient id="redFill" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f0516c"/><stop offset=".55" stop-color="#c2203d"/><stop offset="1" stop-color="#6d0f25"/></linearGradient>
+</defs>
+<g class="far"><polygon class="b-far" points="500,900 500,500 514,500 514,485 520,485 520,470 526,470 526,441 539,441 542,377 545,441 558,441 558,470 564,470 564,485 570,485 570,500 584,500 584,900"/><rect class="b-far-win" x="506" y="510" width="72" height="390" fill="url(#wf3)"/><polygon class="b-far" points="-40,900 -40,582 49,582 49,900"/><rect class="b-far-win" x="-34" y="592" width="77" height="308" fill="url(#wf1)"/><polygon class="b-far" points="45,900 45,701 55,701 55,685 60,685 60,658 96,658 96,685 101,685 101,701 111,701 111,900"/><rect class="b-far-win" x="51" y="711" width="54" height="189" fill="url(#wf3)"/><polygon class="b-far" points="116,900 116,671 123,671 123,656 130,656 130,624 142.5,624 145.5,604 148.5,624 161,624 161,656 168,656 168,671 175,671 175,900"/><rect class="b-far-win" x="122" y="681" width="47" height="219" fill="url(#wf2)"/><polygon class="b-far" points="169,900 169,657 178,657 178,630 237,630 237,657 246,657 246,900"/><rect class="b-far-win" x="175" y="667" width="65" height="233" fill="url(#wf3)"/><polygon class="b-far" points="243,900 243,576 258,576 258,545 265,545 265,525 285.5,525 288.5,490 291.5,525 312,525 312,545 319,545 319,576 334,576 334,900"/><rect class="b-far-win" x="249" y="586" width="79" height="314" fill="url(#wf2)"/><polygon class="b-far" points="323,900 323,675 405,675 405,900"/><rect class="b-far-win" x="329" y="685" width="70" height="215" fill="url(#wf1)"/><polygon class="b-far" points="397,900 397,586 410,586 410,564 415,564 415,550 452,550 452,564 457,564 457,586 470,586 470,900"/><rect class="b-far-win" x="403" y="596" width="61" height="304" fill="url(#wf1)"/><polygon class="b-far" points="466,900 466,708 477,708 477,682 482,682 482,658 516,658 516,682 521,682 521,708 532,708 532,900"/><rect class="b-far-win" x="472" y="718" width="54" height="182" fill="url(#wf3)"/><polygon class="b-far" points="525,900 525,725 580,725 580,900"/><rect class="b-far-win" x="531" y="735" width="43" height="165" fill="url(#wf1)"/><polygon class="b-far" points="578,900 578,575 632,575 632,900"/><rect class="b-far-win" x="584" y="585" width="42" height="315" fill="url(#wf2)"/><polygon class="b-far" points="620,900 620,624 629,624 629,595 635,595 635,567 661,567 661,595 667,595 667,624 676,624 676,900"/><rect class="b-far-win" x="626" y="634" width="44" height="266" fill="url(#wf2)"/><polygon class="b-far" points="674,900 674,580 682,580 682,559 690,559 690,535 730,535 730,559 738,559 738,580 746,580 746,900"/><rect class="b-far-win" x="680" y="590" width="60" height="310" fill="url(#wf3)"/><polygon class="b-far" points="739,900 739,605 752,605 752,589 761,589 761,558 796,558 796,589 805,589 805,605 818,605 818,900"/><rect class="b-far-win" x="745" y="615" width="67" height="285" fill="url(#wf2)"/><polygon class="b-far" points="814,900 814,684 826,684 826,667 833,667 833,650 875,650 875,667 882,667 882,684 894,684 894,900"/><rect class="b-far-win" x="820" y="694" width="68" height="206" fill="url(#wf2)"/><polygon class="b-far" points="890,900 890,680 898,680 898,649 905,649 905,634 910,634 910,602 944,602 944,634 949,634 949,649 956,649 956,680 964,680 964,900"/><rect class="b-far-win" x="896" y="690" width="62" height="210" fill="url(#wf2)"/><polygon class="b-far" points="956,900 956,669 969,669 969,652 977,652 977,632 983,632 983,612 1011,612 1011,632 1017,632 1017,652 1025,652 1025,669 1038,669 1038,900"/><rect class="b-far-win" x="962" y="679" width="70" height="221" fill="url(#wf2)"/><polygon class="b-far" points="1025,900 1025,693 1080,693 1080,900"/><rect class="b-far-win" x="1031" y="703" width="43" height="197" fill="url(#wf1)"/><polygon class="b-far" points="1076,900 1076,610 1085,610 1085,584 1092,584 1092,565 1125,565 1125,584 1132,584 1132,610 1141,610 1141,900"/><rect class="b-far-win" x="1082" y="620" width="53" height="280" fill="url(#wf3)"/><polygon class="b-far" points="1146,900 1146,707 1154,707 1154,676 1217,676 1217,707 1225,707 1225,900"/><rect class="b-far-win" x="1152" y="717" width="67" height="183" fill="url(#wf1)"/><polygon class="b-far" points="1220,900 1220,605 1230,605 1230,587 1236,587 1236,571 1241,571 1241,553 1270,553 1270,571 1275,571 1275,587 1281,587 1281,605 1291,605 1291,900"/><rect class="b-far-win" x="1226" y="615" width="59" height="285" fill="url(#wf1)"/><polygon class="b-far" points="1293,900 1293,690 1381,690 1381,900"/><rect class="b-far-win" x="1299" y="700" width="76" height="200" fill="url(#wf2)"/><polygon class="b-far" points="1367,900 1367,717 1436,717 1436,900"/><rect class="b-far-win" x="1373" y="727" width="57" height="173" fill="url(#wf3)"/><polygon class="b-far" points="1435,900 1435,683 1444,683 1444,654 1451,654 1451,623 1458,623 1458,599 1490,599 1490,623 1497,623 1497,654 1504,654 1504,683 1513,683 1513,900"/><rect class="b-far-win" x="1441" y="693" width="66" height="207" fill="url(#wf1)"/><polygon class="b-far" points="1516,900 1516,714 1530,714 1530,697 1538,697 1538,669 1577,669 1577,697 1585,697 1585,714 1599,714 1599,900"/><rect class="b-far-win" x="1522" y="724" width="71" height="176" fill="url(#wf3)"/><polygon class="b-far" points="1594,900 1594,637 1602,637 1602,622 1607,622 1607,596 1640,596 1640,622 1645,622 1645,637 1653,637 1653,900"/><rect class="b-far-win" x="1600" y="647" width="47" height="253" fill="url(#wf2)"/></g>
+<g class="red"><ellipse cx="800" cy="640" rx="200" ry="300" fill="url(#redGlow)"/><polygon class="b-red" points="752,900 752,470 762,470 762,428 772,428 772,392 828,392 828,428 838,428 838,470 848,470 848,900"/><path class="b-red" d="M772,392 L772,380 Q800,347 828,380 L828,392 Z"/><path class="b-red" d="M780,362 L780,352.4 Q800,326 820,352.4 L820,362 Z"/><path class="b-red" d="M788,338 L788,330.8 Q800,311 812,330.8 L812,338 Z"/><polygon class="b-red" points="797,322 800,238 803,322"/><line class="neon" x1="766" y1="482" x2="766" y2="900" style="animation-delay:0.0s"/><line class="neon" x1="782" y1="440" x2="782" y2="900" style="animation-delay:0.7s"/><line class="neon" x1="800" y1="400" x2="800" y2="900" style="animation-delay:1.4s"/><line class="neon" x1="818" y1="440" x2="818" y2="900" style="animation-delay:2.1s"/><line class="neon" x1="834" y1="482" x2="834" y2="900" style="animation-delay:2.8s"/><polyline class="neon" points="782,610 792,620 792,700" /><polyline class="neon" points="818,560 808,570 808,660" /></g>
+<g class="near"><polygon class="b-near" points="-40,900 -40,735 -27,735 -27,712 -3.5,712 -0.5,668 2.5,712 26,712 26,735 39,735 39,900"/><rect class="b-near-win" x="-34" y="745" width="67" height="155" fill="url(#wn3)"/><polygon class="b-near" points="31,900 31,788 117,788 117,900"/><rect class="b-near-win" x="37" y="798" width="74" height="102" fill="url(#wn2)"/><polygon class="b-near" points="105,900 105,774 114,774 114,750 120,750 120,730 124,730 124,699 155,699 155,730 159,730 159,750 165,750 165,774 174,774 174,900"/><rect class="b-near-win" x="111" y="784" width="57" height="116" fill="url(#wn2)"/><polygon class="b-near" points="175,900 175,736 188,736 188,721 202,721 202,692 254,692 254,721 268,721 268,736 281,736 281,900"/><rect class="b-near-win" x="181" y="746" width="94" height="154" fill="url(#wn1)"/><polygon class="b-near" points="278,900 278,761 395,761 395,900"/><rect class="b-near-win" x="284" y="771" width="105" height="129" fill="url(#wn2)"/><polygon class="b-near" points="381,900 381,730 471,730 471,900"/><rect class="b-near-win" x="387" y="740" width="78" height="160" fill="url(#wn2)"/><polygon class="b-near" points="464,900 464,790 475,790 475,758 484,758 484,738 532,738 532,758 541,758 541,790 552,790 552,900"/><rect class="b-near-win" x="470" y="800" width="76" height="100" fill="url(#wn2)"/><polygon class="b-near" points="552,900 552,740 563,740 563,708 572,708 572,682 582,682 582,653 621,653 621,682 631,682 631,708 640,708 640,740 651,740 651,900"/><rect class="b-near-win" x="558" y="750" width="87" height="150" fill="url(#wn3)"/><polygon class="b-near" points="921.5,900 921.5,805 928.5,805 928.5,791 937.5,791 937.5,775 951.5,775 954.5,738 957.5,775 971.5,775 971.5,791 980.5,791 980.5,805 987.5,805 987.5,900"/><rect class="b-near-win" x="927.5000000000001" y="815" width="54" height="85" fill="url(#wn1)"/><polygon class="b-near" points="983.5,900 983.5,710 995.5,710 995.5,679 1000.5,679 1000.5,658 1039.5,658 1039.5,679 1044.5,679 1044.5,710 1056.5,710 1056.5,900"/><rect class="b-near-win" x="989.5000000000001" y="720" width="61" height="180" fill="url(#wn2)"/><polygon class="b-near" points="1042.5,900 1042.5,756 1057.5,756 1057.5,739 1065.5,739 1065.5,709 1087,709 1090,670 1093,709 1114.5,709 1114.5,739 1122.5,739 1122.5,756 1137.5,756 1137.5,900"/><rect class="b-near-win" x="1048.5" y="766" width="83" height="134" fill="url(#wn2)"/><polygon class="b-near" points="1134.5,900 1134.5,783 1180.5,783 1183.5,754 1186.5,783 1232.5,783 1232.5,900"/><rect class="b-near-win" x="1140.5" y="793" width="86" height="107" fill="url(#wn2)"/><polygon class="b-near" points="1219.5,900 1219.5,715 1323.5,715 1323.5,900"/><rect class="b-near-win" x="1225.5" y="725" width="92" height="175" fill="url(#wn3)"/><polygon class="b-near" points="1322.5,900 1322.5,766 1363,766 1366,737 1369,766 1409.5,766 1409.5,900"/><rect class="b-near-win" x="1328.5" y="776" width="75" height="124" fill="url(#wn1)"/><polygon class="b-near" points="1409.5,900 1409.5,723 1428.5,723 1428.5,696 1440.5,696 1440.5,674 1484.5,674 1484.5,696 1496.5,696 1496.5,723 1515.5,723 1515.5,900"/><rect class="b-near-win" x="1415.5" y="733" width="94" height="167" fill="url(#wn2)"/><polygon class="b-near" points="1518.5,900 1518.5,817 1550,817 1553,772 1556,817 1587.5,817 1587.5,900"/><rect class="b-near-win" x="1524.5" y="827" width="57" height="73" fill="url(#wn1)"/><polygon class="b-near" points="1593.5,900 1593.5,791 1604.5,791 1604.5,762 1686.5,762 1686.5,791 1697.5,791 1697.5,900"/><rect class="b-near-win" x="1599.5" y="801" width="92" height="99" fill="url(#wn2)"/></g>
+</symbol></svg>
 
-  <symbol id="ico-computer" viewBox="0 0 32 32">
-    <rect x="3" y="4" width="26" height="19" fill="#c0c0c0" stroke="#000" stroke-width="1"/>
-    <rect x="5" y="6" width="22" height="15" fill="#008080"/>
-    <rect x="6" y="7" width="20" height="2" fill="#00a0a0"/>
-    <rect x="12" y="23" width="8" height="3" fill="#c0c0c0" stroke="#000"/>
-    <rect x="7" y="26" width="18" height="3" fill="#c0c0c0" stroke="#000"/>
-  </symbol>
-
-  <symbol id="ico-note" viewBox="0 0 32 32">
-    <rect x="6" y="3" width="20" height="26" fill="#fff" stroke="#000"/>
-    <rect x="9" y="8" width="14" height="1" fill="#808080"/>
-    <rect x="9" y="12" width="14" height="1" fill="#808080"/>
-    <rect x="9" y="16" width="14" height="1" fill="#808080"/>
-    <rect x="9" y="20" width="9" height="1" fill="#808080"/>
-    <rect x="6" y="3" width="20" height="3" fill="#000080"/>
-  </symbol>
-
-  <symbol id="ico-music" viewBox="0 0 32 32">
-    <rect x="16" y="5" width="2" height="17" fill="#000"/>
-    <rect x="18" y="5" width="7" height="2" fill="#000"/>
-    <rect x="23" y="7" width="2" height="4" fill="#000"/>
-    <rect x="18" y="9" width="5" height="2" fill="#000"/>
-    <rect x="10" y="20" width="8" height="5" fill="#000080"/>
-    <rect x="11" y="21" width="2" height="1" fill="#1084d0"/>
-  </symbol>
-
-  <symbol id="ico-folder" viewBox="0 0 32 32">
-    <rect x="3" y="7" width="11" height="3" fill="#ffd83b" stroke="#000"/>
-    <rect x="3" y="9" width="26" height="17" fill="#ffd83b" stroke="#000"/>
-    <rect x="5" y="12" width="22" height="1" fill="#fff" opacity="0.6"/>
-  </symbol>
-
-  <symbol id="ico-globe" viewBox="0 0 32 32">
-    <circle cx="16" cy="16" r="12" fill="#3b7dd8" stroke="#000"/>
-    <path d="M8 11h6v3h4v3h-5v4h4v4" fill="none" stroke="#2f7a3d" stroke-width="3"/>
-    <path d="M20 9h4v4h-3v3h4" fill="none" stroke="#2f7a3d" stroke-width="3"/>
-    <ellipse cx="16" cy="16" rx="12" ry="5" fill="none" stroke="#000" opacity="0.45"/>
-    <path d="M16 4v24" stroke="#000" opacity="0.45"/>
-  </symbol>
-
-  <symbol id="ico-planet" viewBox="0 0 32 32">
-    <circle cx="16" cy="15" r="8" fill="#e0a35c" stroke="#000"/>
-    <path d="M9 12h14M8 16h16M10 19h12" stroke="#b97f3e"/>
-    <ellipse cx="16" cy="16" rx="14" ry="4.5" fill="none" stroke="#000" stroke-width="1.5" transform="rotate(-18 16 16)"/>
-  </symbol>
-
-  <symbol id="ico-mail" viewBox="0 0 32 32">
-    <rect x="3" y="8" width="26" height="17" fill="#fff" stroke="#000"/>
-    <path d="M3 8l13 10L29 8" fill="none" stroke="#000"/>
-    <path d="M3 25l9-8M29 25l-9-8" fill="none" stroke="#808080"/>
-  </symbol>
-
-  <symbol id="ico-projector" viewBox="0 0 32 32">
-    <rect x="3" y="11" width="14" height="11" fill="#c0c0c0" stroke="#000"/>
-    <circle cx="10" cy="16" r="3" fill="#000080" stroke="#000"/>
-    <path d="M17 13l11-5v16l-11-5z" fill="#ffe9a8" stroke="#000"/>
-    <rect x="5" y="22" width="3" height="2" fill="#808080"/>
-    <rect x="12" y="22" width="3" height="2" fill="#808080"/>
-  </symbol>
-
-  <symbol id="ico-book" viewBox="0 0 32 32">
-    <rect x="4" y="5" width="24" height="22" fill="#a52a2a" stroke="#000"/>
-    <rect x="6" y="7" width="20" height="18" fill="#fff" stroke="#000"/>
-    <rect x="15" y="7" width="2" height="18" fill="#000"/>
-    <rect x="8" y="10" width="5" height="1" fill="#808080"/>
-    <rect x="8" y="13" width="5" height="1" fill="#808080"/>
-    <rect x="19" y="10" width="5" height="1" fill="#808080"/>
-    <rect x="19" y="13" width="5" height="1" fill="#808080"/>
-  </symbol>
-
-  <symbol id="ico-info" viewBox="0 0 32 32">
-    <circle cx="16" cy="16" r="13" fill="#000080" stroke="#000"/>
-    <rect x="14" y="8" width="4" height="4" fill="#fff"/>
-    <rect x="14" y="14" width="4" height="11" fill="#fff"/>
-  </symbol>
-
-</defs></svg>
-
-<!-- ░░ boot splash ░░ -->
-<div class="boot" aria-hidden="true">
-  <div class="boot__inner">
-    <p class="boot__logo">Mark<span>Pais</span>&nbsp;95</p>
-    <p class="boot__sub">Starting Mark Pais&#8230;</p>
-  </div>
+<!-- elevator doors part on arrival -->
+<div class="doors" aria-hidden="true">
+  <div class="door door--l"></div>
+  <div class="door door--r"></div>
 </div>
 
-<!-- ░░ desktop ░░ -->
-<main class="desktop" id="desktop">
+<!-- the floor indicator above the doors is the navigation -->
+<nav class="dial" aria-label="Floors">
+  <div class="dial__plate">
+    <ol class="dial__floors">
+      <li style="--a:-72deg"><a href="#lobby" aria-label="Lobby">L</a></li>
+      <li style="--a:-48deg"><a href="#mezzanine" aria-label="Floor 2, the Mezzanine: about">2</a></li>
+      <li style="--a:-24deg"><a href="#lounge" aria-label="Floor 3, the Lounge: music">3</a></li>
+      <li style="--a:0deg"><a href="#workshop" aria-label="Floor 4, the Workshop: projects">4</a></li>
+      <li style="--a:24deg"><a href="#observatory" aria-label="Floor 5, the Observatory: research">5</a></li>
+      <li style="--a:48deg"><a href="#departures" aria-label="Floor 6, Departures: travel">6</a></li>
+      <li style="--a:72deg"><a href="#rooftop" aria-label="The Rooftop: now and contact">R</a></li>
+    </ol>
+    <span class="dial__needle" aria-hidden="true"></span>
+    <span class="dial__pivot" aria-hidden="true"></span>
+  </div>
+  <p class="dial__readout" data-readout aria-hidden="true">Lobby</p>
+</nav>
 
-  <h1 class="sr-only">Mark Pais — astrophysics senior at Michigan State</h1>
+<main>
 
-  <ul class="icons">
-    <li><button class="icon" data-open="readme">
-      <svg><use href="#ico-computer"/></svg><span>About Me</span></button></li>
-    <li><button class="icon" data-open="music">
-      <svg><use href="#ico-music"/></svg><span>My Music</span></button></li>
-    <li><button class="icon" data-open="projects">
-      <svg><use href="#ico-folder"/></svg><span>Projects</span></button></li>
-    <li><button class="icon" data-open="travel">
-      <svg><use href="#ico-globe"/></svg><span>Travel</span></button></li>
-    <li><button class="icon" data-open="learning">
-      <svg><use href="#ico-book"/></svg><span>Learning</span></button></li>
-    <li><button class="icon" data-open="now">
-      <svg><use href="#ico-note"/></svg><span>NOW.TXT</span></button></li>
-    <li><button class="icon" data-open="contact">
-      <svg><use href="#ico-mail"/></svg><span>Contact</span></button></li>
-  </ul>
+  <!-- ░░ LOBBY ░░ -->
+  <section class="lobby" id="lobby" data-floor data-name="Lobby">
+    <span class="sconce sconce--l" aria-hidden="true"></span>
+    <span class="sconce sconce--r" aria-hidden="true"></span>
 
-  <!-- ── About Me ── -->
-  <section class="window" id="win-readme" data-window data-x="120" data-y="48" data-w="470" hidden>
-    <div class="title-bar" data-drag>
-      <svg class="title-bar__icon"><use href="#ico-computer"/></svg>
-      <h2 class="title-bar__text">About Me</h2>
-      <div class="title-bar__controls">
-        <button type="button" data-min aria-label="Minimize"></button>
-        <button type="button" data-max aria-label="Maximize"></button>
-        <button type="button" data-close aria-label="Close"></button>
+    <div class="portal">
+      <span class="portal__ring portal__ring--outer" aria-hidden="true"></span>
+      <span class="portal__ring portal__ring--inner" aria-hidden="true"></span>
+      <svg class="portal__crown" viewBox="0 0 240 84" aria-hidden="true">
+        <g stroke="#e3b45a" stroke-width="1.4" stroke-linecap="round">
+          <path d="M120 82L48.5 62.8M120 82L55.9 45M120 82L67.7 29.7M120 82L83 17.9M120 82L100.8 10.5M120 82V8M120 82L139.2 10.5M120 82L157 17.9M120 82L172.3 29.7M120 82L184.1 45M120 82L191.5 62.8"/>
+        </g>
+        <path d="M78 82a42 42 0 0 1 84 0" fill="none" stroke="#fbe6a6" stroke-width="1.2"/>
+        <path d="M112 82l8-16 8 16z" fill="#e3b45a"/>
+      </svg>
+
+      <div class="portal__window">
+        <svg class="scene" aria-hidden="true"><use href="#sky" width="100%" height="100%"/></svg>
+        <span class="beam beam--1" aria-hidden="true"></span>
+        <span class="beam beam--2" aria-hidden="true"></span>
+        <span class="beam beam--3" aria-hidden="true"></span>
+        <svg class="scene" aria-hidden="true"><use href="#city" width="100%" height="100%"/></svg>
+
+        <div class="portal__text">
+          <p class="eyebrow">Michigan State University &middot; Class of 2027</p>
+          <h1 class="name">Mark Pais</h1>
+          <p class="rule" aria-hidden="true"><i></i><b></b><i></i></p>
+          <p class="tagline">Astrophysics &amp; Data Science &middot; Lead Guitar &amp; Vocals</p>
+        </div>
       </div>
     </div>
-    <div class="window__body window__body--paper">
-      <p class="ascii">MARK PAIS<br />=========</p>
-      <p>
-        I'm a senior at Michigan State studying astrophysics with a data science minor,
-        graduating May 2027, living in East Lansing. That's the form.
+
+    <div class="lobby__floor">
+      <p class="lobby__line">
+        I sing, I play <em>lead guitar</em>, and I take things apart to see what
+        <em>pattern</em> is hiding inside.
       </p>
-      <p>
-        The rest of it: I sang long before I played anything &mdash; ensembles, performances,
-        competitions. Guitar came later and became the thing I reach for when I need to think.
-        Coding and research came later still. I got in by writing to professors until one said
-        yes, then learning the rest on the job.
-      </p>
-      <p>
-        Most of what I love has the same shape: something messy and random-looking on the
-        surface with a pattern buried in it, if you sit with it long enough. A solo. A dataset.
-        A projector currently in pieces on my desk.
-      </p>
-      <hr />
-      <ul class="bullets">
+      <a class="call" href="#mezzanine">
+        <span class="call__btn" aria-hidden="true">&#9650;</span>
+        <span>Going up</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ░░ 2 · MEZZANINE ░░ -->
+  <section class="floor floor--mezz" id="mezzanine" data-floor data-name="The Mezzanine">
+    <header class="floor__head">
+      <p class="floor__no"><span>Floor</span> 2</p>
+      <h2 class="floor__title">The Mezzanine</h2>
+      <p class="floor__sub">About</p>
+    </header>
+
+    <div class="mezz">
+      <div class="mezz__text">
+        <p class="lead">The short version fits on a form. The <em>long</em> version is more fun.</p>
+        <p>
+          I'm a senior at Michigan State studying astrophysics with a data science minor,
+          graduating May 2027, living in East Lansing. That's the form.
+        </p>
+        <p>
+          The rest of it: I sang long before I played anything &mdash; ensembles, performances,
+          competitions. Guitar came later and became the thing I reach for when I need to think.
+          Coding and research came later still. I got in by writing to professors until one said
+          yes, then learning the rest on the job.
+        </p>
+        <p>
+          Most of what I love has the same shape: something messy and random-looking on the
+          surface with a pattern buried in it, if you sit with it long enough. A solo. A dataset.
+          A projector currently in pieces on my desk.
+        </p>
+      </div>
+
+      <ul class="plaques" aria-label="In brief">
         <li>Sang before I played</li>
         <li>A projector on my desk, in pieces</li>
         <li>Wrote to professors until one said yes</li>
         <li>One backpack, four shortlisted countries</li>
       </ul>
     </div>
-    <div class="status-bar">
-      <span>4 items</span><span>East Lansing, MI</span>
-    </div>
   </section>
 
-  <!-- ── Music ── -->
-  <section class="window" id="win-music" data-window data-x="210" data-y="120" data-w="420" hidden>
-    <div class="title-bar" data-drag>
-      <svg class="title-bar__icon"><use href="#ico-music"/></svg>
-      <h2 class="title-bar__text">My Music</h2>
-      <div class="title-bar__controls">
-        <button type="button" data-min aria-label="Minimize"></button>
-        <button type="button" data-max aria-label="Maximize"></button>
-        <button type="button" data-close aria-label="Close"></button>
+  <!-- ░░ 3 · LOUNGE ░░ -->
+  <section class="floor floor--lounge" id="lounge" data-floor data-name="The Lounge">
+    <header class="floor__head">
+      <p class="floor__no"><span>Floor</span> 3</p>
+      <h2 class="floor__title">The Lounge</h2>
+      <p class="floor__sub">Music</p>
+    </header>
+
+    <div class="lounge">
+      <div class="stage" aria-hidden="true">
+        <span class="fan"></span>
+        <span class="record"><span class="record__label">Voice first &middot; strings second</span></span>
+        <span class="record__sheen"></span>
       </div>
-    </div>
-    <div class="window__body">
-      <div class="field">
+
+      <article class="panel">
+        <p class="kicker">Voice first, strings second</p>
         <h3>Lead guitar and lead vocals.</h3>
         <p>
           Years of ensemble singing, performances and competitions before I ever picked up a
           guitar. Guitar came later and stuck hardest &mdash; most weeks it's the last thing I
           put down.
         </p>
-      </div>
-      <div class="player">
-        <div class="player__screen">
-          <span class="player__marquee">Voice first, strings second &#9835;</span>
+        <dl class="spec">
+          <div><dt>Instrument</dt><dd>Lead guitar</dd></div>
+          <div><dt>Voice</dt><dd>Lead vocals</dd></div>
+          <div><dt>On stage</dt><dd>Ensembles, performances, competitions</dd></div>
+        </dl>
+      </article>
+    </div>
+  </section>
+
+  <!-- ░░ 4 · WORKSHOP ░░ -->
+  <section class="floor floor--workshop" id="workshop" data-floor data-name="The Workshop">
+    <header class="floor__head">
+      <p class="floor__no"><span>Floor</span> 4</p>
+      <h2 class="floor__title">The Workshop</h2>
+      <p class="floor__sub">Projects</p>
+    </header>
+
+    <div class="workshop">
+      <article class="panel panel--feature">
+        <div class="rig" aria-hidden="true">
+          <span class="rig__cone"></span>
+          <span class="rig__projector"></span>
+          <span class="rig__subject"></span>
         </div>
-        <div class="player__buttons">
-          <button type="button" class="btn" disabled>&#9198;</button>
-          <button type="button" class="btn" disabled>&#9654;</button>
-          <button type="button" class="btn" disabled>&#9199;</button>
+        <div class="panel__body">
+          <p class="kicker">Hardware &middot; In progress</p>
+          <h3>The Scanner</h3>
+          <p class="sub">An old projector becoming a 3D scanner.</p>
+          <p>
+            Structured light in, point cloud out, scans opened up in Blender. Calibration is the
+            hard part and where most of the time goes, but it's close to producing something I'd
+            actually trust.
+          </p>
+          <dl class="spec">
+            <div><dt>Status</dt><dd>Currently in pieces</dd></div>
+            <div><dt>Method</dt><dd>Structured light</dd></div>
+            <div><dt>Output</dt><dd>Point cloud &rarr; Blender</dd></div>
+          </dl>
         </div>
-      </div>
-      <p class="hint">A clip goes here once I record one.</p>
+      </article>
+
+      <article class="panel panel--project">
+        <span class="monogram" aria-hidden="true">TW</span>
+        <p class="kicker">Project</p>
+        <h3>Their Word</h3>
+        <p class="pending">Details to come.</p>
+      </article>
+
+      <article class="panel panel--project">
+        <span class="monogram" aria-hidden="true">NX</span>
+        <p class="kicker">Project</p>
+        <h3>News X Chain</h3>
+        <p class="pending">Details to come.</p>
+      </article>
     </div>
-    <div class="status-bar"><span>No media loaded</span><span>&#9835;</span></div>
   </section>
 
-  <!-- ── Projects (folder) ── -->
-  <section class="window" id="win-projects" data-window data-x="150" data-y="180" data-w="430" hidden>
-    <div class="title-bar" data-drag>
-      <svg class="title-bar__icon"><use href="#ico-folder"/></svg>
-      <h2 class="title-bar__text">Projects</h2>
-      <div class="title-bar__controls">
-        <button type="button" data-min aria-label="Minimize"></button>
-        <button type="button" data-max aria-label="Maximize"></button>
-        <button type="button" data-close aria-label="Close"></button>
+  <!-- ░░ 5 · OBSERVATORY ░░ -->
+  <section class="floor floor--obs" id="observatory" data-floor data-name="The Observatory">
+    <header class="floor__head">
+      <p class="floor__no"><span>Floor</span> 5</p>
+      <h2 class="floor__title">The Observatory</h2>
+      <p class="floor__sub">Research</p>
+    </header>
+
+    <div class="obs">
+      <figure class="orrery">
+        <svg viewBox="-160 -84 320 168" aria-hidden="true">
+          <defs>
+            <radialGradient id="sun"><stop offset="0" stop-color="#fff6d2"/><stop offset=".35" stop-color="#f3c96e"/><stop offset="1" stop-color="#f3c96e" stop-opacity="0"/></radialGradient>
+            <path id="o1" d="M46 0A46 19.3 0 1 1 -46 0A46 19.3 0 1 1 46 0"/>
+            <path id="o2" d="M74 0A74 31.1 0 1 1 -74 0A74 31.1 0 1 1 74 0"/>
+            <path id="o3" d="M104 0A104 43.7 0 1 1 -104 0A104 43.7 0 1 1 104 0"/>
+            <path id="o4" d="M140 0A140 58.8 0 1 1 -140 0A140 58.8 0 1 1 140 0"/>
+          </defs>
+          <g transform="rotate(-14)">
+            <g fill="none" stroke="#e3b45a" stroke-opacity=".55">
+              <use href="#o1"/><use href="#o2"/><use href="#o3"/><use href="#o4"/>
+            </g>
+            <ellipse rx="122" ry="51.2" fill="none" stroke="#a99fc8" stroke-width="2.2" stroke-dasharray="0.1 5.5" stroke-linecap="round" opacity=".7"/>
+            <circle r="34" fill="url(#sun)"/>
+            <circle r="9" fill="#fff6d2"/>
+            <circle r="4.5" fill="#5fd8cc"><animateMotion dur="4s" repeatCount="indefinite"><mpath href="#o1"/></animateMotion></circle>
+            <circle r="6" fill="#e3b45a"><animateMotion dur="8.16s" repeatCount="indefinite"><mpath href="#o2"/></animateMotion></circle>
+            <circle r="4" fill="#d4304e"><animateMotion dur="13.6s" repeatCount="indefinite"><mpath href="#o3"/></animateMotion></circle>
+            <circle r="7.5" fill="#b8a7ff"><animateMotion dur="21.24s" repeatCount="indefinite"><mpath href="#o4"/></animateMotion></circle>
+          </g>
+        </svg>
+        <figcaption>Orbits drawn to Kepler's third law: each period grows as its radius<sup>3/2</sup>.</figcaption>
+      </figure>
+
+      <div class="obs__panels">
+        <article class="panel">
+          <p class="kicker">Planetary Makerspace Lab &middot; MSU</p>
+          <h3>N-body simulations of planet formation.</h3>
+          <p>
+            A few million years of chaos, resolving into something that looks like a solar
+            system. It's a big part of my week &mdash; just not the whole picture.
+          </p>
+          <dl class="spec">
+            <div><dt>Lab</dt><dd>Planetary Makerspace, MSU</dd></div>
+            <div><dt>Field</dt><dd>Planet formation</dd></div>
+          </dl>
+        </article>
+
+        <article class="panel">
+          <p class="kicker">How I got here</p>
+          <h3>Came to code and research late.</h3>
+          <p>
+            I wrote to professors at MSU until one said yes, then picked up the rest on the job
+            &mdash; Python, simulations, and the parts of astrophysics that don't show up in
+            lectures.
+          </p>
+        </article>
       </div>
     </div>
-    <div class="window__body window__body--paper">
-      <ul class="filelist">
-        <li><button class="icon icon--sm" data-open="scanner">
-          <svg><use href="#ico-projector"/></svg><span>Scanner</span></button></li>
-        <li><button class="icon icon--sm" data-open="research">
-          <svg><use href="#ico-planet"/></svg><span>N-Body</span></button></li>
-      </ul>
-    </div>
-    <div class="status-bar"><span>2 object(s)</span><span>Double-click to open</span></div>
   </section>
 
-  <!-- ── Scanner ── -->
-  <section class="window" id="win-scanner" data-window data-x="260" data-y="230" data-w="440" hidden>
-    <div class="title-bar" data-drag>
-      <svg class="title-bar__icon"><use href="#ico-projector"/></svg>
-      <h2 class="title-bar__text">Scanner</h2>
-      <div class="title-bar__controls">
-        <button type="button" data-min aria-label="Minimize"></button>
-        <button type="button" data-max aria-label="Maximize"></button>
-        <button type="button" data-close aria-label="Close"></button>
-      </div>
-    </div>
-    <div class="window__body">
-      <div class="field">
-        <h3>An old projector becoming a 3D scanner.</h3>
-        <p>
-          Structured light in, point cloud out, scans opened up in Blender. Calibration is the
-          hard part and where most of the time goes, but it's close to producing something I'd
-          actually trust.
-        </p>
-      </div>
-      <table class="props">
-        <tr><th scope="row">Status</th><td>Currently in pieces</td></tr>
-        <tr><th scope="row">Method</th><td>Structured light</td></tr>
-        <tr><th scope="row">Output</th><td>Point cloud &rarr; Blender</td></tr>
-      </table>
-    </div>
-    <div class="status-bar"><span>In progress</span><span></span></div>
-  </section>
+  <!-- ░░ 6 · DEPARTURES ░░ -->
+  <section class="floor floor--dep" id="departures" data-floor data-name="Departures">
+    <header class="floor__head">
+      <p class="floor__no"><span>Floor</span> 6</p>
+      <h2 class="floor__title">Departures</h2>
+      <p class="floor__sub">Travel</p>
+    </header>
 
-  <!-- ── Research ── -->
-  <section class="window" id="win-research" data-window data-x="300" data-y="150" data-w="450" hidden>
-    <div class="title-bar" data-drag>
-      <svg class="title-bar__icon"><use href="#ico-planet"/></svg>
-      <h2 class="title-bar__text">N-Body</h2>
-      <div class="title-bar__controls">
-        <button type="button" data-min aria-label="Minimize"></button>
-        <button type="button" data-max aria-label="Maximize"></button>
-        <button type="button" data-close aria-label="Close"></button>
-      </div>
-    </div>
-    <div class="window__body">
-      <div class="field">
-        <h3>N-body simulations of planet formation.</h3>
-        <p>
-          I work in the Planetary Makerspace Lab at MSU. A few million years of chaos,
-          resolving into something that looks like a solar system. It's a big part of my week
-          &mdash; just not the whole picture.
-        </p>
-      </div>
-      <table class="props">
-        <tr><th scope="row">Lab</th><td>Planetary Makerspace, MSU</td></tr>
-        <tr><th scope="row">Field</th><td>Planet formation</td></tr>
-      </table>
-    </div>
-    <div class="status-bar"><span>Running</span><span></span></div>
-  </section>
-
-  <!-- ── Travel ── -->
-  <section class="window" id="win-travel" data-window data-x="330" data-y="200" data-w="420" hidden>
-    <div class="title-bar" data-drag>
-      <svg class="title-bar__icon"><use href="#ico-globe"/></svg>
-      <h2 class="title-bar__text">Travel</h2>
-      <div class="title-bar__controls">
-        <button type="button" data-min aria-label="Minimize"></button>
-        <button type="button" data-max aria-label="Maximize"></button>
-        <button type="button" data-close aria-label="Close"></button>
-      </div>
-    </div>
-    <div class="window__body">
-      <div class="field">
+    <div class="dep">
+      <div class="dep__intro">
         <h3>First solo trip, small budget, order still undecided.</h3>
         <p>
           Colombia, Mexico, Southeast Asia, Portugal. The shortlist keeps reshuffling depending
@@ -300,132 +311,88 @@
           money.
         </p>
       </div>
-      <ul class="bullets bullets--check">
-        <li>Colombia</li><li>Mexico</li><li>Southeast Asia</li><li>Portugal</li>
+
+      <ul class="tickets">
+        <li class="ticket">
+          <p class="ticket__label">Destination</p>
+          <p class="ticket__place">Colombia</p>
+          <p class="ticket__meta">One backpack &middot; Low budget</p>
+          <span class="ticket__stamp">Shortlisted</span>
+        </li>
+        <li class="ticket">
+          <p class="ticket__label">Destination</p>
+          <p class="ticket__place">Mexico</p>
+          <p class="ticket__meta">One backpack &middot; Low budget</p>
+          <span class="ticket__stamp">Shortlisted</span>
+        </li>
+        <li class="ticket">
+          <p class="ticket__label">Destination</p>
+          <p class="ticket__place">Southeast Asia</p>
+          <p class="ticket__meta">One backpack &middot; Low budget</p>
+          <span class="ticket__stamp">Shortlisted</span>
+        </li>
+        <li class="ticket">
+          <p class="ticket__label">Destination</p>
+          <p class="ticket__place">Portugal</p>
+          <p class="ticket__meta">One backpack &middot; Low budget</p>
+          <span class="ticket__stamp">Shortlisted</span>
+        </li>
       </ul>
     </div>
-    <div class="status-bar"><span>4 on the shortlist</span><span>Not booked</span></div>
   </section>
 
-  <!-- ── Learning ── -->
-  <section class="window" id="win-learning" data-window data-x="190" data-y="260" data-w="430" hidden>
-    <div class="title-bar" data-drag>
-      <svg class="title-bar__icon"><use href="#ico-book"/></svg>
-      <h2 class="title-bar__text">Learning</h2>
-      <div class="title-bar__controls">
-        <button type="button" data-min aria-label="Minimize"></button>
-        <button type="button" data-max aria-label="Maximize"></button>
-        <button type="button" data-close aria-label="Close"></button>
-      </div>
-    </div>
-    <div class="window__body">
-      <div class="field">
-        <h3>Came to code and research late.</h3>
+  <!-- ░░ R · ROOFTOP ░░ -->
+  <section class="floor floor--roof" id="rooftop" data-floor data-name="The Rooftop">
+    <header class="floor__head">
+      <p class="floor__no"><span>Floor</span> R</p>
+      <h2 class="floor__title">The Rooftop</h2>
+      <p class="floor__sub">Now &amp; contact</p>
+    </header>
+
+    <div class="roof">
+      <article class="programme">
+        <p class="programme__eyebrow">Tonight's Programme</p>
+        <h3 class="programme__title">What I'm on right now</h3>
+        <dl class="programme__list">
+          <div><dt>Learning</dt><dd>A solo that's taken three weeks so far</dd></div>
+          <div><dt>Building</dt><dd>The projector scanner, calibration stage</dd></div>
+          <div><dt>Teaching myself</dt><dd>Blender, for the scan renders</dd></div>
+          <div><dt>Planning</dt><dd>A solo trip, one backpack, low budget</dd></div>
+          <div><dt>Chasing</dt><dd>Patterns in things that look random</dd></div>
+        </dl>
+      </article>
+
+      <div class="contact">
+        <h3 class="contact__title">Say hello.</h3>
         <p>
-          I wrote to professors at MSU until one said yes, then picked up the rest on the job
-          &mdash; Python, simulations, and the parts of astrophysics that don't show up in
-          lectures.
+          Music, side projects, terrible travel advice, or something you're building &mdash; all
+          welcome. I answer everything.
         </p>
-      </div>
-    </div>
-    <div class="status-bar"><span>Ongoing</span><span></span></div>
-  </section>
-
-  <!-- ── NOW.TXT ── -->
-  <section class="window" id="win-now" data-window data-x="380" data-y="90" data-w="400" hidden>
-    <div class="title-bar" data-drag>
-      <svg class="title-bar__icon"><use href="#ico-note"/></svg>
-      <h2 class="title-bar__text">NOW.TXT &mdash; Notepad</h2>
-      <div class="title-bar__controls">
-        <button type="button" data-min aria-label="Minimize"></button>
-        <button type="button" data-max aria-label="Maximize"></button>
-        <button type="button" data-close aria-label="Close"></button>
-      </div>
-    </div>
-    <div class="menu-strip"><span>File</span><span>Edit</span><span>Search</span><span>Help</span></div>
-    <div class="window__body window__body--paper">
-      <pre class="txt">Learning .......... a solo that's taken three weeks so far
-Building .......... the projector scanner, calibration stage
-Teaching myself ... Blender, for the scan renders
-Planning .......... a solo trip, one backpack, low budget
-Chasing ........... patterns in things that look random</pre>
-    </div>
-    <div class="status-bar"><span>Ln 5, Col 1</span><span></span></div>
-  </section>
-
-  <!-- ── Contact ── -->
-  <section class="window" id="win-contact" data-window data-x="250" data-y="140" data-w="400" hidden>
-    <div class="title-bar" data-drag>
-      <svg class="title-bar__icon"><use href="#ico-mail"/></svg>
-      <h2 class="title-bar__text">Contact</h2>
-      <div class="title-bar__controls">
-        <button type="button" data-min aria-label="Minimize"></button>
-        <button type="button" data-max aria-label="Maximize"></button>
-        <button type="button" data-close aria-label="Close"></button>
-      </div>
-    </div>
-    <div class="window__body">
-      <p>Music, side projects, terrible travel advice, or something you're building &mdash; all
-        welcome. I answer everything.</p>
-      <div class="links">
-        <a class="btn btn--wide" href="mailto:itsmarkpais@gmail.com">
-          <svg class="btn__ico"><use href="#ico-mail"/></svg>itsmarkpais@gmail.com</a>
-        <a class="btn btn--wide" href="https://github.com/Markpais29" target="_blank" rel="noopener">
-          <svg class="btn__ico"><use href="#ico-folder"/></svg>github.com/Markpais29</a>
-        <a class="btn btn--wide" href="https://www.linkedin.com/in/markpais/" target="_blank" rel="noopener">
-          <svg class="btn__ico"><use href="#ico-computer"/></svg>linkedin.com/in/markpais</a>
-      </div>
-    </div>
-    <div class="status-bar"><span>3 link(s)</span><span></span></div>
-  </section>
-
-  <!-- ── About this site (dialog) ── -->
-  <section class="window window--dialog" id="win-about" data-window data-x="300" data-y="220" data-w="380" hidden>
-    <div class="title-bar" data-drag>
-      <svg class="title-bar__icon"><use href="#ico-info"/></svg>
-      <h2 class="title-bar__text">About This Site</h2>
-      <div class="title-bar__controls">
-        <button type="button" data-close aria-label="Close"></button>
-      </div>
-    </div>
-    <div class="window__body">
-      <div class="dialog__row">
-        <svg class="dialog__ico"><use href="#ico-info"/></svg>
-        <div>
-          <p><strong>Mark Pais</strong><br />Personal site, built by hand.</p>
-          <p class="small">No frameworks. Three files. Every icon drawn as pixel art.</p>
+        <div class="email">
+          <a class="email__addr" href="mailto:itsmarkpais@gmail.com">itsmarkpais@gmail.com</a>
+          <button class="btn btn--small" type="button" id="copy-email" data-copy="itsmarkpais@gmail.com">Copy</button>
+        </div>
+        <div class="links">
+          <a class="btn" href="https://github.com/Markpais29" target="_blank" rel="noopener">GitHub</a>
+          <a class="btn" href="https://www.linkedin.com/in/markpais/" target="_blank" rel="noopener">LinkedIn</a>
         </div>
       </div>
-      <div class="dialog__actions"><button type="button" class="btn" data-close>OK</button></div>
+    </div>
+
+    <div class="roof__city" aria-hidden="true">
+      <span class="beam beam--a"></span>
+      <span class="beam beam--b"></span>
+      <svg class="scene" viewBox="0 420 1600 480" preserveAspectRatio="xMidYMax slice"><use href="#city" width="1600" height="900"/></svg>
+      <span class="balustrade"></span>
     </div>
   </section>
 
 </main>
 
-<!-- ░░ taskbar ░░ -->
-<div class="taskbar">
-  <button class="start-btn" type="button" aria-expanded="false" aria-controls="start-menu">
-    <span class="start-btn__logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Start
-  </button>
-  <div class="taskbar__items" id="tasks"></div>
-  <div class="tray"><span class="clock" data-clock>--:--</span></div>
-</div>
-
-<!-- ░░ start menu ░░ -->
-<div class="start-menu" id="start-menu" hidden>
-  <div class="start-menu__rail"><span>Mark Pais 95</span></div>
-  <ul class="start-menu__list">
-    <li><button type="button" data-open="readme"><svg><use href="#ico-computer"/></svg>About Me</button></li>
-    <li><button type="button" data-open="projects"><svg><use href="#ico-folder"/></svg>Projects</button></li>
-    <li><button type="button" data-open="now"><svg><use href="#ico-note"/></svg>NOW.TXT</button></li>
-    <li class="sep"></li>
-    <li><a href="https://github.com/Markpais29" target="_blank" rel="noopener"><svg><use href="#ico-folder"/></svg>GitHub</a></li>
-    <li><a href="https://www.linkedin.com/in/markpais/" target="_blank" rel="noopener"><svg><use href="#ico-computer"/></svg>LinkedIn</a></li>
-    <li><a href="mailto:itsmarkpais@gmail.com"><svg><use href="#ico-mail"/></svg>Email Me</a></li>
-    <li class="sep"></li>
-    <li><button type="button" data-open="about"><svg><use href="#ico-info"/></svg>About This Site</button></li>
-  </ul>
-</div>
+<footer class="foot">
+  <p>&copy; <span data-year>2026</span> Mark Pais</p>
+  <p>East Lansing, Michigan &middot; 42.74&deg; N, 84.48&deg; W</p>
+</footer>
 
 <script src="script.js" defer></script>
 </body>
