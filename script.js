@@ -1,4 +1,4 @@
-/* Mark Pais — the elevator. No dependencies. */
+/* Mark Pais — the climb. No dependencies; the 3D hall lives in hall.js. */
 (function () {
   "use strict";
 
@@ -6,60 +6,50 @@
   root.classList.add("js");
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* ── the floor dial follows the scroll ─────────────────────── */
+  /* ── the tower map follows the scroll ──────────────────────── */
 
   var floors = [].slice.call(document.querySelectorAll("[data-floor]"));
-  var links = [].slice.call(document.querySelectorAll(".dial__floors a"));
-  var needle = document.querySelector(".dial__needle");
+  var links = [].slice.call(document.querySelectorAll(".tower__floors a"));
   var readout = document.querySelector("[data-readout]");
-  var angles = links.map(function (a) {
-    return parseFloat(a.parentNode.style.getPropertyValue("--a")) || 0;
-  });
+  var hall = document.getElementById("hall");
 
   var tops = [];
   var docH = 0;
+  var hallH = 0;
   var lastFloor = -1;
-  var lastAngle = null;
+  var pastHall = null;
   var queued = false;
 
   // all layout reads live here, never in the scroll path
   function measure() {
     tops = floors.map(function (f) { return f.getBoundingClientRect().top + window.scrollY; });
     docH = document.documentElement.scrollHeight;
+    hallH = hall ? hall.offsetHeight : 0;
     update();
   }
 
   function update() {
     queued = false;
     if (!tops.length) return;
-    var probe = window.scrollY + window.innerHeight * 0.4;
+    var y = window.scrollY;
+    var probe = y + window.innerHeight * 0.4;
     var i = 0;
     while (i < tops.length - 1 && probe >= tops[i + 1]) i++;
+    if (y + window.innerHeight >= docH - 4) i = tops.length - 1;
 
-    var atBottom = window.scrollY + window.innerHeight >= docH - 4;
-    if (atBottom) i = tops.length - 1;
-
-    var start = tops[i];
-    var end = i < tops.length - 1 ? tops[i + 1] : docH;
-    var f = atBottom ? 0 : Math.min(1, Math.max(0, (probe - start) / (end - start)));
-    var next = i < angles.length - 1 ? angles[i + 1] : angles[i];
-    var angle = Math.round((angles[i] + (next - angles[i]) * f) * 10) / 10;
-
-    if (angle !== lastAngle) {
-      needle.style.setProperty("--needle", angle + "deg");
-      lastAngle = angle;
-    }
     if (i !== lastFloor) {
       links.forEach(function (a, k) {
         if (k === i) a.setAttribute("aria-current", "location");
         else a.removeAttribute("aria-current");
       });
       readout.textContent = floors[i].getAttribute("data-name");
-      if (lastFloor !== -1 && !reduced) {
-        readout.classList.add("ding");
-        setTimeout(function () { readout.classList.remove("ding"); }, 60);
-      }
       lastFloor = i;
+    }
+
+    var past = y > hallH * 0.6;
+    if (past !== pastHall) {
+      document.body.classList.toggle("past-hall", past);
+      pastHall = past;
     }
   }
 
@@ -102,22 +92,20 @@
   if (copyBtn) {
     copyBtn.addEventListener("click", function () {
       var text = copyBtn.getAttribute("data-copy");
-      var done = function () {
-        copyBtn.textContent = "Copied";
+      var say = function (msg) {
+        copyBtn.textContent = msg;
         setTimeout(function () { copyBtn.textContent = "Copy"; }, 1800);
       };
       var fallback = function () {
-        var addr = document.querySelector(".email__addr");
         var range = document.createRange();
-        range.selectNodeContents(addr);
+        range.selectNodeContents(document.querySelector(".email__addr"));
         var sel = window.getSelection();
         sel.removeAllRanges();
         sel.addRange(range);
-        copyBtn.textContent = "Selected";
-        setTimeout(function () { copyBtn.textContent = "Copy"; }, 1800);
+        say("Selected");
       };
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(done, fallback);
+        navigator.clipboard.writeText(text).then(function () { say("Copied"); }, fallback);
       } else {
         fallback();
       }
