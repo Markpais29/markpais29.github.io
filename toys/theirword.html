@@ -1,0 +1,1015 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Their Word</title>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Familjen+Grotesk:wght@600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,400;1,6..72,500&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a public record. A masthead and a quoted lead, then one search for
+   anyone with power. Every profile, person or company, has the same four
+   parts: standing, promises at a glance, connections, and the ledger.
+   Status colours stay clear of party red and blue. */
+:root {
+  --bg: #F5F6F3;
+  --surface: #FFFFFF;
+  --ink: #16191B;
+  --muted: #5B6365;
+  --faint: #8C9496;
+  --line: #DCE0DC;
+  --wash: #ECEFEB;
+  --accent: #0F5E63;
+  --accent-wash: rgba(15, 94, 99, 0.09);
+  --kept: #1E7A4F;
+  --blocked: #7A5BA6;
+  --broken: #B2451F;
+  --open: #5B6670;
+  --on-status: #FFFFFF;
+  --shadow: rgba(10, 20, 20, 0.12);
+  --display: 'Familjen Grotesk', 'Avenir Next', 'Segoe UI', sans-serif;
+  --body: 'Atkinson Hyperlegible', 'Helvetica Neue', Arial, sans-serif;
+  --quote: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F1213; --surface: #171B1C; --ink: #E7ECEA; --muted: #A2ABA9; --faint: #6F7978;
+    --line: #283032; --wash: #1E2425; --accent: #4FB3B0; --accent-wash: rgba(79, 179, 176, 0.12);
+    --kept: #34A56F; --blocked: #9C80CC; --broken: #D46A42; --open: #8A96A0; --on-status: #0F1213;
+    --shadow: rgba(0, 0, 0, 0.45); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F1213; --surface: #171B1C; --ink: #E7ECEA; --muted: #A2ABA9; --faint: #6F7978;
+  --line: #283032; --wash: #1E2425; --accent: #4FB3B0; --accent-wash: rgba(79, 179, 176, 0.12);
+  --kept: #34A56F; --blocked: #9C80CC; --broken: #D46A42; --open: #8A96A0; --on-status: #0F1213;
+    --shadow: rgba(0, 0, 0, 0.45); color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 16px/1.55 var(--body); padding-inline: 16px; padding-block: 0 56px; }
+.wrap { max-width: 1060px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--display); font-weight: 700; letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+a { color: inherit; }
+.num, .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+/* --- masthead ----------------------------------------------------------- */
+.masthead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px; padding-block: 22px 14px; border-bottom: 2px solid var(--ink); }
+.wordmark { font: 700 1.7rem var(--display); letter-spacing: -0.02em; text-decoration: none; }
+.wordmark i { font: italic 500 1.85rem var(--quote); color: var(--accent); }
+.dateline { font: 0.8rem var(--mono); color: var(--muted); }
+.dateline b { color: var(--broken); font-weight: 500; }
+.nav { display: flex; flex-wrap: wrap; gap: 4px 18px; padding-block: 10px 0; font-size: 0.9rem; color: var(--muted); }
+.nav a { text-decoration: none; }
+.nav a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+/* --- search ------------------------------------------------------------- */
+.search { position: relative; }
+.search input { width: 100%; padding: 15px 16px 15px 46px; font: 1.05rem var(--body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.search input:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+.search svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--faint); }
+.suggest { position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 6px); margin: 0; padding: 6px; list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 12px 30px var(--shadow); }
+.suggest li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 7px; cursor: pointer; }
+.suggest li[aria-selected="true"], .suggest li:hover { background: var(--accent-wash); }
+.suggest small { color: var(--faint); }
+
+/* --- home --------------------------------------------------------------- */
+.lead { padding-block: 34px 28px; display: grid; gap: 14px; max-width: 820px; }
+.lead .label { color: var(--broken); }
+.lead blockquote { margin: 0; font: italic 500 clamp(1.7rem, 3.4vw + 0.6rem, 2.9rem)/1.18 var(--quote); letter-spacing: -0.01em; text-wrap: balance; }
+.lead .attrib { color: var(--muted); font-size: 0.98rem; }
+.lead .attrib a { font-weight: 700; color: var(--ink); }
+.lead .verdict { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 0.95rem; }
+.find { display: grid; gap: 10px; padding-block: 8px 30px; }
+.find h1 { font-size: clamp(1.25rem, 1.2vw + 0.95rem, 1.6rem); font-weight: 600; max-width: 32ch; }
+.home-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+@media (max-width: 880px) { .home-grid { grid-template-columns: minmax(0, 1fr); } }
+.section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-bottom: 1px solid var(--ink); padding-bottom: 8px; margin-bottom: 4px; }
+.section-head h2 { font-size: 1.1rem; }
+.section-head span { color: var(--faint); font-size: 0.84rem; }
+.feed { list-style: none; margin: 0; padding: 0; }
+.feed li { border-bottom: 1px solid var(--line); }
+.feed a { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 14px 4px; text-decoration: none; }
+.feed a:hover { background: var(--accent-wash); }
+.feed .what { font-size: 0.82rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.feed .who { font-weight: 700; }
+.feed .text { display: block; color: var(--muted); font-family: var(--quote); font-style: italic; font-size: 1.04rem; margin-top: 2px; }
+.feed time { font: 0.78rem var(--mono); color: var(--faint); white-space: nowrap; }
+.directory { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+@media (max-width: 520px) { .directory { grid-template-columns: minmax(0, 1fr); } }
+.entity-card { display: grid; gap: 8px; padding: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); text-decoration: none; }
+.entity-card:hover { border-color: var(--accent); }
+.entity-card .top { display: flex; align-items: center; gap: 10px; }
+.entity-card .name { font-weight: 700; line-height: 1.25; }
+.entity-card small { display: block; color: var(--muted); font-size: 0.82rem; }
+.entity-card .rate { font: 500 0.86rem var(--mono); color: var(--muted); }
+.minirow { display: flex; flex-wrap: wrap; gap: 3px; }
+.minirow .sq { width: 14px; height: 14px; border-radius: 3px; font-size: 0.5rem; border-width: 1.5px; cursor: default; }
+
+/* avatars: people round, companies square */
+.mono-badge { flex: none; display: grid; place-items: center; width: 38px; height: 38px; background: var(--wash); border: 1px solid var(--line); font: 700 0.86rem var(--display); color: var(--muted); }
+.mono-badge.person { border-radius: 50%; }
+.mono-badge.company { border-radius: 8px; }
+.mono-badge.big { width: 64px; height: 64px; font-size: 1.3rem; }
+.kind { display: inline-block; padding: 1px 7px; border-radius: 5px; border: 1px solid var(--line); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
+/* --- status squares ------------------------------------------------------ */
+.sq { width: 40px; height: 40px; border-radius: 8px; display: inline-grid; place-items: center; font: 700 1rem var(--body); border: 2px solid transparent; color: var(--on-status); }
+button.sq { cursor: pointer; }
+button.sq:hover { transform: translateY(-1px); }
+.st-kept { background: var(--kept); }
+.st-partly { background: linear-gradient(135deg, var(--kept) 50%, transparent 50%); border-color: var(--kept); color: var(--ink); }
+.st-progress { background: var(--open); }
+.st-stalled { background: transparent; border: 2px dashed var(--open); color: var(--open); }
+.st-blocked { background: var(--blocked); }
+.st-broken { background: var(--broken); }
+.st-reworded { background: transparent; border: 2px solid var(--accent); color: var(--accent); }
+.small-sq { width: 22px; height: 22px; border-radius: 6px; font-size: 0.72rem; border-width: 1.5px; }
+
+/* --- profile ------------------------------------------------------------ */
+.profile-top { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px 20px; align-items: center; margin-top: 18px; }
+@media (max-width: 640px) { .profile-top { grid-template-columns: minmax(0, 1fr); } }
+.back { display: inline-block; font-size: 0.9rem; color: var(--muted); text-decoration: none; }
+.back:hover { color: var(--ink); }
+.profile-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: center; margin-block: 16px 22px; }
+.profile-head h1 { font-size: clamp(1.7rem, 2.8vw + 0.7rem, 2.5rem); }
+.profile-head .role { color: var(--muted); }
+.overview { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px; }
+@media (max-width: 860px) { .overview { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; min-width: 0; }
+.panel h3 { font-size: 1.04rem; margin-bottom: 4px; }
+.panel .sub { color: var(--muted); font-size: 0.9rem; margin: 0 0 14px; }
+.bars { display: grid; gap: 12px; }
+.bars .row { display: grid; gap: 6px; }
+.row-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; font-size: 0.92rem; }
+.bar { position: relative; height: 12px; border-radius: 4px; background: var(--wash); }
+.bar > span { display: block; height: 100%; border-radius: 4px; transform-origin: left center; }
+.bar .term { background: var(--open); }
+.bar .done { background: var(--kept); }
+.bar .fill { background: var(--open); }
+.bar .pace { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); border-radius: 1px; }
+.figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; margin-top: 16px; }
+.figure { background: var(--surface); padding: 12px 14px; display: grid; gap: 2px; align-content: start; }
+.figure .value { font: 500 1.5rem var(--mono); letter-spacing: -0.02em; }
+.figure small { color: var(--muted); font-size: 0.8rem; }
+.up { color: var(--kept); } .down { color: var(--broken); }
+.spark { display: block; width: 100%; height: auto; margin-top: 6px; }
+.glance-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.key { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 0.86rem; color: var(--muted); margin: 0; padding: 0; list-style: none; }
+.key li { display: inline-flex; align-items: center; gap: 7px; }
+.key .sq { width: 20px; height: 20px; border-radius: 5px; font-size: 0.66rem; border-width: 1.5px; }
+.key b { color: var(--ink); font-family: var(--mono); font-weight: 500; }
+
+.connections { margin-top: 28px; }
+.threads { position: relative; display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); gap: 16px 64px; align-items: center; margin-top: 14px; }
+.threads svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.threads path { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; transition: stroke-width 0.15s ease-out, opacity 0.15s ease-out; }
+.threads.focus path { opacity: 0.25; }
+.threads.focus path.hot { opacity: 1; stroke-width: 2.5; }
+.thread-source { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); font-weight: 700; line-height: 1.25; }
+.thread-source small { display: block; font-weight: 400; color: var(--muted); font-size: 0.8rem; }
+.conn-list { position: relative; z-index: 1; display: grid; gap: 12px; min-width: 0; }
+@media (max-width: 760px) { .threads { grid-template-columns: minmax(0, 1fr); } .conn-list { padding-left: 30px; } }
+.conn { display: grid; gap: 6px; padding: 14px; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 4px var(--radius) var(--radius) 4px; background: var(--surface); text-decoration: none; }
+.conn:hover { background: var(--accent-wash); }
+.conn .rel { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.conn .target { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+.conn .mono-badge { width: 28px; height: 28px; font-size: 0.7rem; }
+.conn q { color: var(--muted); font-family: var(--quote); font-style: italic; font-size: 1rem; }
+
+.filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 30px 0 14px; align-items: center; }
+.filters h2 { font-size: 1.1rem; margin-right: 10px; }
+.filter { border: 1px solid var(--line); background: transparent; border-radius: 7px; padding: 5px 11px; font-size: 0.86rem; cursor: pointer; }
+.filter[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.ledger { display: grid; gap: 14px; }
+.promise { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; min-width: 0; scroll-margin-top: 16px; }
+.promise.flash { outline: 2px solid var(--accent); outline-offset: 2px; }
+.p-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; margin-bottom: 10px; }
+.topic { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+.pill { position: relative; display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px 4px 6px; border-radius: 99px; font-size: 0.84rem; font-weight: 700; background: var(--wash); }
+.pill .ring { position: absolute; inset: -1px; border-radius: 99px; border: 1.5px solid var(--open); opacity: 0; pointer-events: none; }
+.promise blockquote { margin: 0 0 8px; font: italic 500 clamp(1.15rem, 1.1vw + 0.85rem, 1.42rem)/1.35 var(--quote); text-wrap: pretty; }
+.said { color: var(--muted); font-size: 0.88rem; margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.grade { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 5px; font: 600 0.72rem var(--mono); }
+.grade.A { background: var(--ink); color: var(--bg); }
+.grade.B { border: 1.5px solid var(--ink); color: var(--ink); }
+.links { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin: 0 0 12px; font-size: 0.84rem; color: var(--muted); }
+.link-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 3px 4px; border-radius: 99px; border: 1px solid var(--line); text-decoration: none; color: var(--ink); font-weight: 700; }
+.link-chip:hover { border-color: var(--accent); color: var(--accent); }
+.link-chip .mono-badge { width: 20px; height: 20px; font-size: 0.56rem; }
+.test { border-left: 3px solid var(--line); padding: 2px 0 2px 12px; margin: 0 0 14px; font-size: 0.93rem; }
+.test b { display: block; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); margin-bottom: 2px; }
+.progress { margin: 0 0 14px; }
+.progress .row-head { margin-bottom: 6px; }
+.progress small { display: block; color: var(--muted); font-size: 0.82rem; margin-top: 6px; }
+.behind { color: var(--broken); font-weight: 700; }
+.ahead { color: var(--kept); font-weight: 700; }
+/* evidence docket: a ruled margin, each dated step filed on it */
+.docket { position: relative; padding-left: 26px; }
+.docket .rail, .docket .rail-ink { position: absolute; left: 6px; top: 8px; bottom: 8px; width: 2px; }
+.docket .rail { background: var(--line); }
+.docket .rail-ink { background: var(--accent); transform-origin: top center; }
+.docket .dot { position: absolute; left: -24px; top: 0.4em; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--accent); background: var(--surface); }
+.docket .dot i { position: absolute; inset: 1px; border-radius: 50%; background: var(--accent); }
+.timeline { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.timeline li { position: relative; display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; font-size: 0.9rem; align-items: baseline; }
+.timeline time { font: 0.8rem var(--mono); color: var(--faint); }
+.timeline .src { color: var(--faint); font-size: 0.8rem; }
+@media (max-width: 480px) { .timeline li { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+.note { margin: 12px 0 0; padding: 10px 12px; border-radius: 8px; font-size: 0.9rem; background: var(--wash); }
+.note b { display: block; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 2px; color: var(--muted); }
+.note.drift { background: var(--accent-wash); }
+.note.drift b { color: var(--accent); }
+.note .q { font-family: var(--quote); font-style: italic; font-size: 1.02rem; }
+.redline { display: block; margin: 2px 0 4px; font: italic 500 1.25rem/1.5 var(--quote); }
+.rl { position: relative; display: inline-flex; align-items: baseline; gap: 0.3em; }
+.rl del { position: relative; text-decoration: none; color: var(--muted); }
+.rl del .strike { position: absolute; left: -2px; right: -2px; top: 54%; height: 2px; background: var(--accent); transform-origin: left center; }
+.rl ins { position: relative; text-decoration: none; color: var(--accent); }
+.rl ins .caret { position: absolute; left: -0.42em; bottom: -0.55em; font: 500 0.85rem var(--mono); color: var(--accent); }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ledger.refresh .promise { animation: fade 0.16s ease-out; }
+@keyframes fade { from { opacity: 0.4; } to { opacity: 1; } }
+.actions { margin-top: 30px; }
+.actions ul { list-style: none; margin: 10px 0 0; padding: 0; }
+.actions li { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); align-items: baseline; font-size: 0.93rem; }
+.actions time { font: 0.8rem var(--mono); color: var(--faint); }
+.effect { font: 500 0.78rem var(--mono); padding: 2px 8px; border-radius: 6px; background: var(--wash); white-space: nowrap; }
+@media (max-width: 520px) { .actions li { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+
+/* --- rules -------------------------------------------------------------- */
+.method { margin-top: 44px; }
+.method h2 { font-size: 1.45rem; margin-bottom: 6px; }
+.method > p { color: var(--muted); max-width: 70ch; margin: 0 0 16px; }
+.rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 24px; margin: 0; padding: 0; list-style: none; }
+@media (max-width: 860px) { .rules { grid-template-columns: minmax(0, 1fr); } }
+.rules li { border-top: 2px solid var(--ink); padding-top: 10px; font-size: 0.92rem; color: var(--muted); }
+.rules b { display: block; color: var(--ink); margin-bottom: 2px; }
+footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--faint); font-size: 0.84rem; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="masthead">
+      <a class="wordmark" href="#home">Their <i>Word</i></a>
+      <div class="dateline">Tuesday 6 October 2026 · <b>Demo edition: fictional people and companies</b></div>
+    </div>
+    <nav class="nav" aria-label="Sections">
+      <a href="#home">Latest</a>
+      <a href="#people">People</a>
+      <a href="#companies">Companies</a>
+      <a href="#how">How promises are judged</a>
+    </nav>
+  </header>
+  <main id="view"></main>
+  <footer>Demo. Every person, company, quote, source and figure on this page is invented to show how Their Word would work. A live version would link each quote to its recording or document.</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.0/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.0/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.0/SplitText.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.0/DrawSVGPlugin.min.js"></script>
+<script>
+const TODAY = new Date('2026-10-06T12:00:00Z');
+
+const STATUS = {
+  kept:     { label: 'Kept', glyph: '✓', resolved: true, delivered: 1 },
+  partly:   { label: 'Partly kept', glyph: '◐', resolved: true, delivered: 0.5 },
+  progress: { label: 'In progress', glyph: '→', resolved: false, delivered: 0 },
+  stalled:  { label: 'Stalled', glyph: '⏸', resolved: false, delivered: 0 },
+  blocked:  { label: 'Blocked', glyph: '⊘', resolved: false, delivered: 0 },
+  broken:   { label: 'Broken', glyph: '✕', resolved: true, delivered: 0 },
+};
+const ORDER = ['kept', 'partly', 'progress', 'stalled', 'blocked', 'broken'];
+const INK = { kept: 'kept', partly: 'kept', progress: 'open', stalled: 'open', blocked: 'blocked', broken: 'broken' };
+const CHANGE = {
+  kept:     { label: 'Kept', glyph: '✓', cls: 'st-kept' },
+  broken:   { label: 'Broken', glyph: '✕', cls: 'st-broken' },
+  moved:    { label: 'Moved forward', glyph: '→', cls: 'st-progress' },
+  reworded: { label: 'Reworded', glyph: '✎', cls: 'st-reworded' },
+};
+
+// Every record below is invented for the demo.
+const ENTITIES = {
+  varnholt: { type: 'person', name: 'Ilse Varnholt', short: 'President Varnholt', initials: 'IV', role: 'President', where: 'Republic of Calder', term: ['2025-01-20', '2029-01-20'] },
+  calloway: { type: 'person', name: 'Ines Calloway', short: 'Mayor Calloway', initials: 'IC', role: 'Mayor', where: 'Port Ellery', term: ['2024-06-01', '2028-06-01'] },
+  varga:    { type: 'person', name: 'Lena Varga', short: 'Lena Varga', initials: 'LV', role: 'Chief executive', where: 'Corvid Labs', leads: 'corvid', term: null },
+  northwind: { type: 'company', name: 'Northwind AI', short: 'Northwind AI', initials: 'NA', role: 'Frontier AI lab', where: 'Calder City',
+    score: { trail: [58, 57, 57, 55, 55, 52, 50, 49, 46, 45, 43, 41], pace: 82 },
+    actions: [
+      ['2026-08-27', 'Head of model safety resigns; company confirms launch reviews were cut from six weeks to two', 'Oversight ▼3', 'A'],
+      ['2026-07-30', 'Opens a 2-gigawatt data-centre campus', 'Pace ▲3', 'A'],
+      ['2026-05-04', 'Publishes its first full model report, with red-team results', 'Transparency ▲3', 'A'],
+    ] },
+  corvid: { type: 'company', name: 'Corvid Labs', short: 'Corvid Labs', initials: 'CL', role: 'Frontier AI lab', where: 'Lindqvist', leader: 'varga',
+    score: { trail: [66, 67, 68, 69, 70, 70, 71, 72, 72, 73, 74, 74], pace: 55 },
+    actions: [
+      ['2026-07-14', 'Delays a model launch five weeks after a red-team finding', 'Safety ▲2', 'A'],
+      ['2026-04-03', 'Six-hour outage; full post-mortem published four days later', 'Incident response ▲1', 'A'],
+    ] },
+  tessellate: { type: 'company', name: 'Tessellate Cloud', short: 'Tessellate Cloud', initials: 'TC', role: 'Cloud infrastructure', where: 'Port Ellery',
+    score: { trail: [60, 60, 61, 61, 62, 62, 62, 63, 63, 63, 63, 63], pace: 66 },
+    actions: [['2026-03-09', 'Doubles its GPU capacity in Europe', 'Pace ▲2', 'B']] },
+};
+
+const PROMISES = [
+  // President Varnholt
+  { id: 'v1', by: 'varnholt', topic: 'Housing', status: 'progress',
+    quote: 'We will build 200,000 new homes by the end of my first term.',
+    said: 'Campaign rally, Harrow', date: '2024-03-14', source: 'Rally video, 23:41', grade: 'A',
+    test: '200,000 homes completed between January 2025 and January 2029, as counted by the national statistics office.',
+    progress: { from: 0, now: 61000, target: 200000, unit: 'homes completed', start: '2025-01-20', due: '2029-01-20' },
+    evidence: [['2025-06-30', 'Housing Act passes: planning fast-track and 4.2bn for public building', 'Act of parliament', 'A'],
+               ['2026-08-15', 'Statistics office counts 61,000 completions to June 2026', 'Statistics office release', 'A']],
+    drift: { date: '2026-09-12', words: '“We’re on course for 200,000 homes started this term.”', note: 'The promise was homes built. Starts are easier to reach. Progress is still measured in completions.',
+      redline: ['200,000 homes', 'built', 'started', ''] } },
+  { id: 'v2', by: 'varnholt', topic: 'Health', status: 'progress',
+    quote: 'Within two years, I will cut hospital waiting times in half.',
+    said: 'Televised leaders’ debate', date: '2024-10-02', source: 'Debate transcript, p. 14', grade: 'A',
+    test: 'Median wait for planned hospital treatment falls from 18 weeks to 9 weeks or less by January 2027.',
+    progress: { from: 18, now: 14, target: 9, unit: 'weeks median wait', start: '2025-01-20', due: '2027-01-20' },
+    evidence: [['2025-11-03', 'Budget funds 40 new surgical hubs', 'Budget document', 'A'],
+               ['2026-09-01', 'Health ministry: median wait 14 weeks in August', 'Ministry statistics', 'A']] },
+  { id: 'v9', by: 'varnholt', topic: 'Technology', status: 'progress', affects: ['northwind', 'corvid'],
+    quote: 'Within two years, the most powerful AI models will have to pass independent safety testing before they are released.',
+    said: 'Speech, Calder Technology Forum', date: '2025-02-12', source: 'Speech video, 19:30', grade: 'A',
+    test: 'A law in force by January 2027 requiring independent testing of frontier AI models before release.',
+    evidence: [['2026-05-06', 'AI Safety Bill introduced in parliament', 'Parliamentary record', 'A'],
+               ['2026-09-24', 'Bill clears its committee stage', 'Committee report', 'A']],
+    aside: 'Due in January 2027. The bill still has to pass both houses.' },
+  { id: 'v3', by: 'varnholt', topic: 'Economy', status: 'broken',
+    quote: 'There will be no new taxes on working families. None.',
+    said: 'Party manifesto', date: '2024-09-01', source: 'Manifesto, page 12', grade: 'A',
+    test: 'No rise in income-tax rates or the standard rate of sales tax during the term.',
+    evidence: [['2026-03-18', 'Budget raises the standard sales-tax rate from 20% to 21%', 'Budget document', 'A']],
+    side: 'The finance ministry says the rise pays for the waiting-time target, and that “working families” referred to income tax.' },
+  { id: 'v4', by: 'varnholt', topic: 'Education', status: 'kept',
+    quote: 'Every child in a state school will get a free lunch by September 2025.',
+    said: 'Teachers’ conference speech', date: '2024-05-22', source: 'Speech text, published', grade: 'A',
+    test: 'A free lunch available to every state-school pupil nationwide by September 2025.',
+    evidence: [['2025-09-01', 'Free lunches running in all 2,140 state schools', 'Education ministry', 'A']] },
+  { id: 'v6', by: 'varnholt', topic: 'Government', status: 'partly',
+    quote: 'In my first 100 days I will set up an independent anti-corruption commission with the power to investigate anyone, including ministers.',
+    said: 'Interview, Calder Public Radio', date: '2024-11-05', source: 'Broadcast recording, 17:05', grade: 'A',
+    test: 'Commission set up by 30 April 2025 (day 100), able to compel evidence from ministers.',
+    evidence: [['2025-06-08', 'Commission set up on day 139', 'Government gazette', 'A'],
+               ['2025-06-08', 'Its law lets it request, but not compel, ministers’ documents', 'Commission Act, s. 12', 'A']],
+    side: 'The president’s office says the power to compel was dropped to get the law through the Senate.' },
+  { id: 'v7', by: 'varnholt', topic: 'Jobs', status: 'blocked',
+    quote: 'We will raise the minimum wage to 15 an hour.',
+    said: 'Rally, Port Ellery', date: '2024-06-01', source: 'Rally video, 31:20', grade: 'A',
+    test: 'A statutory minimum wage of 15 an hour or more.',
+    evidence: [['2025-10-14', 'Minimum Wage Bill passes the lower house', 'Parliamentary record', 'A'],
+               ['2026-02-03', 'Senate votes the bill down, 41 to 47', 'Senate record', 'A']],
+    aside: 'Blocked, not broken: the president introduced and backed the bill, and the Senate rejected it. With no new attempt before the term ends, it becomes broken.' },
+  { id: 'v8', by: 'varnholt', topic: 'Transport', status: 'stalled',
+    quote: 'Buses and trains will be free for everyone under 18.',
+    said: 'Youth town hall, Lindqvist', date: '2024-04-18', source: 'Town hall video, 44:02', grade: 'A',
+    test: 'Free public transport for under-18s nationwide.',
+    evidence: [['2026-03-18', 'Not funded in the 2026 budget, the second budget running', 'Budget document', 'A']],
+    aside: 'Stalled: no bill and no money in two budgets.' },
+
+  // Mayor Calloway
+  { id: 'c6', by: 'calloway', topic: 'Jobs', status: 'progress', affects: ['tessellate'],
+    quote: 'We’ll bring 2,000 new tech jobs to Port Ellery by 2027.',
+    said: 'Candidates’ debate', date: '2024-05-14', source: 'Debate video, 08:55', grade: 'A',
+    test: '2,000 new jobs at technology employers in the city by December 2027, counted by the city’s economic office.',
+    progress: { from: 0, now: 640, target: 2000, unit: 'jobs', start: '2024-06-01', due: '2027-12-31' },
+    evidence: [['2025-09-10', 'Tessellate Cloud picks Port Ellery for a data centre', 'Company announcement', 'A'],
+               ['2026-08-30', 'City economic office: 640 new tech jobs so far', 'City report', 'A']] },
+  { id: 'c1', by: 'calloway', topic: 'Services', status: 'kept',
+    quote: 'We’ll fix 10,000 potholes in my first year.',
+    said: 'Campaign leaflet', date: '2024-04-02', source: 'Leaflet, scanned', grade: 'A',
+    test: '10,000 pothole repairs logged by the city by 1 June 2025.',
+    evidence: [['2025-06-10', 'City works data: 11,240 repairs in year one', 'Open city data', 'A']] },
+  { id: 'c2', by: 'calloway', topic: 'Services', status: 'progress',
+    quote: 'Three new public swimming pools by the end of my term.',
+    said: 'Candidates’ debate', date: '2024-05-14', source: 'Debate video, 52:10', grade: 'A',
+    test: 'Three new public pools open by June 2028.',
+    progress: { from: 0, now: 1, target: 3, unit: 'pools open', start: '2024-06-01', due: '2028-06-01' },
+    evidence: [['2025-11-20', 'Eastside pool opens', 'City press release', 'A'],
+               ['2026-07-01', 'Harbour pool under construction, due 2027', 'Planning record', 'A']] },
+  { id: 'c3', by: 'calloway', topic: 'Economy', status: 'broken',
+    quote: 'I will freeze council tax for four years.',
+    said: 'Candidates’ debate', date: '2024-05-14', source: 'Debate video, 12:44', grade: 'A',
+    test: 'No council-tax rise in any year of the term.',
+    evidence: [['2026-02-25', 'Council budget raises council tax 3% from April 2026', 'Council budget', 'A']],
+    side: 'The mayor’s office says the rise pays for a new bin-collection contract after the old provider failed.' },
+  { id: 'c4', by: 'calloway', topic: 'Government', status: 'kept',
+    quote: 'Every pound the city spends will be online for anyone to see.',
+    said: 'Launch speech', date: '2024-03-30', source: 'Speech video, 06:30', grade: 'A',
+    test: 'All city spending over 500 published monthly in an open database.',
+    evidence: [['2025-02-01', 'Open spending portal goes live', 'City website', 'A']] },
+  { id: 'c5', by: 'calloway', topic: 'Housing', status: 'partly',
+    quote: 'We will halve rough sleeping by the end of 2025.',
+    said: 'Shelter visit, filmed', date: '2024-05-20', source: 'News footage, 01:15', grade: 'A',
+    test: 'A winter count of 160 or fewer people sleeping rough in December 2025, half of 2024’s 320.',
+    evidence: [['2026-01-15', 'Winter count: 221 people, down 31%', 'City count report', 'A']],
+    drift: { date: '2025-10-02', words: '“We’re making real progress on rough sleeping.”', note: 'Recent speeches drop the target. Progress is still measured against halving.',
+      redline: ['', 'halve', 'making real progress on', 'rough sleeping'] } },
+
+  // Lena Varga, for Corvid Labs
+  { id: 'g1', by: 'varga', for: 'corvid', topic: 'Transparency', status: 'kept',
+    quote: 'We will publish an independent audit of our models every single year.',
+    said: 'Developer conference keynote', date: '2024-09-10', source: 'Keynote video, 38:15', grade: 'A',
+    test: 'An external audit report published in every calendar year.',
+    evidence: [['2026-09-02', '2026 audit published, including two tests the models failed', 'Audit report', 'A']] },
+  { id: 'g2', by: 'varga', for: 'corvid', topic: 'Jobs', status: 'broken',
+    quote: 'There will be no layoffs at Corvid this year.',
+    said: 'All-hands meeting, later published', date: '2026-01-08', source: 'Reported by 3 outlets; company confirmed', grade: 'B',
+    test: 'No staff cuts announced in 2026.',
+    evidence: [['2026-07-21', 'Corvid cuts 6% of staff', 'Company statement', 'A']],
+    side: 'Corvid says the cuts were in a hardware unit it was selling, and that the pledge covered research teams.' },
+  { id: 'g3', by: 'varga', for: 'corvid', topic: 'Safety', status: 'progress',
+    quote: 'Independent researchers will test our next model before it launches.',
+    said: 'Company announcement', date: '2026-02-18', source: 'Company blog post', grade: 'A',
+    test: 'Named outside researchers given access before the next frontier model’s public launch.',
+    evidence: [['2026-05-22', 'Researcher access programme opens', 'Programme page', 'A']] },
+  { id: 'g4', by: 'varga', for: 'corvid', topic: 'Environment', status: 'stalled',
+    quote: 'We will be carbon neutral by 2027.',
+    said: 'Developer conference keynote', date: '2024-09-10', source: 'Keynote video, 41:02', grade: 'A',
+    test: 'Externally verified net-zero operational emissions reported for 2027.',
+    evidence: [['2026-06-30', 'Annual report gives no emissions figures for a second year', 'Annual report', 'A']],
+    aside: 'Stalled: no interim figures since the pledge, so progress can’t be checked.' },
+  { id: 'g5', by: 'corvid', topic: 'Safety', status: 'kept',
+    quote: 'We will report every serious incident publicly within seven days.',
+    said: 'Corvid safety policy, section 4', date: '2025-01-15', source: 'Policy document', grade: 'A',
+    test: 'Each serious incident disclosed publicly within 7 days of discovery.',
+    evidence: [['2026-04-07', 'April outage: post-mortem published in four days', 'Post-mortem', 'A']] },
+
+  // Northwind AI
+  { id: 'n1', by: 'northwind', topic: 'Safety', status: 'broken',
+    quote: 'Every frontier model we release will first be evaluated by an independent lab.',
+    said: 'Northwind AI safety pledge', date: '2026-03-20', source: 'Pledge page', grade: 'A',
+    test: 'An independent evaluation published before each new frontier model is released.',
+    evidence: [['2026-09-18', 'Atlas-5 released; its release notes list internal testing only', 'Release notes', 'A']],
+    side: 'Northwind says Atlas-5 is an update to an existing model, not a new frontier model.' },
+  { id: 'n2', by: 'northwind', topic: 'Oversight', status: 'progress',
+    quote: 'By the end of 2026, an independent committee will have the power to delay any launch.',
+    said: 'Letter to enterprise customers', date: '2026-02-10', source: 'Customer letter, published', grade: 'A',
+    test: 'A committee with a majority of outside members and written power to delay launches, in place by 31 December 2026.',
+    evidence: [['2026-02-10', 'Two independent directors join the board', 'Governance filing', 'A']],
+    aside: 'Due in under three months. No committee charter has been published yet.' },
+  { id: 'n3', by: 'northwind', topic: 'Security', status: 'broken',
+    quote: 'We will tell customers about any security incident within 30 days.',
+    said: 'Trust centre page', date: '2025-06-01', source: 'Archived web page', grade: 'A',
+    test: 'Every security incident affecting customers disclosed within 30 days of discovery.',
+    evidence: [['2026-06-12', 'Exposure of 40,000 accounts disclosed 31 days after discovery', 'Regulator notice', 'A']],
+    side: 'Northwind says the extra day was spent confirming which customers were affected.' },
+  { id: 'n4', by: 'northwind', topic: 'Transparency', status: 'kept',
+    quote: 'Outside researchers will get access to our models by June 2025.',
+    said: 'Research blog', date: '2025-01-20', source: 'Blog post', grade: 'A',
+    test: 'A research access programme open to outside applicants by 30 June 2025.',
+    evidence: [['2025-06-02', 'Research access programme opens', 'Programme page', 'A']] },
+
+  // Tessellate Cloud
+  { id: 't1', by: 'tessellate', topic: 'Jobs', status: 'progress', affects: ['calloway'],
+    quote: 'Our Port Ellery data centre will create 400 local jobs by the end of 2026.',
+    said: 'Site announcement, Port Ellery', date: '2025-09-10', source: 'Announcement video, 04:10', grade: 'A',
+    test: '400 people employed at the Port Ellery site by 31 December 2026.',
+    progress: { from: 0, now: 260, target: 400, unit: 'jobs on site', start: '2025-09-10', due: '2026-12-31' },
+    evidence: [['2026-03-02', 'Port Ellery data centre opens', 'Company announcement', 'A'],
+               ['2026-09-01', 'Company says 260 people now work on site', 'Company statement', 'A']] },
+  { id: 't2', by: 'tessellate', topic: 'Reliability', status: 'kept',
+    quote: 'For every major outage, we will publish the root cause within 72 hours.',
+    said: 'Reliability pledge', date: '2025-03-12', source: 'Pledge page', grade: 'A',
+    test: 'Root-cause report within 72 hours of every major outage.',
+    evidence: [['2026-08-19', 'August outage: root cause published in 48 hours', 'Incident report', 'A']] },
+  { id: 't3', by: 'tessellate', topic: 'Security', status: 'partly',
+    quote: 'Customers will be able to hold their own encryption keys for every service by March 2026.',
+    said: 'Security conference keynote', date: '2025-05-20', source: 'Keynote video, 22:48', grade: 'A',
+    test: 'Customer-managed keys available on all services by 31 March 2026.',
+    evidence: [['2026-04-02', 'Customer-managed keys live on 31 of 44 services at the deadline', 'Product documentation', 'A']],
+    side: 'Tessellate says the remaining 13 services follow by early 2027.' },
+  { id: 't4', by: 'tessellate', topic: 'Environment', status: 'progress',
+    quote: 'All of our data centres will run on clean power by 2028.',
+    said: 'Sustainability report', date: '2026-06-02', source: 'Report, page 3', grade: 'A',
+    test: '100% of data-centre electricity matched hour by hour with clean sources in 2028, verified externally.',
+    progress: { from: 0, now: 58, target: 100, unit: '% clean power', start: '2024-01-01', due: '2028-12-31' },
+    evidence: [['2026-06-02', 'Report: 58% of 2025’s power matched with clean sources', 'Sustainability report', 'A']] },
+];
+
+const CHANGES = [
+  { date: '2026-09-24', kind: 'moved', promise: 'v9', note: 'AI Safety Bill clears its committee stage' },
+  { date: '2026-09-18', kind: 'broken', promise: 'n1', note: 'Atlas-5 released without an independent evaluation' },
+  { date: '2026-09-12', kind: 'reworded', promise: 'v1', note: '“homes built” became “homes started”' },
+  { date: '2026-09-02', kind: 'kept', promise: 'g1', note: '2026 audit published, failures included' },
+  { date: '2026-09-01', kind: 'moved', promise: 't1', note: '260 of 400 jobs filled' },
+  { date: '2026-08-30', kind: 'moved', promise: 'c6', note: '640 of 2,000 jobs so far' },
+];
+
+/* --- helpers ----------------------------------------------------------- */
+const view = document.getElementById('view');
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const day = (iso) => new Date(iso + 'T12:00:00Z');
+const fmt = (iso) => day(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const fmtShort = (iso) => day(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const fmtMonth = (iso) => day(iso).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const pct = (x) => `${Math.round(x * 100)}%`;
+const byId = Object.fromEntries(PROMISES.map((p) => [p.id, p]));
+const ownerOf = (p) => p.for ?? p.by;
+const sq = (status, cls = '') => `<span class="sq st-${status} ${cls}" aria-hidden="true">${STATUS[status].glyph}</span>`;
+const badge = (id, extra = '') => { const e = ENTITIES[id]; return `<span class="mono-badge ${e.type} ${extra}" aria-hidden="true">${e.initials}</span>`; };
+const describe = (e) => e.type === 'person' ? `${e.role}, ${e.where}` : `${e.role} · ${e.where}`;
+function elapsed(start, end) {
+  const s = day(start).getTime();
+  const e = day(end).getTime();
+  return Math.min(1, Math.max(0, (TODAY.getTime() - s) / (e - s)));
+}
+/** A person's ledger is what they promised; a company's is what was promised in its name, by it or its leaders. */
+function ledgerOf(id) {
+  return PROMISES.filter((p) => p.by === id || p.for === id);
+}
+function stats(list) {
+  const resolved = list.filter((p) => STATUS[p.status].resolved);
+  const deliveredResolved = resolved.reduce((n, p) => n + STATUS[p.status].delivered, 0);
+  return {
+    total: list.length,
+    delivered: list.reduce((n, p) => n + STATUS[p.status].delivered, 0),
+    resolved: resolved.length,
+    rate: resolved.length ? deliveredResolved / resolved.length : null,
+    counts: Object.fromEntries(ORDER.map((k) => [k, list.filter((p) => p.status === k).length])),
+    drifts: list.filter((p) => p.drift).length,
+  };
+}
+function connectionsOf(id) {
+  const e = ENTITIES[id];
+  const out = [];
+  if (e.leads) out.push({ rel: 'Leads', target: e.leads, text: `${e.name}'s promises are counted on ${ENTITIES[e.leads].name}'s record too.` });
+  if (e.leader) out.push({ rel: 'Led by', target: e.leader, text: `Promises ${ENTITIES[e.leader].name} made for the company count here.` });
+  for (const p of PROMISES) {
+    if (p.by === id && p.affects) {
+      for (const t of p.affects) out.push({ rel: 'Their promise affects', target: t, promise: p.id, text: p.quote });
+    }
+    if (p.affects?.includes(id) && p.by !== id) {
+      out.push({ rel: 'Affected by a promise from', target: p.by, promise: p.id, text: p.quote });
+    }
+  }
+  return out;
+}
+
+/* --- search ---------------------------------------------------------- */
+function searchHtml(id) {
+  return `<div class="search" role="combobox" aria-expanded="false" aria-haspopup="listbox">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+    <input id="${id}" type="search" placeholder="Search a person or company: try “president”, “Northwind” or “mayor”" autocomplete="off" aria-autocomplete="list" aria-label="Search a person or company">
+    <ul class="suggest" role="listbox" hidden></ul>
+  </div>`;
+}
+function wireSearch(input) {
+  const box = input.parentElement.querySelector('.suggest');
+  let matches = [];
+  let active = 0;
+  input.addEventListener('input', () => {
+    const term = input.value.trim().toLowerCase();
+    matches = term === '' ? [] : Object.entries(ENTITIES).filter(([, e]) => `${e.name} ${e.role} ${e.where} ${e.type}`.toLowerCase().includes(term));
+    box.hidden = term === '';
+    input.parentElement.setAttribute('aria-expanded', String(!box.hidden));
+    active = 0;
+    box.innerHTML = matches.length
+      ? matches.map(([id, e], i) => `<li role="option" data-id="${id}" aria-selected="${i === 0}"><span style="display:flex;align-items:center;gap:10px">${badge(id)}${esc(e.name)}</span><small>${e.type === 'person' ? 'Person' : 'Company'} · ${esc(e.role)}</small></li>`).join('')
+      : `<li aria-disabled="true"><span>No one called “${esc(input.value.trim())}” on this demo record.</span></li>`;
+  });
+  input.addEventListener('keydown', (ev) => {
+    if (box.hidden || matches.length === 0) return;
+    if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+      ev.preventDefault();
+      active = (active + (ev.key === 'ArrowDown' ? 1 : matches.length - 1)) % matches.length;
+      [...box.children].forEach((li, i) => li.setAttribute('aria-selected', String(i === active)));
+    } else if (ev.key === 'Enter') { ev.preventDefault(); go(matches[active][0]); }
+    else if (ev.key === 'Escape') { box.hidden = true; }
+  });
+  box.addEventListener('mousedown', (ev) => { const li = ev.target.closest('li[data-id]'); if (li) { ev.preventDefault(); go(li.dataset.id); } });
+  input.addEventListener('blur', () => setTimeout(() => { box.hidden = true; }, 120));
+}
+
+/* --- home ---------------------------------------------------------------- */
+function entityCard(id) {
+  const e = ENTITIES[id];
+  const s = stats(ledgerOf(id));
+  return `<a class="entity-card" href="#${id}">
+    <div class="top">${badge(id)}<div><div class="name">${esc(e.name)}</div><small>${esc(describe(e))}</small></div></div>
+    <div class="minirow">${ledgerOf(id).map((p) => sq(p.status)).join('')}</div>
+    <div class="rate">${s.rate === null ? 'nothing settled yet' : `${pct(s.rate)} kept`} · ${s.total} promises</div>
+  </a>`;
+}
+function renderHome(scrollTo) {
+  const leadChange = CHANGES.find((c) => c.kind === 'broken');
+  const lp = byId[leadChange.promise];
+  const owner = ENTITIES[lp.by];
+  view.innerHTML = `
+    <section class="lead" aria-label="Latest broken promise">
+      <span class="label">Broken on ${fmt(leadChange.date)}</span>
+      <blockquote>“${esc(lp.quote)}”</blockquote>
+      <div class="attrib"><a href="#${lp.by}">${esc(owner.name)}</a> · ${esc(lp.said)} · ${fmt(lp.date)}</div>
+      <div class="verdict">${sq('broken', 'small-sq')}<span>${esc(lp.evidence[0][1])}.</span><a href="#${lp.by}" data-focus="${lp.id}">Read the evidence and their side →</a></div>
+    </section>
+    <section class="find">
+      <h1>Promises from people and companies with power, held to their own words.</h1>
+      ${searchHtml('qHome')}
+    </section>
+    <div class="home-grid">
+      <section aria-labelledby="changesTitle">
+        <div class="section-head"><h2 id="changesTitle">Changes in the last fortnight</h2><span>${CHANGES.length} on the record</span></div>
+        <ul class="feed">${CHANGES.map((c) => {
+          const p = byId[c.promise];
+          const e = ENTITIES[p.by];
+          const k = CHANGE[c.kind];
+          return `<li><a href="#${ownerOf(p)}" data-focus="${p.id}">
+            <span class="sq ${k.cls} small-sq" aria-hidden="true">${k.glyph}</span>
+            <span><span class="what">${k.label}</span> · <span class="who">${esc(e.short)}</span>
+              <span class="text">${esc(c.note)}</span></span>
+            <time datetime="${c.date}">${fmtShort(c.date)}</time></a></li>`;
+        }).join('')}</ul>
+      </section>
+      <section id="people-and-companies">
+        <div class="section-head" id="people"><h2>People</h2><span>${Object.values(ENTITIES).filter((e) => e.type === 'person').length} on the record</span></div>
+        <div class="directory">${Object.keys(ENTITIES).filter((id) => ENTITIES[id].type === 'person').map(entityCard).join('')}</div>
+        <div class="section-head" id="companies" style="margin-top:26px"><h2>Companies</h2><span>${Object.values(ENTITIES).filter((e) => e.type === 'company').length} on the record</span></div>
+        <div class="directory">${Object.keys(ENTITIES).filter((id) => ENTITIES[id].type === 'company').map(entityCard).join('')}</div>
+      </section>
+    </div>
+    ${methodHtml()}`;
+  wireSearch(document.getElementById('qHome'));
+  wireFocusLinks();
+  if (scrollTo) document.getElementById(scrollTo)?.scrollIntoView({ block: 'start' });
+  else window.scrollTo(0, 0);
+  motion.home();
+}
+
+function methodHtml() {
+  return `<section class="method" id="how">
+    <h2>How promises are judged</h2>
+    <p>The same published rules for every person, party and company. AI finds candidate promises in speeches, interviews, manifestos and company statements, and matches new evidence to them. A person approves every promise added and every change of status.</p>
+    <ul class="rules">
+      <li><b>Their exact words</b>Each promise is a direct quote with where and when it was said, and the recording or document. Vague intentions like "we'll look at it" don't count.</li>
+      <li><b>The test is set on day one</b>"Counts as kept if" is written when the promise is added and never moved afterwards.</li>
+      <li><b>Blocked is not broken</b>If they did everything in their power and a court, legislature or regulator stopped it, it says so.</li>
+      <li><b>Their side, in their words</b>Every broken or partly kept verdict carries the official response next to it.</li>
+      <li><b>Wording drift is flagged</b>When a promise is restated differently, both versions are shown, and progress is measured against the original.</li>
+      <li><b>Sources are graded</b>A is a primary record: a law, filing, regulator or the speaker's own statement. B is two or more independent outlets. Anything less is watched, never ruled on.</li>
+    </ul>
+  </section>`;
+}
+
+/* --- profile --------------------------------------------------------------- */
+let filter = 'all';
+
+function sparkline(trail) {
+  const W = 260, H = 54, P = 4;
+  const lo = Math.min(...trail) - 3, hi = Math.max(...trail) + 3;
+  const x = (i) => P + (i / (trail.length - 1)) * (W - 2 * P);
+  const y = (v) => P + (1 - (v - lo) / (hi - lo)) * (H - 2 * P);
+  const line = trail.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+  const last = trail.length - 1;
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="Accountability over 12 months, from ${trail[0]} to ${trail[last]}">
+    <line x1="${P}" x2="${W - P}" y1="${y(trail[0]).toFixed(1)}" y2="${y(trail[0]).toFixed(1)}" stroke="var(--line)" stroke-dasharray="3 3"></line>
+    <path d="${line}L${x(last)},${H - P}L${x(0)},${H - P}Z" fill="var(--accent-wash)"></path>
+    <path d="${line}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"></path>
+    <circle cx="${x(last)}" cy="${y(trail[last])}" r="4" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"></circle>
+  </svg>`;
+}
+
+function standingHtml(id, s) {
+  const e = ENTITIES[id];
+  const delivered = s.total ? s.delivered / s.total : 0;
+  const deliveredRow = `<div class="row"><div class="row-head"><span>Promises delivered</span><span class="num">${pct(delivered)}</span></div>
+    <div class="bar"><span class="done" style="width:${delivered * 100}%"></span></div></div>`;
+  const figures = `<div class="figures">
+    <div class="figure"><span class="label">Kept rate</span><span class="value">${s.rate === null ? '—' : pct(s.rate)}</span><small>of the ${s.resolved} promises already settled</small></div>
+    <div class="figure"><span class="label">Promises tracked</span><span class="value">${s.total}</span><small>${s.drifts ? `${s.drifts} restated in different words` : 'none restated differently'}</small></div>
+  </div>`;
+  if (e.type === 'company') {
+    const t = e.score.trail;
+    const change = t[t.length - 1] - t[0];
+    return `<h3>Standing</h3>
+      <p class="sub">Promises in the company's name, plus an accountability score from its verified actions.</p>
+      <div class="row-head"><span>Accountability</span><span><span class="num" style="font-size:1.2rem">${t[t.length - 1]}</span> <span class="${change < 0 ? 'down' : 'up'}">${change < 0 ? '▼' : '▲'} ${Math.abs(change)}</span> <span style="color:var(--faint)">in 12 months</span></span></div>
+      ${sparkline(t)}
+      <div class="bars" style="margin-top:14px">${deliveredRow}</div>
+      ${figures}`;
+  }
+  if (e.term) {
+    const used = elapsed(e.term[0], e.term[1]);
+    return `<h3>Time used against promises delivered</h3>
+      <p class="sub">Some promises fall due only at the end of the term, so the bars needn't match. A wide gap late in a term is the signal.</p>
+      <div class="bars">
+        <div class="row"><div class="row-head"><span>Term gone</span><span class="num">${pct(used)}</span></div><div class="bar"><span class="term" style="width:${used * 100}%"></span></div></div>
+        ${deliveredRow}
+      </div>${figures}`;
+  }
+  return `<h3>Promises delivered</h3>
+    <p class="sub">No fixed term, so there is no clock. Each promise is judged against its own deadline.</p>
+    <div class="bars">${deliveredRow}</div>${figures}`;
+}
+
+function progressHtml(p) {
+  const g = p.progress;
+  if (!g) return '';
+  const share = Math.min(1, Math.max(0, (g.now - g.from) / (g.target - g.from)));
+  const pace = elapsed(g.start, g.due);
+  const verdict = share + 0.05 < pace ? '<span class="behind">Behind an even pace</span>' : '<span class="ahead">On or ahead of an even pace</span>';
+  const nowText = g.from > g.target ? `Now ${g.now} ${g.unit}, from ${g.from}; target ${g.target}` : `<b class="count" data-to="${g.now}">${g.now.toLocaleString('en-GB')}</b> of ${g.target.toLocaleString('en-GB')} ${g.unit}`;
+  return `<div class="progress">
+    <div class="row-head"><span>${nowText}</span><span class="num">${pct(share)} of the way</span></div>
+    <div class="bar"><span class="fill" style="width:${share * 100}%"></span><i class="pace" style="left:calc(${pace * 100}% - 1px)" title="Where an even pace would be"></i></div>
+    <small>${verdict}. The black mark is where progress would be if it were spread evenly to the deadline (${fmtMonth(g.due)}).</small>
+  </div>`;
+}
+
+/** The change as an editor's mark: old words struck through, new words written in. */
+function redlineHtml(d) {
+  if (!d.redline) return '';
+  const [before, from, to, after] = d.redline;
+  return `<span class="redline" aria-hidden="true">${esc(before)} <span class="rl"><del>${esc(from)}<span class="strike"></span></del><ins><span class="caret">‸</span>${esc(to)}</ins></span> ${esc(after)}</span><span class="vh">Changed from “${esc(from)}” to “${esc(to)}”.</span>`;
+}
+
+function promiseHtml(p, viewing) {
+  const s = STATUS[p.status];
+  const links = [];
+  if (p.by !== viewing) {
+    const e = ENTITIES[p.by];
+    links.push(`Said by <a class="link-chip" href="#${p.by}">${badge(p.by)}${esc(e.name)}</a>`);
+  }
+  if (p.for && p.for !== viewing) links.push(`On behalf of <a class="link-chip" href="#${p.for}">${badge(p.for)}${esc(ENTITIES[p.for].name)}</a>`);
+  if (p.affects) links.push(`Affects ${p.affects.map((t) => `<a class="link-chip" href="#${t}">${badge(t)}${esc(ENTITIES[t].name)}</a>`).join(' ')}`);
+  return `<article class="promise" id="promise-${p.id}">
+    <div class="p-head"><span class="topic">${esc(p.topic)}</span><span class="pill">${sq(p.status, 'small-sq')}${s.label}<span class="ring" style="border-color:var(--${INK[p.status]})"></span></span></div>
+    <blockquote>“${esc(p.quote)}”</blockquote>
+    <p class="said"><span>${esc(p.said)} · ${fmt(p.date)}</span><span class="grade ${p.grade}" title="${p.grade === 'A' ? 'Primary record' : 'Two or more independent outlets'}">${p.grade}</span><span>${esc(p.source)}</span></p>
+    ${links.length ? `<div class="links">${links.join('<span aria-hidden="true">·</span>')}</div>` : ''}
+    <div class="test"><b>Counts as kept if</b>${esc(p.test)}</div>
+    ${progressHtml(p)}
+    <div class="docket"><span class="rail" aria-hidden="true"></span><span class="rail-ink" aria-hidden="true"></span>
+      <ul class="timeline" aria-label="Evidence">${p.evidence.map(([d, what, src, g]) => `<li><span class="dot" aria-hidden="true"><i></i></span><time datetime="${d}">${fmt(d)}</time><span>${esc(what)} <span class="src">· ${esc(src)} · grade ${g}</span></span></li>`).join('')}</ul></div>
+    ${p.aside ? `<p class="note"><b>Why this status</b>${esc(p.aside)}</p>` : ''}
+    ${p.side ? `<p class="note"><b>Their side</b>${esc(p.side)}</p>` : ''}
+    ${p.drift ? `<div class="note drift"><b>Wording changed · ${fmt(p.drift.date)}</b>${redlineHtml(p.drift)}<span class="q">${esc(p.drift.words)}</span><br>${esc(p.drift.note)}</div>` : ''}
+  </article>`;
+}
+
+function renderLedger(id) {
+  const list = ledgerOf(id).filter((p) => filter === 'all' || p.status === filter);
+  document.getElementById('ledger').innerHTML = list.map((p) => promiseHtml(p, id)).join('');
+  for (const b of document.querySelectorAll('.filter')) b.setAttribute('aria-pressed', String(b.dataset.s === filter));
+}
+
+function renderProfile(id, focus) {
+  const e = ENTITIES[id];
+  const list = ledgerOf(id);
+  const s = stats(list);
+  filter = 'all';
+  const conns = connectionsOf(id);
+  view.innerHTML = `
+    <div class="profile-top"><a class="back" href="#home">← All records</a>${searchHtml('qProfile')}</div>
+    <section class="profile-head">
+      ${badge(id, 'big')}
+      <div>
+        <span class="kind">${e.type === 'person' ? 'Person' : 'Company'}</span>
+        <h1>${esc(e.name)}</h1>
+        <div class="role">${esc(describe(e))}${e.term ? ` · in office ${fmtMonth(e.term[0])} to ${fmtMonth(e.term[1])}` : ''}</div>
+      </div>
+    </section>
+    <div class="overview">
+      <section class="panel">${standingHtml(id, s)}</section>
+      <section class="panel">
+        <h3>Every promise at a glance</h3>
+        <p class="sub">One square per promise. Select one to read it.</p>
+        <div class="glance-grid">${list.map((p) => `<button class="sq st-${p.status}" type="button" data-jump="${p.id}" title="${esc(STATUS[p.status].label)}: ${esc(p.quote)}" aria-label="${esc(STATUS[p.status].label)}: ${esc(p.topic)}">${STATUS[p.status].glyph}</button>`).join('')}</div>
+        <ul class="key">${ORDER.map((k) => `<li>${sq(k)}${STATUS[k].label} <b>${s.counts[k]}</b></li>`).join('')}</ul>
+      </section>
+    </div>
+    ${conns.length ? `<section class="connections">
+      <div class="section-head"><h2>Connected</h2><span>where this record meets others</span></div>
+      <div class="threads">
+        <svg aria-hidden="true">${conns.map((c, i) => `<path data-i="${i}"></path>`).join('')}</svg>
+        <div class="thread-source">${badge(id)}<span>${esc(e.name)}<small>This record</small></span></div>
+        <div class="conn-list">${conns.map((c, i) => `<a class="conn" data-i="${i}" href="#${c.target}" ${c.promise ? `data-focus="${c.promise}"` : ''}>
+        <span class="rel">${esc(c.rel)}</span>
+        <span class="target">${badge(c.target)}${esc(ENTITIES[c.target].name)}</span>
+        ${c.promise ? `<q>${esc(c.text)}</q>` : `<span style="color:var(--muted);font-size:0.9rem">${esc(c.text)}</span>`}
+      </a>`).join('')}</div>
+      </div>
+    </section>` : ''}
+    <div class="filters" role="group" aria-label="Filter promises by status">
+      <h2>Promise ledger</h2>
+      <button class="filter" type="button" data-s="all" aria-pressed="true">All ${s.total}</button>
+      ${ORDER.filter((k) => s.counts[k] > 0).map((k) => `<button class="filter" type="button" data-s="${k}" aria-pressed="false">${STATUS[k].label} ${s.counts[k]}</button>`).join('')}
+    </div>
+    <div class="ledger" id="ledger"></div>
+    ${e.actions ? `<section class="actions">
+      <div class="section-head"><h2>Other verified actions</h2><span>these move the accountability score, not the promise ledger</span></div>
+      <ul>${e.actions.map(([d, what, effect, g]) => `<li><time datetime="${d}">${fmt(d)}</time><span>${esc(what)} <span style="color:var(--faint);font-size:0.8rem">· grade ${g}</span></span><span class="effect ${effect.includes('▼') ? 'down' : 'up'}">${esc(effect)}</span></li>`).join('')}</ul>
+    </section>` : ''}`;
+
+  renderLedger(id);
+  wireSearch(document.getElementById('qProfile'));
+  document.querySelector('.filters').addEventListener('click', (ev) => {
+    const b = ev.target.closest('.filter');
+    if (!b) return;
+    filter = b.dataset.s;
+    renderLedger(id);
+    motion.ledger();
+  });
+  document.querySelector('.glance-grid').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-jump]');
+    if (!b) return;
+    if (filter !== 'all') { filter = 'all'; renderLedger(id); motion.ledger(); }
+    flash(b.dataset.jump);
+  });
+  wireFocusLinks();
+  wireThreads();
+  if (focus) flash(focus, false);
+  else window.scrollTo(0, 0);
+  motion.profile();
+}
+
+function flash(promiseId, smooth = true) {
+  const card = document.getElementById(`promise-${promiseId}`);
+  if (!card) return;
+  const motion = smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  card.scrollIntoView({ behavior: motion ? 'smooth' : 'auto', block: 'start' });
+  card.classList.add('flash');
+  setTimeout(() => card.classList.remove('flash'), 1600);
+}
+
+/* --- threads: a line from this record to every record it meets ---------- */
+function layoutThreads() {
+  const box = view.querySelector('.threads');
+  if (!box) return;
+  const b = box.getBoundingClientRect();
+  const src = box.querySelector('.thread-source').getBoundingClientRect();
+  const stacked = matchMedia('(max-width: 760px)').matches;
+  for (const card of box.querySelectorAll('.conn')) {
+    const r = card.getBoundingClientRect();
+    let d;
+    if (!stacked) {
+      const x1 = src.right - b.left, y1 = src.top - b.top + src.height / 2;
+      const x2 = r.left - b.left, y2 = r.top - b.top + r.height / 2;
+      const c = (x2 - x1) * 0.55;
+      d = `M${x1} ${y1} C${x1 + c} ${y1} ${x2 - c} ${y2} ${x2} ${y2}`;
+    } else {
+      const x0 = src.left - b.left + 16, y0 = src.bottom - b.top;
+      const x2 = r.left - b.left, y2 = r.top - b.top + Math.min(26, r.height / 2);
+      d = `M${x0} ${y0} V${y2 - 8} Q${x0} ${y2} ${x0 + 8} ${y2} H${x2}`;
+    }
+    box.querySelector(`path[data-i="${card.dataset.i}"]`).setAttribute('d', d);
+  }
+}
+function wireThreads() {
+  const box = view.querySelector('.threads');
+  if (!box) return;
+  const hot = (i) => {
+    box.classList.toggle('focus', i !== null);
+    for (const p of box.querySelectorAll('path')) p.classList.toggle('hot', i === 'all' || p.dataset.i === i);
+  };
+  for (const c of box.querySelectorAll('.conn')) {
+    c.addEventListener('mouseenter', () => hot(c.dataset.i));
+    c.addEventListener('focus', () => hot(c.dataset.i));
+    c.addEventListener('mouseleave', () => hot(null));
+    c.addEventListener('blur', () => hot(null));
+  }
+  const s = box.querySelector('.thread-source');
+  s.addEventListener('mouseenter', () => hot('all'));
+  s.addEventListener('mouseleave', () => hot(null));
+  layoutThreads();
+}
+window.addEventListener('resize', () => requestAnimationFrame(layoutThreads));
+document.fonts?.ready.then(layoutThreads);
+
+function fadeLedger() {
+  const l = view.querySelector('.ledger');
+  l.classList.remove('refresh');
+  void l.offsetWidth;
+  l.classList.add('refresh');
+}
+
+/* --- motion: a clerk's pen, not a trading screen ------------------------------
+   Each promise card plays once per visit as it comes into view: the quote is set
+   word by word, the bar and the evidence rule fill, a rewording is struck through
+   and corrected, and the status stamps in last. Threads draw from a record to the
+   records it meets. Nothing loops. With reduced motion, or without GSAP, the page
+   simply stays still in its final state. */
+const motion = (() => {
+  const still = { reset() {}, home() {}, profile() {}, ledger: fadeLedger };
+  if (!(window.gsap && window.ScrollTrigger && window.SplitText && window.DrawSVGPlugin)) return still;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return still;
+  gsap.registerPlugin(ScrollTrigger, SplitText, DrawSVGPlugin);
+  gsap.defaults({ ease: 'power2.out' });
+  let leadPlayed = false;
+  let cardTriggers = [];
+
+  const words = (tl, el, stagger) => {
+    const split = SplitText.create(el, { type: 'words', tag: 'span', aria: 'auto' });
+    tl.fromTo(split.words, { yPercent: 35, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.38, stagger });
+    return split;
+  };
+  const stamp = (tl, el, at) => {
+    if (!el) return;
+    tl.fromTo(el, { scale: 1.3, rotation: -4, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: 0.16, ease: 'power4.in' }, at);
+    const ring = el.querySelector('.ring');
+    if (ring) tl.fromTo(ring, { scale: 1, opacity: 0.7 }, { scale: 1.45, opacity: 0, duration: 0.4 });
+  };
+
+  function playCard(card) {
+    const tl = gsap.timeline();
+    const split = words(tl, card.querySelector('blockquote'), 0.015);
+    const meta = [...card.querySelectorAll('.said, .links, .test')];
+    if (meta.length) tl.fromTo(meta, { opacity: 0, y: 4 }, { opacity: 1, y: 0, duration: 0.25, stagger: 0.05 }, '-=0.2');
+    tl.addLabel('measure', '-=0.05');
+    const fill = card.querySelector('.progress .fill');
+    if (fill) {
+      tl.fromTo(fill, { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: 'power3.out' }, 'measure');
+      const num = card.querySelector('.progress .count');
+      if (num) {
+        const n = { v: 0 };
+        tl.to(n, { v: Number(num.dataset.to), duration: 0.6, ease: 'power3.out', onUpdate: () => { num.textContent = Math.round(n.v).toLocaleString('en-GB'); } }, 'measure');
+      }
+    }
+    const dots = [...card.querySelectorAll('.dot i')];
+    tl.fromTo(card.querySelector('.rail-ink'), { scaleY: 0 }, { scaleY: 1, duration: 0.6, ease: 'none' }, 'measure');
+    if (dots.length) tl.fromTo(dots, { scale: 0 }, { scale: 1, duration: 0.15, stagger: 0.6 / dots.length }, 'measure');
+    const pace = card.querySelector('.progress .pace');
+    if (pace) tl.fromTo(pace, { y: -8, opacity: 0 }, { y: 0, opacity: 1, duration: 0.2 });
+    const strike = card.querySelector('.strike');
+    if (strike) {
+      tl.fromTo(strike, { scaleX: 0 }, { scaleX: 1, duration: 0.25, ease: 'power1.inOut' })
+        .fromTo(card.querySelector('.rl ins'), { clipPath: 'inset(-20% 100% -40% 0)' }, { clipPath: 'inset(-20% 0% -40% 0)', duration: 0.3, ease: 'power1.inOut' });
+    }
+    stamp(tl, card.querySelector('.p-head .pill'), '+=0.05');
+    tl.call(() => split.revert());
+  }
+
+  function watchCards() {
+    cardTriggers.forEach((t) => t.kill());
+    cardTriggers = [...view.querySelectorAll('.ledger .promise')].map((card) =>
+      ScrollTrigger.create({ trigger: card, start: 'top 88%', once: true, onEnter: () => playCard(card) }));
+  }
+
+  function drawThreads() {
+    const box = view.querySelector('.threads');
+    if (!box) return;
+    ScrollTrigger.create({ trigger: box, start: 'top 85%', once: true, onEnter: () => {
+      layoutThreads();
+      const paths = box.querySelectorAll('path');
+      gsap.timeline()
+        .fromTo(box.querySelectorAll('.conn'), { opacity: 0, x: 8 }, { opacity: 1, x: 0, duration: 0.3, stagger: 0.08, clearProps: 'transform,opacity' })
+        .fromTo(paths, { drawSVG: '0%' }, { drawSVG: '100%', duration: 0.8, stagger: 0.12, ease: 'power2.inOut', clearProps: 'all' }, '<0.1');
+    } });
+  }
+
+  return {
+    reset() { ScrollTrigger.getAll().forEach((t) => t.kill()); cardTriggers = []; },
+    home() {
+      if (leadPlayed) return;
+      leadPlayed = true;
+      const tl = gsap.timeline();
+      const split = words(tl, view.querySelector('.lead blockquote'), 0.025);
+      stamp(tl, view.querySelector('.lead .verdict .sq'), '+=0.05');
+      tl.call(() => split.revert());
+    },
+    profile() {
+      gsap.fromTo(view.querySelectorAll('.overview .bar > span'), { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: 'power3.out', stagger: 0.08 });
+      gsap.fromTo(view.querySelectorAll('.glance-grid .sq'), { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.16, ease: 'power4.in', stagger: 0.025, delay: 0.2, clearProps: 'transform,opacity' });
+      drawThreads();
+      watchCards();
+    },
+    ledger() {
+      cardTriggers.forEach((t) => t.kill());
+      cardTriggers = [];
+      fadeLedger();
+    },
+  };
+})();
+
+/* --- routing: the hash is just a person, a company or a section ---------- */
+let pendingFocus = null;
+function wireFocusLinks() {
+  for (const a of view.querySelectorAll('[data-focus]')) {
+    a.addEventListener('click', () => { pendingFocus = a.dataset.focus; });
+  }
+}
+function go(id) {
+  if (location.hash === `#${id}`) route();
+  else location.hash = id;
+}
+function route() {
+  motion.reset();
+  const token = location.hash.replace('#', '');
+  if (ENTITIES[token]) {
+    const focus = pendingFocus;
+    pendingFocus = null;
+    renderProfile(token, focus);
+  } else {
+    renderHome(['how', 'people', 'companies'].includes(token) ? token : null);
+  }
+}
+window.addEventListener('hashchange', route);
+route();
+</script>
+
+</body></html>

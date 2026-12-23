@@ -1,0 +1,690 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>News vs. Chain</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* paper (light) palette — default */
+    --bg:#ECEEF3;
+    --panel:#FFFFFF;
+    --panel-2:#F5F6FA;
+    --ink:#181B24;
+    --dim:#666C7E;
+    --border:rgba(20,22,30,0.10);
+    --glass:rgba(255,255,255,0.74);
+    --amber:#B9791F;
+    --rust:#B14432;
+    --sage:#3E8E73;
+    --violet:#6C5CC4;
+    box-sizing:border-box;
+    padding-top:env(safe-area-inset-top,0px);
+    padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#12141C;
+      --panel:#1B1E29;
+      --panel-2:#20242F;
+      --ink:#EDEAE2;
+      --dim:#8991A6;
+      --border:rgba(255,255,255,0.09);
+      --glass:rgba(24,27,38,0.74);
+      --amber:#D9A441;
+      --rust:#D9695A;
+      --sage:#5FA88C;
+      --violet:#9C8FE0;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12141C; --panel:#1B1E29; --panel-2:#20242F; --ink:#EDEAE2; --dim:#8991A6;
+    --border:rgba(255,255,255,0.09); --glass:rgba(24,27,38,0.74);
+    --amber:#D9A441; --rust:#D9695A; --sage:#5FA88C; --violet:#9C8FE0;
+  }
+  html,body{height:100%;}
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{
+    max-width:520px;
+    margin:0 auto;
+    padding:18px 16px 64px;
+  }
+  h1{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:1.5rem;
+    line-height:1.25;
+    margin:12px 0 6px;
+    letter-spacing:-0.01em;
+  }
+  .sub{
+    color:var(--dim);
+    font-size:0.92rem;
+    line-height:1.5;
+    margin:0 0 4px;
+    max-width:60ch;
+  }
+  .note{
+    color:var(--dim);
+    font-size:0.8rem;
+    line-height:1.5;
+    margin:6px 0 18px;
+    padding-bottom:14px;
+    border-bottom:1px solid var(--border);
+  }
+  .legend{
+    display:flex;
+    flex-wrap:wrap;
+    gap:14px;
+    margin:0 0 22px;
+    padding-top:2px;
+  }
+  .legend-item{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-size:0.8rem;
+    color:var(--dim);
+  }
+  .dot{
+    width:8px;height:8px;border-radius:50%;flex:none;
+  }
+  .notch-spacer{ height:64px; }
+  .notch-fixed{
+    position:fixed;
+    top:calc(env(safe-area-inset-top,0px) + 14px);
+    left:50%;
+    transform:translateX(-50%);
+    z-index:50;
+    width:min(92vw,488px);
+  }
+  .notch{
+    width:100%;
+    background:var(--glass);
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+    border:1px solid var(--border);
+    border-radius:22px;
+    padding:11px 16px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    cursor:pointer;
+    box-shadow:0 8px 28px rgba(0,0,0,0.16);
+    transition:border-radius 0.32s cubic-bezier(.32,.72,0,1), background 0.25s ease;
+    text-align:left;
+    font:inherit;
+    color:var(--ink);
+  }
+  .notch[data-open="true"]{
+    border-radius:20px 20px 4px 4px;
+  }
+  .notch-dot{
+    width:9px;height:9px;border-radius:50%;flex:none;
+    transition:background 0.25s ease;
+  }
+  .notch-main{ flex:1; min-width:0; }
+  .notch-ticker{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.72rem;
+    color:var(--dim);
+    letter-spacing:0.02em;
+  }
+  .notch-verdict{
+    font-size:0.95rem;
+    font-weight:500;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .notch-chev{
+    font-size:0.7rem;
+    color:var(--dim);
+    transition:transform 0.3s ease;
+    flex:none;
+  }
+  .notch[data-open="true"] .notch-chev{ transform:rotate(180deg); }
+
+  .detail{
+    width:100%;
+    background:var(--glass);
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+    border:1px solid var(--border);
+    border-top:none;
+    border-radius:0 0 18px 18px;
+    padding:0 16px;
+    max-height:0;
+    overflow:hidden;
+    transition:max-height 0.32s cubic-bezier(.32,.72,0,1), padding 0.32s ease;
+  }
+  .detail[data-open="true"]{
+    max-height:300px;
+    padding:2px 16px 16px;
+  }
+  .detail-headline{
+    font-size:0.86rem;
+    line-height:1.45;
+    margin:10px 0 12px;
+    color:var(--ink);
+  }
+  .stat-row{
+    display:flex;
+    justify-content:space-between;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.78rem;
+    padding:5px 0;
+    border-top:1px solid var(--border);
+  }
+  .stat-row:first-of-type{ border-top:none; }
+  .stat-label{ color:var(--dim); }
+  .rationale{
+    font-size:0.82rem;
+    line-height:1.55;
+    color:var(--dim);
+    margin:12px 0 4px;
+  }
+
+  .feed{ display:flex; flex-direction:column; gap:14px; }
+  .card{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:16px;
+    scroll-margin-top:90px;
+  }
+  .card-top{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:8px;
+  }
+  .card-ticker{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.78rem;
+    color:var(--dim);
+  }
+  .card-time{
+    font-size:0.74rem;
+    color:var(--dim);
+    flex:none;
+  }
+  .card-headline{
+    font-size:1rem;
+    line-height:1.42;
+    margin:0 0 12px;
+  }
+  .chips{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .chip{
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:5px 9px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.72rem;
+    color:var(--dim);
+  }
+  .chip b{ color:var(--ink); font-weight:500; }
+
+  footer{
+    margin-top:30px;
+    padding-top:16px;
+    border-top:1px solid var(--border);
+    font-size:0.76rem;
+    line-height:1.6;
+    color:var(--dim);
+  }
+
+  /* ------------------------------------------------------------------------
+     Everything above this line is the validated prototype's stylesheet,
+     unchanged. What follows is additive only: the thumbs control, the tucked
+     away export link, and the two states a live feed has that a static array
+     does not.
+     ------------------------------------------------------------------------ */
+
+  .card-foot{
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    gap:6px;
+    margin-top:12px;
+  }
+  .thumb{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:30px; height:30px;
+    padding:0;
+    border:1px solid var(--border);
+    border-radius:9px;
+    background:var(--panel-2);
+    color:var(--dim);
+    cursor:pointer;
+    transition:color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+  }
+  .thumb:hover{ color:var(--ink); }
+  .thumb svg{ width:15px; height:15px; display:block; }
+  .thumb.down svg{ transform:rotate(180deg); }
+  .thumb[aria-pressed="true"]{
+    color:var(--sage);
+    border-color:color-mix(in srgb, var(--sage) 45%, var(--border));
+  }
+  .thumb.down[aria-pressed="true"]{
+    color:var(--rust);
+    border-color:color-mix(in srgb, var(--rust) 45%, var(--border));
+  }
+  .thumb:disabled{ opacity:0.45; cursor:default; }
+
+  .state{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:22px 18px;
+    color:var(--dim);
+    font-size:0.9rem;
+    line-height:1.6;
+  }
+  .state code{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.82rem;
+    color:var(--ink);
+  }
+  [hidden]{ display:none !important; }
+
+  .foot-links{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:14px;
+    margin-top:12px;
+  }
+  .foot-links a{
+    color:var(--dim);
+    font-size:0.74rem;
+    text-decoration:none;
+    border-bottom:1px solid var(--border);
+    padding-bottom:1px;
+  }
+  .foot-links a:hover{ color:var(--ink); }
+
+  /* A live arrival should be noticeable without being loud. */
+  @keyframes arrive{
+    from{ opacity:0; transform:translateY(-6px); }
+    to{ opacity:1; transform:none; }
+  }
+  .card.is-new{ animation:arrive 0.36s cubic-bezier(.32,.72,0,1); }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition-duration:0.001ms !important; }
+    .card.is-new{ animation:none; }
+  }
+
+  /* --- summary view (the prototype's tokens, a different arrangement) ------ */
+  h2{
+    font-family:'Inter',sans-serif;
+    font-size:0.72rem; font-weight:600;
+    letter-spacing:0.08em; text-transform:uppercase;
+    color:var(--dim); margin:0 0 10px;
+  }
+  .block{ margin-bottom:26px; }
+  .panel{
+    background:var(--panel); border:1px solid var(--border);
+    border-radius:16px; padding:6px 16px;
+  }
+  .vrow{
+    display:grid; grid-template-columns:9px 1fr auto;
+    align-items:center; gap:10px;
+    padding:11px 0; border-top:1px solid var(--border);
+  }
+  .vrow:first-child{ border-top:none; }
+  .vname{ font-size:0.95rem; }
+  .vcount{ font-family:'IBM Plex Mono',monospace; font-size:0.95rem; font-variant-numeric:tabular-nums; }
+  .vbar{
+    grid-column:2 / 4; height:3px; border-radius:2px;
+    background:var(--panel-2); overflow:hidden; margin-top:-6px;
+  }
+  .vbar span{ display:block; height:100%; border-radius:2px; }
+  .tickers{ display:grid; grid-template-columns:repeat(auto-fill, minmax(88px, 1fr)); gap:8px; }
+  .trow{
+    background:var(--panel); border:1px solid var(--border); border-radius:10px;
+    padding:10px 11px; display:flex; align-items:baseline; justify-content:space-between; gap:8px;
+  }
+  .tsym{ font-family:'IBM Plex Mono',monospace; font-size:0.78rem; color:var(--dim); }
+  .tcount{ font-family:'IBM Plex Mono',monospace; font-size:0.95rem; font-variant-numeric:tabular-nums; }
+  .viewfeed{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    width:100%; background:var(--panel); border:1px solid var(--border);
+    border-radius:14px; padding:16px 18px;
+    color:var(--ink); font:inherit; font-size:1rem; font-weight:500;
+    text-align:left; cursor:pointer;
+    box-shadow:0 2px 10px rgba(0,0,0,0.05);
+    transition:transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+  }
+  .viewfeed:hover{ background:var(--panel-2); transform:translateY(-1px); box-shadow:0 6px 18px rgba(0,0,0,0.09); }
+  .viewfeed .arrow{ color:var(--dim); font-size:1.1rem; }
+  .backlink{
+    background:none; border:none; padding:0; font:inherit;
+    color:var(--dim); font-size:0.74rem; cursor:pointer;
+    border-bottom:1px solid var(--border);
+  }
+  .backlink:hover{ color:var(--ink); }
+  .snapshot{
+    background:var(--panel-2); border:1px solid var(--border);
+    border-radius:10px; padding:10px 12px;
+    font-size:0.76rem; line-height:1.55; color:var(--dim);
+    margin:0 0 18px;
+  }
+  .snapshot b{ color:var(--ink); font-weight:500; }
+  #csvBox{
+    width:100%; margin-top:10px; min-height:120px;
+    font-family:'IBM Plex Mono',monospace; font-size:0.7rem;
+    background:var(--panel-2); color:var(--ink);
+    border:1px solid var(--border); border-radius:8px; padding:8px;
+  }
+</style>
+
+<div class="notch-fixed" id="notchFixed" hidden>
+  <button class="notch" id="notch" data-open="false" aria-expanded="false">
+    <span class="notch-dot" id="notchDot"></span>
+    <span class="notch-main">
+      <span class="notch-ticker" id="notchTicker">—</span><br>
+      <span class="notch-verdict" id="notchVerdict">Scroll to begin</span>
+    </span>
+    <span class="notch-chev">▾</span>
+  </button>
+  <div class="detail" id="detail" data-open="false">
+    <div class="detail-headline" id="detailHeadline"></div>
+    <div class="stat-row"><span class="stat-label">News read</span><span id="statNews"></span></div>
+    <div class="stat-row"><span class="stat-label">IV change</span><span id="statIv"></span></div>
+    <div class="stat-row"><span class="stat-label">Vol / open int.</span><span id="statVol"></span></div>
+    <div class="stat-row"><span class="stat-label">Skew</span><span id="statSkew"></span></div>
+    <div class="rationale" id="detailRationale"></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <!-- ------------------------------------------------------ summary view -->
+  <section id="summaryView">
+    <h1>Today so far</h1>
+    <p class="sub" id="summarySub"></p>
+    <p class="snapshot" id="snapshotNote"></p>
+    <p class="note">Not investment advice. Verdicts come from a fixed rule comparing the headline to the options chain, not from a model with a view.</p>
+
+    <div class="block">
+      <h2>Verdicts</h2>
+      <div class="panel" id="verdicts"></div>
+    </div>
+
+    <div class="block">
+      <h2>Tickers</h2>
+      <div class="tickers" id="tickers"></div>
+    </div>
+
+    <button class="viewfeed" id="toFeed">
+      <span>View feed</span>
+      <span class="arrow">→</span>
+    </button>
+
+    <footer>A glance at the day. The feed has the headlines, the chain numbers and the reasoning behind each verdict.</footer>
+  </section>
+
+  <!-- --------------------------------------------------------- feed view -->
+  <section id="feedView" hidden>
+    <div class="notch-spacer"></div>
+    <h1>Does the chain match the news?</h1>
+    <p class="sub">Scroll the feed below. The pill up top tracks whichever post is in view and flags whether the options chain's reaction lines up with the headline — or doesn't.</p>
+    <p class="snapshot" id="snapshotNoteFeed"></p>
+
+    <div class="legend">
+      <span class="legend-item"><span class="dot" style="background:var(--sage)"></span>Priced in</span>
+      <span class="legend-item"><span class="dot" style="background:var(--amber)"></span>Lagging</span>
+      <span class="legend-item"><span class="dot" style="background:var(--rust)"></span>Overextended</span>
+      <span class="legend-item"><span class="dot" style="background:var(--violet)"></span>No clear signal</span>
+    </div>
+
+    <div class="feed" id="feed"></div>
+
+    <footer>
+      Each verdict compares a "news read" (direction + strength, from a keyword filter) to a "chain read" (IV change, volume against open interest, skew) and buckets the gap. An IV shown as <b>—</b> means there was no baseline to measure against, so that verdict rests on the headline alone.
+      <div class="foot-links">
+        <button class="backlink" id="toSummary">← Summary</button>
+        <button class="backlink" id="csvButton">Show today as CSV</button>
+      </div>
+      <textarea id="csvBox" hidden readonly aria-label="CSV export"></textarea>
+    </footer>
+  </section>
+</div>
+
+<script>
+const SNAPSHOT = {"tradingDay": "2026-09-22", "capturedAt": "2026-09-22T20:42:48.873Z", "total": 56, "perTicker": [{"ticker": "GOOGL", "count": 12}, {"ticker": "NVDA", "count": 10}, {"ticker": "SPCX", "count": 8}, {"ticker": "AAPL", "count": 7}, {"ticker": "TSLA", "count": 7}, {"ticker": "MSFT", "count": 6}, {"ticker": "JPM", "count": 4}, {"ticker": "MU", "count": 2}], "perVerdict": [{"verdict": "no_signal", "count": 43}, {"verdict": "lagging", "count": 13}], "events": [{"id": 167, "ticker": "GOOGL", "publishedAt": "2026-09-22T20:10:20Z", "headline": "Congressman with $11.5 Million in Trades Keeps Selling Stocks: Here\u2019s the Latest Moves", "news": "Neutral / mixed", "iv": "+0%", "vol": "2.1x", "skew": "Steep put skew", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 2.1x open interest \u2014 1.0x its usual, IV +0% against its baseline. Nothing unusual is happening here.", "vote": "up", "baselineSamples": 2, "url": "https://www.benzinga.com/news/politics/26/09/61934074/congressman-with-11-5-million-in-trades-keeps-selling-stocks-heres-the-latest-moves"}, {"id": 166, "ticker": "SPCX", "publishedAt": "2026-09-22T19:40:53Z", "headline": "SpaceX Is Winding Down Falcon 9 as a Launch Crunch Looms: Can Rocket Lab's Neutron Fill the Gap?", "news": "Neutral / mixed", "iv": "+0%", "vol": "0.6x", "skew": "Flat", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 0.6x open interest \u2014 1.0x its usual, IV +0% against its baseline. Nothing unusual is happening here.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/markets/prediction-markets/26/09/61933073/spacex-falcon-9-rocket-lab-neutron"}, {"id": 165, "ticker": "NVDA", "publishedAt": "2026-09-22T19:32:50Z", "headline": "Apple Takes Aim at Nvidia\u2019s AI Economics: New Macs Have \u2018No Cost per Token,\u2019 Hardware Chief Says", "news": "Neutral / mixed", "iv": "+2%", "vol": "1.4x", "skew": "Steep put skew", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 1.4x open interest \u2014 1.0x its usual, IV +2% against its baseline. Nothing unusual is happening here.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/markets/prediction-markets/26/09/61932828/apple-macs-ai-no-cost-per-token-nvidia"}, {"id": 164, "ticker": "AAPL", "publishedAt": "2026-09-22T19:32:50Z", "headline": "Apple Takes Aim at Nvidia\u2019s AI Economics: New Macs Have \u2018No Cost per Token,\u2019 Hardware Chief Says", "news": "Neutral / mixed", "iv": "+0%", "vol": "2.7x", "skew": "Steep put skew", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 2.7x open interest \u2014 1.0x its usual, IV +0% against its baseline. Nothing unusual is happening here.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/markets/prediction-markets/26/09/61932828/apple-macs-ai-no-cost-per-token-nvidia"}, {"id": 163, "ticker": "MSFT", "publishedAt": "2026-09-22T18:48:22Z", "headline": "EXCLUSIVE: Nvidia Is a Stock And a Token \u2014 When \u2018Retail No Longer Distinguishes Between Ticker and Rail\u2019", "news": "Neutral / mixed", "iv": "+0%", "vol": "2.1x", "skew": "Steep put skew", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 2.1x open interest \u2014 1.0x its usual, IV +0% against its baseline. Nothing unusual is happening here.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/crypto/cryptocurrency/26/09/61931658/nvidia-stock-token-crypto"}, {"id": 162, "ticker": "GOOGL", "publishedAt": "2026-09-22T18:48:22Z", "headline": "EXCLUSIVE: Nvidia Is a Stock And a Token \u2014 When \u2018Retail No Longer Distinguishes Between Ticker and Rail\u2019", "news": "Neutral / mixed", "iv": "+0%", "vol": "2.1x", "skew": "Steep put skew", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 2.1x open interest \u2014 1.0x its usual, IV +0% against its baseline. Nothing unusual is happening here.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/crypto/cryptocurrency/26/09/61931658/nvidia-stock-token-crypto"}, {"id": 161, "ticker": "AAPL", "publishedAt": "2026-09-22T18:48:22Z", "headline": "EXCLUSIVE: Nvidia Is a Stock And a Token \u2014 When \u2018Retail No Longer Distinguishes Between Ticker and Rail\u2019", "news": "Neutral / mixed", "iv": "+0%", "vol": "2.7x", "skew": "Steep put skew", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 2.7x open interest \u2014 1.0x its usual, IV +0% against its baseline. Nothing unusual is happening here.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/crypto/cryptocurrency/26/09/61931658/nvidia-stock-token-crypto"}, {"id": 160, "ticker": "TSLA", "publishedAt": "2026-09-22T18:46:22Z", "headline": "Tesla Faces \u2018Rampant Racism\u2019 Allegations in Trial: What Investors Should Know", "news": "Strong bearish", "iv": "+0%", "vol": "2.3x", "skew": "Put skew", "verdict": "lagging", "rationale": "Strong bearish headline, yet the chain is still near its baseline \u2014 volume is 2.3x open interest \u2014 1.0x its usual, IV +0% against its baseline. Skew is put skew. The options market hasn't caught up.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/markets/large-cap/26/09/61931641/tesla-faces-rampant-racism-allegations-in-trial-what-investors-should-know"}, {"id": 159, "ticker": "MU", "publishedAt": "2026-09-22T18:04:24Z", "headline": "Micron Earnings Are Set for a 10x Jump: The Stock Is Still the Cheapest in Tech", "news": "Neutral / mixed", "iv": "+0%", "vol": "2.1x", "skew": "Flat", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 2.1x open interest \u2014 1.0x its usual, IV +0% against its baseline. Nothing unusual is happening here.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/markets/tech/26/09/61930540/micron-third-quarter-earnings-10x-jump-cheapest-tech-stock"}, {"id": 158, "ticker": "SPCX", "publishedAt": "2026-09-22T18:02:49Z", "headline": "Rocket Lab's SpaceX Playbook: Own the Rocket, Constellation and Customer", "news": "Neutral / mixed", "iv": "+0%", "vol": "0.6x", "skew": "Flat", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 0.6x open interest \u2014 1.0x its usual, IV +0% against its baseline. Nothing unusual is happening here.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/trading-ideas/movers/26/09/61930485/rocket-labs-spacex-playbook-own-rocket-constellation-customer"}, {"id": 157, "ticker": "JPM", "publishedAt": "2026-09-22T17:56:04Z", "headline": "JPMorgan Stock Slips as Traders Shift to Tech Sector", "news": "Mild bearish", "iv": "+0%", "vol": "1.1x", "skew": "Steep put skew", "verdict": "lagging", "rationale": "Mild bearish headline, yet the chain is still near its baseline \u2014 volume is 1.1x open interest \u2014 1.0x its usual, IV +0% against its baseline. Skew is steep put skew. The options market hasn't caught up.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/trading-ideas/movers/26/09/61930209/jpmorgan-stock-slips-as-traders-shift-to-tech-sector"}, {"id": 156, "ticker": "NVDA", "publishedAt": "2026-09-22T16:59:30Z", "headline": "Commodity ETF Delivers Double Nvidia\u2019s YTD Returns; Muse Ignites CPU Fever", "news": "Neutral / mixed", "iv": "+2%", "vol": "1.4x", "skew": "Steep put skew", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 1.4x open interest \u2014 1.0x its usual, IV +2% against its baseline. Nothing unusual is happening here.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/Opinion/26/09/61928535/commodity-etf-delivers-double-nvidias-ytd-returns-muse-ignites-cpu-fever"}, {"id": 155, "ticker": "MSFT", "publishedAt": "2026-09-22T16:59:30Z", "headline": "Commodity ETF Delivers Double Nvidia\u2019s YTD Returns; Muse Ignites CPU Fever", "news": "Neutral / mixed", "iv": "+0%", "vol": "2.1x", "skew": "Steep put skew", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 2.1x open interest \u2014 1.0x its usual, IV +0% against its baseline. Nothing unusual is happening here.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/Opinion/26/09/61928535/commodity-etf-delivers-double-nvidias-ytd-returns-muse-ignites-cpu-fever"}, {"id": 154, "ticker": "AAPL", "publishedAt": "2026-09-22T16:59:30Z", "headline": "Commodity ETF Delivers Double Nvidia\u2019s YTD Returns; Muse Ignites CPU Fever", "news": "Neutral / mixed", "iv": "+0%", "vol": "2.7x", "skew": "Steep put skew", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 2.7x open interest \u2014 1.0x its usual, IV +0% against its baseline. Nothing unusual is happening here.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/Opinion/26/09/61928535/commodity-etf-delivers-double-nvidias-ytd-returns-muse-ignites-cpu-fever"}, {"id": 153, "ticker": "AAPL", "publishedAt": "2026-09-22T16:35:07Z", "headline": "Apple\u2019s New Macs Are Faster, Smarter and Built for AI", "news": "Neutral / mixed", "iv": "+0%", "vol": "2.7x", "skew": "Steep put skew", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 2.7x open interest \u2014 1.0x its usual, IV +0% against its baseline. Nothing unusual is happening here.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/markets/tech/26/09/61927717/apples-new-macs-are-faster-smarter-and-built-for-ai"}, {"id": 152, "ticker": "NVDA", "publishedAt": "2026-09-22T16:12:56Z", "headline": "EXCLUSIVE: Small AI Model Matches GPT-4.1 at Forecasting as Olas Founding Member Says Frontier Models Face \u2018Increasing Economic Pressure\u2019", "news": "Mild bearish", "iv": "+2%", "vol": "1.4x", "skew": "Steep put skew", "verdict": "lagging", "rationale": "Mild bearish headline, yet the chain is still near its baseline \u2014 volume is 1.4x open interest \u2014 1.0x its usual, IV +2% against its baseline. Skew is steep put skew. The options market hasn't caught up.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/markets/prediction-markets/26/09/61927022/small-ai-model-gpt-4-1-forecasting-olas"}, {"id": 151, "ticker": "TSLA", "publishedAt": "2026-09-22T15:50:14Z", "headline": "SpaceX, OpenAI, Anthropic Are Making the IPO Market Look Small", "news": "Neutral / mixed", "iv": "+0%", "vol": "2.3x", "skew": "Put skew", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 2.3x open interest \u2014 1.0x its usual, IV +0% against its baseline. Nothing unusual is happening here.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/markets/ipos/26/09/61926156/spacex-openai-anthropic-ipo-market"}, {"id": 150, "ticker": "SPCX", "publishedAt": "2026-09-22T15:50:14Z", "headline": "SpaceX, OpenAI, Anthropic Are Making the IPO Market Look Small", "news": "Neutral / mixed", "iv": "+0%", "vol": "0.6x", "skew": "Flat", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 0.6x open interest \u2014 1.0x its usual, IV +0% against its baseline. Nothing unusual is happening here.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/markets/ipos/26/09/61926156/spacex-openai-anthropic-ipo-market"}, {"id": 149, "ticker": "GOOGL", "publishedAt": "2026-09-22T15:50:14Z", "headline": "SpaceX, OpenAI, Anthropic Are Making the IPO Market Look Small", "news": "Neutral / mixed", "iv": "+0%", "vol": "2.1x", "skew": "Steep put skew", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 2.1x open interest \u2014 1.0x its usual, IV +0% against its baseline. Nothing unusual is happening here.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/markets/ipos/26/09/61926156/spacex-openai-anthropic-ipo-market"}, {"id": 148, "ticker": "NVDA", "publishedAt": "2026-09-22T15:45:26Z", "headline": "AMD Stock Beat Nvidia By 160 Points In 2026: A Historic AI Boom First", "news": "Neutral / mixed", "iv": "+2%", "vol": "1.4x", "skew": "Steep put skew", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 1.4x open interest \u2014 1.0x its usual, IV +2% against its baseline. Nothing unusual is happening here.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/markets/tech/26/09/61926004/amd-stock-vs-nvidia-2026-ai-boom-meta-muse-agentic-cpu"}, {"id": 147, "ticker": "AAPL", "publishedAt": "2026-09-22T15:30:39Z", "headline": "Why Billionaire Tim Draper Calls Apple, Meta 'Irresponsible' for Not Holding Bitcoin", "news": "Neutral / mixed", "iv": "+0%", "vol": "2.7x", "skew": "Steep put skew", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 2.7x open interest \u2014 1.0x its usual, IV +0% against its baseline. Nothing unusual is happening here.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/crypto/cryptocurrency/26/09/61925516/tim-draper-calls-apple-meta-irresposible-for-not-holding-bitcoin"}, {"id": 146, "ticker": "NVDA", "publishedAt": "2026-09-22T15:23:56Z", "headline": "Alibaba Debuts AI Chip, Challenges Nvidia With Triple Processing Power", "news": "Mild bullish", "iv": "+2%", "vol": "1.4x", "skew": "Steep put skew", "verdict": "lagging", "rationale": "Mild bullish headline, yet the chain is still near its baseline \u2014 volume is 1.4x open interest \u2014 1.0x its usual, IV +2% against its baseline. Skew is steep put skew. The options market hasn't caught up.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/markets/tech/26/09/61925313/alibaba-debuts-ai-chip-nvidia-claims-triple-processing-power"}, {"id": 145, "ticker": "JPM", "publishedAt": "2026-09-22T14:51:36Z", "headline": "Goldman, Morgan Stanley Ride $17.2B China Tech Boom as AI Truce Odds Sit at 10%", "news": "Neutral / mixed", "iv": "+0%", "vol": "1.1x", "skew": "Steep put skew", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 1.1x open interest \u2014 1.0x its usual, IV +0% against its baseline. Nothing unusual is happening here.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/markets/prediction-markets/26/09/61923813/goldman-morgan-stanley-china-tech-17-billion"}, {"id": 144, "ticker": "MSFT", "publishedAt": "2026-09-22T14:39:05Z", "headline": "Analyst Sees More Upside for Microsoft Stock Following Management Meeting", "news": "Neutral / mixed", "iv": "+0%", "vol": "2.1x", "skew": "Steep put skew", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 2.1x open interest \u2014 1.0x its usual, IV +0% against its baseline. Nothing unusual is happening here.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/trading-ideas/movers/26/09/61923311/analyst-sees-more-upside-for-microsoft-stock-following-management-meeting"}, {"id": 143, "ticker": "TSLA", "publishedAt": "2026-09-22T14:11:02Z", "headline": "Tesla\u2019s Cybercab Strategy Hinges on One Giant, Unanswered Question", "news": "Neutral / mixed", "iv": "+0%", "vol": "2.3x", "skew": "Put skew", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 2.3x open interest \u2014 1.0x its usual, IV +0% against its baseline. Nothing unusual is happening here.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/trading-ideas/long-ideas/26/09/61922028/tesla-cybercab-strategy-robotaxi-revenue-split-question"}, {"id": 142, "ticker": "JPM", "publishedAt": "2026-09-22T13:59:51Z", "headline": "Elizabeth Warren Slams Trump as $6.9 Billion in Russia-Linked Payments Reportedly Slipped Through Global Banks Despite Sanctions (UPDATED)", "news": "Neutral / mixed", "iv": "+0%", "vol": "1.1x", "skew": "Steep put skew", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 1.1x open interest \u2014 1.0x its usual, IV +0% against its baseline. Nothing unusual is happening here.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/markets/forex/26/09/61912764/6-9-billion-in-russia-linked-payments-reportedly-slipped-through-global-banks-despite-sanctions-elizabeth-warren-slams-trump-as-citi-deutsche-bank-and-jpmorgan-get-caught-in-the-money-trai"}, {"id": 141, "ticker": "MSFT", "publishedAt": "2026-09-22T13:55:05Z", "headline": "Dan Ives Says Tech Stocks Are in a '1997 Moment' as Tom Lee Predicts: \u2018Probability of a Massive Rally\u2019 Ahead", "news": "Neutral / mixed", "iv": "+0%", "vol": "2.1x", "skew": "Steep put skew", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 2.1x open interest \u2014 1.0x its usual, IV +0% against its baseline. Nothing unusual is happening here.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/markets/equities/26/09/61921031/dan-ives-says-tech-stocks-are-in-a-1997-moment-as-tom-lee-predicts-probability-of-a-massive-rally-ahead"}, {"id": 140, "ticker": "GOOGL", "publishedAt": "2026-09-22T13:55:05Z", "headline": "Dan Ives Says Tech Stocks Are in a '1997 Moment' as Tom Lee Predicts: \u2018Probability of a Massive Rally\u2019 Ahead", "news": "Neutral / mixed", "iv": "+0%", "vol": "2.1x", "skew": "Steep put skew", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 2.1x open interest \u2014 1.0x its usual, IV +0% against its baseline. Nothing unusual is happening here.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/markets/equities/26/09/61921031/dan-ives-says-tech-stocks-are-in-a-1997-moment-as-tom-lee-predicts-probability-of-a-massive-rally-ahead"}, {"id": 139, "ticker": "NVDA", "publishedAt": "2026-09-22T13:36:24Z", "headline": "Sovereign AI Isn\u2019t so Sovereign: Meta\u2019s Llama Powers 38% of Adapted Models", "news": "Neutral / mixed", "iv": "+2%", "vol": "1.4x", "skew": "Steep put skew", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 1.4x open interest \u2014 1.0x its usual, IV +2% against its baseline. Nothing unusual is happening here.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/markets/tech/26/09/61919954/sovereign-ai-isnt-so-sovereign-metas-llama-powers-38-of-adapted-models"}, {"id": 138, "ticker": "GOOGL", "publishedAt": "2026-09-22T13:36:24Z", "headline": "Sovereign AI Isn\u2019t so Sovereign: Meta\u2019s Llama Powers 38% of Adapted Models", "news": "Neutral / mixed", "iv": "+0%", "vol": "2.1x", "skew": "Steep put skew", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 2.1x open interest \u2014 1.0x its usual, IV +0% against its baseline. Nothing unusual is happening here.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/markets/tech/26/09/61919954/sovereign-ai-isnt-so-sovereign-metas-llama-powers-38-of-adapted-models"}, {"id": 137, "ticker": "TSLA", "publishedAt": "2026-09-22T13:06:07Z", "headline": "Top Analyst Says There\u2019s 80% Chance Could Put Tesla and SpaceX \u2018Under One Hood\u2019 by 2027 \u2014 \u2018Golden Goose\u2019 Could Create the \u2018Biggest Company in the World\u2019", "news": "Neutral / mixed", "iv": "+0%", "vol": "2.3x", "skew": "Put skew", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 2.3x open interest \u2014 1.0x its usual, IV +0% against its baseline. Nothing unusual is happening here.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/markets/equities/26/09/61918920/top-analyst-says-theres-80-chance-could-put-tesla-and-spacex-under-one-hood-by-2027-golden-goose-could-create-the-biggest-company-in-the"}, {"id": 136, "ticker": "SPCX", "publishedAt": "2026-09-22T13:06:07Z", "headline": "Top Analyst Says There\u2019s 80% Chance Could Put Tesla and SpaceX \u2018Under One Hood\u2019 by 2027 \u2014 \u2018Golden Goose\u2019 Could Create the \u2018Biggest Company in the World\u2019", "news": "Neutral / mixed", "iv": "+0%", "vol": "0.6x", "skew": "Flat", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 0.6x open interest \u2014 1.0x its usual, IV +0% against its baseline. Nothing unusual is happening here.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/markets/equities/26/09/61918920/top-analyst-says-theres-80-chance-could-put-tesla-and-spacex-under-one-hood-by-2027-golden-goose-could-create-the-biggest-company-in-the"}, {"id": 135, "ticker": "NVDA", "publishedAt": "2026-09-22T12:45:08Z", "headline": "Buying SOFI Is Like Buying 'AMD or Nvidia' at the Bottom: Strategists Highlight Bold Bull Case for SoFi Technologies", "news": "Neutral / mixed", "iv": "+2%", "vol": "1.4x", "skew": "Steep put skew", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 1.4x open interest \u2014 1.0x its usual, IV +2% against its baseline. Nothing unusual is happening here.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/markets/equities/26/09/61918037/buying-sofi-is-like-buying-amd-or-nvidia-at-the-bottom-strategists-highlight-bold-bull-case-for-sofi-technologies"}, {"id": 134, "ticker": "MU", "publishedAt": "2026-09-22T11:50:05Z", "headline": "Micron Likely To Report Higher Q4 Earnings; These Most Accurate Analysts Revise Forecasts Ahead Of Earnings Call", "news": "Neutral / mixed", "iv": "+0%", "vol": "2.1x", "skew": "Flat", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 2.1x open interest \u2014 1.0x its usual, IV +0% against its baseline. Nothing unusual is happening here.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/analyst-stock-ratings/price-target/26/09/61915878/micron-likely-to-report-higher-q4-earnings-these-most-accurate-analysts-revise-forecasts-ahead-of-earnings-call"}, {"id": 133, "ticker": "GOOGL", "publishedAt": "2026-09-22T11:35:15Z", "headline": "If There\u2019s a Problem With Google Search, There\u2019s a Problem With Google Stock: Analyst", "news": "Neutral / mixed", "iv": "+0%", "vol": "2.1x", "skew": "Steep put skew", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 2.1x open interest \u2014 1.0x its usual, IV +0% against its baseline. Nothing unusual is happening here.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/markets/tech/26/09/61915624/if-theres-a-problem-with-google-search-theres-a-problem-with-google-stock-analyst"}, {"id": 132, "ticker": "NVDA", "publishedAt": "2026-09-22T10:59:09Z", "headline": "Big Tech\u2019s AI Debt Spree Hits a Wall as Bond Investors Demand Higher Yields From Alphabet, Meta and Nvidia", "news": "Neutral / mixed", "iv": "+2%", "vol": "1.4x", "skew": "Steep put skew", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 1.4x open interest \u2014 1.0x its usual, IV +2% against its baseline. Nothing unusual is happening here.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/markets/bonds/26/09/61914657/big-techs-ai-debt-spree-hits-a-wall-as-bond-investors-demand-higher-yields-from-alphabet-meta-and-nvidia"}, {"id": 131, "ticker": "MSFT", "publishedAt": "2026-09-22T10:59:09Z", "headline": "Big Tech\u2019s AI Debt Spree Hits a Wall as Bond Investors Demand Higher Yields From Alphabet, Meta and Nvidia", "news": "Neutral / mixed", "iv": "+0%", "vol": "2.1x", "skew": "Steep put skew", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 2.1x open interest \u2014 1.0x its usual, IV +0% against its baseline. Nothing unusual is happening here.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/markets/bonds/26/09/61914657/big-techs-ai-debt-spree-hits-a-wall-as-bond-investors-demand-higher-yields-from-alphabet-meta-and-nvidia"}, {"id": 130, "ticker": "GOOGL", "publishedAt": "2026-09-22T10:59:09Z", "headline": "Big Tech\u2019s AI Debt Spree Hits a Wall as Bond Investors Demand Higher Yields From Alphabet, Meta and Nvidia", "news": "Neutral / mixed", "iv": "+0%", "vol": "2.1x", "skew": "Steep put skew", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 2.1x open interest \u2014 1.0x its usual, IV +0% against its baseline. Nothing unusual is happening here.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/markets/bonds/26/09/61914657/big-techs-ai-debt-spree-hits-a-wall-as-bond-investors-demand-higher-yields-from-alphabet-meta-and-nvidia"}, {"id": 129, "ticker": "MSFT", "publishedAt": "2026-09-22T10:31:15Z", "headline": "Economist Justin Wolfers Warns AI Could Leave Workers Earning \u2018Two Pennies an Hour\u2019 While OpenAI Gets \u2018Infinitely Rich\u2019", "news": "Mild bearish", "iv": "+0%", "vol": "2.1x", "skew": "Steep put skew", "verdict": "lagging", "rationale": "Mild bearish headline, yet the chain is still near its baseline \u2014 volume is 2.1x open interest \u2014 1.0x its usual, IV +0% against its baseline. Skew is steep put skew. The options market hasn't caught up.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/markets/economic-data/26/09/61914217/justin-wolfers-warns-ai-could-leave-us-in-lives-of-grinding-misery-while-openai-gets-infinitely-rich"}, {"id": 128, "ticker": "GOOGL", "publishedAt": "2026-09-22T10:31:15Z", "headline": "Economist Justin Wolfers Warns AI Could Leave Workers Earning \u2018Two Pennies an Hour\u2019 While OpenAI Gets \u2018Infinitely Rich\u2019", "news": "Mild bearish", "iv": "+0%", "vol": "2.1x", "skew": "Steep put skew", "verdict": "lagging", "rationale": "Mild bearish headline, yet the chain is still near its baseline \u2014 volume is 2.1x open interest \u2014 1.0x its usual, IV +0% against its baseline. Skew is steep put skew. The options market hasn't caught up.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/markets/economic-data/26/09/61914217/justin-wolfers-warns-ai-could-leave-us-in-lives-of-grinding-misery-while-openai-gets-infinitely-rich"}, {"id": 127, "ticker": "GOOGL", "publishedAt": "2026-09-22T09:53:44Z", "headline": "Amazon Blocks Meta\u2019s Muse AI Shopping Assistant, Raising Stakes in Battle Over the Future of E-Commerce: \u2018Bigger Battle Than Anyone Anticipates\u2019", "news": "Neutral / mixed", "iv": "+0%", "vol": "2.1x", "skew": "Steep put skew", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 2.1x open interest \u2014 1.0x its usual, IV +0% against its baseline. Nothing unusual is happening here.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/markets/tech/26/09/61913428/amazon-blocks-metas-muse-ai-shopping-assistant-raising-stakes-in-battle-over-the-future-of-e-commerce-bigger-battle-than-anyone-anticipates"}, {"id": 126, "ticker": "AAPL", "publishedAt": "2026-09-22T09:53:44Z", "headline": "Amazon Blocks Meta\u2019s Muse AI Shopping Assistant, Raising Stakes in Battle Over the Future of E-Commerce: \u2018Bigger Battle Than Anyone Anticipates\u2019", "news": "Neutral / mixed", "iv": "+0%", "vol": "2.7x", "skew": "Steep put skew", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 2.7x open interest \u2014 1.0x its usual, IV +0% against its baseline. Nothing unusual is happening here.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/markets/tech/26/09/61913428/amazon-blocks-metas-muse-ai-shopping-assistant-raising-stakes-in-battle-over-the-future-of-e-commerce-bigger-battle-than-anyone-anticipates"}, {"id": 125, "ticker": "SPCX", "publishedAt": "2026-09-22T09:47:05Z", "headline": "Elon Musk\u2019s Grok 5 Could Be \u2018The Most Useful Engineering Tool In History,\u2019 Says Gene Munster: 'Will Be a Game Changer\u2026'", "news": "Neutral / mixed", "iv": "+0%", "vol": "0.6x", "skew": "Flat", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 0.6x open interest \u2014 1.0x its usual, IV +0% against its baseline. Nothing unusual is happening here.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/markets/tech/26/09/61913398/elon-musks-grok-5-could-be-the-most-useful-engineering-tool-in-history-says-gene-munster-will-be-a-game-changer"}, {"id": 124, "ticker": "SPCX", "publishedAt": "2026-09-22T09:44:28Z", "headline": "Jamie Dimon Says AI Spending Could Hit $1 Trillion in 2027 But JPMorgan CEO Warns it Could Add 'Little Bit' to Inflation: 'That\u2019s Like 1% Increase to GDP...'", "news": "Mild bearish", "iv": "+0%", "vol": "0.6x", "skew": "Flat", "verdict": "lagging", "rationale": "Mild bearish headline, yet the chain is still near its baseline \u2014 volume is 0.6x open interest \u2014 1.0x its usual, IV +0% against its baseline. The options market hasn't caught up.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/markets/tech/26/09/61913386/jamie-dimon-says-ai-spending-could-hit-1-trillion-in-2027-but-jpmorgan-ceo-warns-it-could-add-little-bit-to-inflation-thats-like-1-increase-to-gdp"}, {"id": 123, "ticker": "JPM", "publishedAt": "2026-09-22T09:44:28Z", "headline": "Jamie Dimon Says AI Spending Could Hit $1 Trillion in 2027 But JPMorgan CEO Warns it Could Add 'Little Bit' to Inflation: 'That\u2019s Like 1% Increase to GDP...'", "news": "Mild bearish", "iv": "+0%", "vol": "1.1x", "skew": "Steep put skew", "verdict": "lagging", "rationale": "Mild bearish headline, yet the chain is still near its baseline \u2014 volume is 1.1x open interest \u2014 1.0x its usual, IV +0% against its baseline. Skew is steep put skew. The options market hasn't caught up.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/markets/tech/26/09/61913386/jamie-dimon-says-ai-spending-could-hit-1-trillion-in-2027-but-jpmorgan-ceo-warns-it-could-add-little-bit-to-inflation-thats-like-1-increase-to-gdp"}, {"id": 122, "ticker": "GOOGL", "publishedAt": "2026-09-22T09:44:28Z", "headline": "Jamie Dimon Says AI Spending Could Hit $1 Trillion in 2027 But JPMorgan CEO Warns it Could Add 'Little Bit' to Inflation: 'That\u2019s Like 1% Increase to GDP...'", "news": "Mild bearish", "iv": "+0%", "vol": "2.1x", "skew": "Steep put skew", "verdict": "lagging", "rationale": "Mild bearish headline, yet the chain is still near its baseline \u2014 volume is 2.1x open interest \u2014 1.0x its usual, IV +0% against its baseline. Skew is steep put skew. The options market hasn't caught up.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/markets/tech/26/09/61913386/jamie-dimon-says-ai-spending-could-hit-1-trillion-in-2027-but-jpmorgan-ceo-warns-it-could-add-little-bit-to-inflation-thats-like-1-increase-to-gdp"}, {"id": 121, "ticker": "TSLA", "publishedAt": "2026-09-22T08:43:30Z", "headline": "Elon Musk Says Tesla Has Offered FSD to Legacy Automakers, but \u2018None\u2019 Have Accepted So Far", "news": "Neutral / mixed", "iv": "+0%", "vol": "2.3x", "skew": "Put skew", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 2.3x open interest \u2014 1.0x its usual, IV +0% against its baseline. Nothing unusual is happening here.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/markets/tech/26/09/61912876/elon-musk-says-tesla-has-offered-fsd-to-legacy-automakers-but-none-have-accepted-so-far"}, {"id": 120, "ticker": "GOOGL", "publishedAt": "2026-09-22T08:35:32Z", "headline": "QCOM Stock in Focus Today: What Investors Need to Know About GOOGL Partnership", "news": "Mild bullish", "iv": "+0%", "vol": "2.1x", "skew": "Steep put skew", "verdict": "lagging", "rationale": "Mild bullish headline, yet the chain is still near its baseline \u2014 volume is 2.1x open interest \u2014 1.0x its usual, IV +0% against its baseline. Skew is steep put skew. The options market hasn't caught up.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/markets/equities/26/09/61912812/qualcomm-shares-rise-after-hours-google-partnership"}, {"id": 119, "ticker": "NVDA", "publishedAt": "2026-09-22T08:04:24Z", "headline": "Alibaba Just Supercharged its AI Ambitions: New Zhenwu V900 AI Chip Promises 3X Performance, Targets 20GW Data Center Expansion by 2032", "news": "Mild bullish", "iv": "+2%", "vol": "1.4x", "skew": "Steep put skew", "verdict": "lagging", "rationale": "Mild bullish headline, yet the chain is still near its baseline \u2014 volume is 1.4x open interest \u2014 1.0x its usual, IV +2% against its baseline. Skew is steep put skew. The options market hasn't caught up.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/markets/tech/26/09/61912697/alibaba-just-supercharged-its-ai-ambitions-new-zhenwu-v900-ai-chip-promises-3x-performance-targets-20gw-data-center-expansion-by-2032"}, {"id": 118, "ticker": "GOOGL", "publishedAt": "2026-09-22T07:22:53Z", "headline": "Bernie Sanders Says AI Could Soon Surpass Human Intelligence: Trump And Xi Must Strike Treaty 'Before It\u2019s Too Late'", "news": "Neutral / mixed", "iv": "+0%", "vol": "2.1x", "skew": "Steep put skew", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 2.1x open interest \u2014 1.0x its usual, IV +0% against its baseline. Nothing unusual is happening here.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/markets/tech/26/09/61912528/bernie-sanders-ai-surpass-human-intelligence-trump-xi-treaty"}, {"id": 117, "ticker": "TSLA", "publishedAt": "2026-09-22T05:53:16Z", "headline": "Nvidia, Apple Drive Demand for Coinbase-Issued Tokenized Stocks\u2014 Brian Armstrong Notes 'Good Traction So Far'", "news": "Neutral / mixed", "iv": "+0%", "vol": "2.3x", "skew": "Put skew", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 2.3x open interest \u2014 1.0x its usual, IV +0% against its baseline. Nothing unusual is happening here.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/crypto/cryptocurrency/26/09/61912006/nvidia-apple-drive-demand-coinbase-tokenized-stocks-armstrong"}, {"id": 116, "ticker": "NVDA", "publishedAt": "2026-09-22T05:53:16Z", "headline": "Nvidia, Apple Drive Demand for Coinbase-Issued Tokenized Stocks\u2014 Brian Armstrong Notes 'Good Traction So Far'", "news": "Neutral / mixed", "iv": "+2%", "vol": "1.4x", "skew": "Steep put skew", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 1.4x open interest \u2014 1.0x its usual, IV +2% against its baseline. Nothing unusual is happening here.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/crypto/cryptocurrency/26/09/61912006/nvidia-apple-drive-demand-coinbase-tokenized-stocks-armstrong"}, {"id": 115, "ticker": "AAPL", "publishedAt": "2026-09-22T05:53:16Z", "headline": "Nvidia, Apple Drive Demand for Coinbase-Issued Tokenized Stocks\u2014 Brian Armstrong Notes 'Good Traction So Far'", "news": "Neutral / mixed", "iv": "+0%", "vol": "2.7x", "skew": "Steep put skew", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 2.7x open interest \u2014 1.0x its usual, IV +0% against its baseline. Nothing unusual is happening here.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/crypto/cryptocurrency/26/09/61912006/nvidia-apple-drive-demand-coinbase-tokenized-stocks-armstrong"}, {"id": 114, "ticker": "SPCX", "publishedAt": "2026-09-22T05:44:06Z", "headline": "Elon Musk Says 'First Starship Launch to Orbit' Will Carry Starlink V3 Satellites in 7 Days", "news": "Neutral / mixed", "iv": "+0%", "vol": "0.6x", "skew": "Flat", "verdict": "no_signal", "rationale": "The headline carries no clear direction, and the chain agrees \u2014 volume is 0.6x open interest \u2014 1.0x its usual, IV +0% against its baseline. Nothing unusual is happening here.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/news/space/26/09/61911979/elon-musk-says-first-starship-launch-to-orbit-will-carry-starlink-v3-satellites-in-7-days"}, {"id": 113, "ticker": "TSLA", "publishedAt": "2026-09-22T04:47:54Z", "headline": "SpaceX, Tesla Share Chips, Robots And Compute; Morgan Stanley Calls It A 'Shared Mission' To Turn Energy Into Intelligence: Merger Next?", "news": "Mild bullish", "iv": "+0%", "vol": "2.3x", "skew": "Put skew", "verdict": "lagging", "rationale": "Mild bullish headline, yet the chain is still near its baseline \u2014 volume is 2.3x open interest \u2014 1.0x its usual, IV +0% against its baseline. Skew is put skew. The options market hasn't caught up.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/markets/tech/26/09/61911814/morgan-stanley-says-spacex-and-teslas-deepening-ai-ties-could-lead-to-a-merger"}, {"id": 112, "ticker": "SPCX", "publishedAt": "2026-09-22T04:47:54Z", "headline": "SpaceX, Tesla Share Chips, Robots And Compute; Morgan Stanley Calls It A 'Shared Mission' To Turn Energy Into Intelligence: Merger Next?", "news": "Mild bullish", "iv": "+0%", "vol": "0.6x", "skew": "Flat", "verdict": "lagging", "rationale": "Mild bullish headline, yet the chain is still near its baseline \u2014 volume is 0.6x open interest \u2014 1.0x its usual, IV +0% against its baseline. The options market hasn't caught up.", "vote": null, "baselineSamples": 2, "url": "https://www.benzinga.com/markets/tech/26/09/61911814/morgan-stanley-says-spacex-and-teslas-deepening-ai-ties-could-lead-to-a-merger"}]};
+
+const VERDICTS = {
+  priced_in:   { label: "Priced in",        color: "var(--sage)" },
+  lagging:     { label: "Lagging",          color: "var(--amber)" },
+  overextended:{ label: "Overextended",     color: "var(--rust)" },
+  no_signal:   { label: "No clear signal",  color: "var(--violet)" }
+};
+
+const CAPTURED = new Date(SNAPSHOT.capturedAt).getTime();
+const byId = new Map(SNAPSHOT.events.map((e) => [e.id, e]));
+const el = (id) => document.getElementById(id);
+
+function esc(v) {
+  return String(v ?? '').replace(/[&<>"']/g, (c) => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ));
+}
+
+/* Relative to when the snapshot was taken, not to now — the cards should read
+   as they did that afternoon rather than drifting to "3 weeks ago". */
+function relativeTime(iso) {
+  const seconds = Math.round((CAPTURED - new Date(iso).getTime()) / 1000);
+  if (!Number.isFinite(seconds)) return '';
+  if (seconds < 60) return 'just now';
+  const minutes = Math.round(seconds / 60);
+  if (minutes < 60) return minutes + 'm ago';
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return hours + 'h ago';
+  return Math.round(hours / 24) + 'd ago';
+}
+
+function formatDay(iso) {
+  return new Date(iso + 'T12:00:00Z').toLocaleDateString(undefined,
+    { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
+/* ---- votes live in this browser only; there is no server behind this ----- */
+const VOTE_KEY = 'ncv-votes';
+function loadVotes() {
+  try { return JSON.parse(localStorage.getItem(VOTE_KEY) ?? '{}'); } catch { return {}; }
+}
+function saveVotes(votes) {
+  try { localStorage.setItem(VOTE_KEY, JSON.stringify(votes)); } catch { /* private window */ }
+}
+let votes = loadVotes();
+
+/* ------------------------------------------------------------- summary --- */
+
+function renderSummary() {
+  const total = SNAPSHOT.total;
+  el('summarySub').textContent =
+    `${formatDay(SNAPSHOT.tradingDay)} · ${total} events across ${SNAPSHOT.perTicker.length} tickers`;
+
+  const note = `<b>Snapshot.</b> A real afternoon, frozen — captured ${new Date(SNAPSHOT.capturedAt)
+    .toLocaleString(undefined, { hour: 'numeric', minute: '2-digit', day: 'numeric', month: 'short' })}. Nothing here updates, and thumbs are saved in this browser only.`;
+  el('snapshotNote').innerHTML = note;
+  el('snapshotNoteFeed').innerHTML = note;
+
+  const counts = new Map(SNAPSHOT.perVerdict.map((v) => [v.verdict, v.count]));
+  const max = Math.max(1, ...SNAPSHOT.perVerdict.map((v) => v.count));
+  el('verdicts').innerHTML = Object.entries(VERDICTS).map(([key, v]) => {
+    const count = counts.get(key) ?? 0;
+    return `<div class="vrow">
+        <span class="dot" style="background:${v.color}"></span>
+        <span class="vname">${v.label}</span>
+        <span class="vcount">${count}</span>
+        <span class="vbar"><span style="width:${Math.round((count / max) * 100)}%;background:${v.color}"></span></span>
+      </div>`;
+  }).join('');
+
+  el('tickers').innerHTML = SNAPSHOT.perTicker
+    .map((t) => `<div class="trow"><span class="tsym">${esc(t.ticker)}</span><span class="tcount">${t.count}</span></div>`)
+    .join('');
+}
+
+/* ---------------------------------------------------------------- feed --- */
+
+const THUMB_SVG =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+  'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  '<path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/>' +
+  '<path d="M7 11l4-9a3 3 0 0 1 3 3v4h5.5a2.5 2.5 0 0 1 2.45 3l-1.6 8A2.5 2.5 0 0 1 17.9 22H7z"/></svg>';
+
+function renderFeed() {
+  el('feed').innerHTML = SNAPSHOT.events.map((ev) => {
+    const vote = votes[ev.id] ?? ev.vote ?? null;
+    return `<div class="card" id="card-${ev.id}" data-id="${ev.id}">
+      <div class="card-top">
+        <span class="card-ticker">${esc(ev.ticker)}</span>
+        <span class="card-time">${esc(relativeTime(ev.publishedAt))}</span>
+      </div>
+      <p class="card-headline">${esc(ev.headline)}</p>
+      <div class="chips">
+        <span class="chip">IV <b>${esc(ev.iv)}</b></span>
+        <span class="chip">Vol/OI <b>${esc(ev.vol)}</b></span>
+        <span class="chip">Skew <b>${esc(ev.skew)}</b></span>
+      </div>
+      <div class="card-foot">
+        <button class="thumb up" data-vote="up" aria-pressed="${vote === 'up'}" aria-label="This verdict looks right">${THUMB_SVG}</button>
+        <button class="thumb down" data-vote="down" aria-pressed="${vote === 'down'}" aria-label="This verdict looks wrong">${THUMB_SVG}</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+let activeId = null;
+let expanded = false;
+
+function renderNotch(ev) {
+  const v = VERDICTS[ev.verdict];
+  el('notchDot').style.background = v.color;
+  el('notchTicker').textContent = ev.ticker;
+  el('notchVerdict').textContent = v.label;
+  el('detailHeadline').textContent = ev.headline;
+  el('statNews').textContent = ev.news;
+  el('statIv').textContent = ev.iv;
+  el('statVol').textContent = ev.vol;
+  el('statSkew').textContent = ev.skew;
+  el('detailRationale').textContent = ev.rationale;
+}
+
+el('notch').addEventListener('click', () => {
+  expanded = !expanded;
+  el('notch').dataset.open = expanded;
+  el('notch').setAttribute('aria-expanded', expanded);
+  el('detail').dataset.open = expanded;
+});
+
+/* The prototype's scroll logic, unchanged: whichever card spans the screen's
+   vertical midpoint is the active one. */
+function updateActiveFromScroll(){
+  if (el('feedView').hidden) return;
+  const mid = window.innerHeight / 2;
+  let found = null;
+  document.querySelectorAll('.card').forEach(c => {
+    const r = c.getBoundingClientRect();
+    if (r.top <= mid && r.bottom >= mid) found = c.dataset.id;
+  });
+  if (found !== null && found !== activeId) {
+    activeId = found;
+    const ev = byId.get(Number(found));
+    if (ev) renderNotch(ev);
+  }
+}
+
+let ticking = false;
+window.addEventListener('scroll', () => {
+  if (!ticking) {
+    requestAnimationFrame(() => { updateActiveFromScroll(); ticking = false; });
+    ticking = true;
+  }
+}, { passive: true });
+
+el('feed').addEventListener('click', (event) => {
+  const button = event.target.closest('.thumb');
+  if (!button) return;
+  const card = button.closest('.card');
+  const id = Number(card.dataset.id);
+  const current = votes[id] ?? byId.get(id)?.vote ?? null;
+  const next = current === button.dataset.vote ? null : button.dataset.vote;
+
+  if (next === null) delete votes[id]; else votes[id] = next;
+  saveVotes(votes);
+  card.querySelectorAll('.thumb').forEach((b) => {
+    b.setAttribute('aria-pressed', String(next === b.dataset.vote));
+  });
+});
+
+/* ------------------------------------------------------------ the views --- */
+
+function showFeed() {
+  el('summaryView').hidden = true;
+  el('feedView').hidden = false;
+  el('notchFixed').hidden = false;
+  window.scrollTo(0, 0);
+  activeId = null;
+  updateActiveFromScroll();
+}
+
+function showSummary() {
+  el('feedView').hidden = true;
+  el('notchFixed').hidden = true;
+  el('summaryView').hidden = false;
+  window.scrollTo(0, 0);
+}
+
+el('toFeed').addEventListener('click', showFeed);
+el('toSummary').addEventListener('click', showSummary);
+
+/* Downloads are inert inside the viewer's sandbox, so the export shows the CSV
+   for copying instead of handing over a file that would never arrive. */
+const CSV_COLUMNS = ['published_at','ticker','verdict','news_read','iv_change','vol_oi','skew','measured','vote','headline','rationale'];
+function cell(v) {
+  const s = String(v ?? '');
+  return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+el('csvButton').addEventListener('click', async () => {
+  const box = el('csvBox');
+  if (!box.hidden) { box.hidden = true; el('csvButton').textContent = 'Show today as CSV'; return; }
+
+  const rows = SNAPSHOT.events.map((ev) => [
+    ev.publishedAt, ev.ticker, VERDICTS[ev.verdict].label, ev.news, ev.iv, ev.vol, ev.skew,
+    ev.baselineSamples > 0 ? 'yes' : 'no baseline',
+    votes[ev.id] ?? ev.vote ?? '', ev.headline, ev.rationale,
+  ].map(cell).join(','));
+  const csv = [CSV_COLUMNS.join(','), ...rows].join('\r\n');
+
+  box.value = csv;
+  box.hidden = false;
+  box.select();
+  let copied = false;
+  try { await navigator.clipboard.writeText(csv); copied = true; } catch { /* selection is the fallback */ }
+  el('csvButton').textContent = copied ? 'Copied — hide' : 'Selected, press ⌘C — hide';
+});
+
+renderSummary();
+renderFeed();
+</script>
+
+</body></html>
