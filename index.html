@@ -111,6 +111,8 @@ nav a[aria-current]{background:#dfe9f8;color:#0058b8}
 .talk{background:#0a0b10;color:#fff;padding:34px 30px 30px}
 .talk p{font-size:clamp(26px,4.600vw,42px);font-weight:650;line-height:1.1;letter-spacing:-.028em}
 .talk small{display:block;margin-top:46px;font-size:17px;line-height:1.4;letter-spacing:0;color:#b9bdc9}
+.papers{padding:6px 26px}.papers div{padding:20px 0}.papers div+div{border-top:1px solid var(--line)}
+.papers b{display:block;font-size:clamp(19px,2.500vw,24px);font-weight:650;line-height:1.2;letter-spacing:-.022em;text-wrap:pretty}.papers small{display:block;margin-top:8px;font-size:16px;line-height:1.4;letter-spacing:0;color:var(--soft)}
 .strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 12px 0;scrollbar-width:none}
 .strip button{flex:none;width:88%;padding:0;border:0;border-radius:16px;overflow:hidden;background:none;cursor:zoom-in;scroll-snap-align:center}
 .strip>img{flex:none;width:92%;height:auto;border-radius:16px;scroll-snap-align:center}
@@ -127,8 +129,7 @@ nav a[aria-current]{background:#dfe9f8;color:#0058b8}
   <p class="b"><span>One went to the Michigan Space Grant Consortium conference too, with this crew.</span></p>
   <figure class="box"><div class="strip"><img src="img/msgc1.jpg" alt="Mark with four friends between research posters" width="1200" height="686" loading="lazy"><img src="img/msgc2.jpg" alt="Mark with six people from the conference" width="1200" height="686" loading="lazy"></div><figcaption>MSGC 2025. I'm the tall one in the grey sweater.</figcaption></figure>
   <p class="b"><span>Two papers are in preparation.</span></p>
-  <p class="b"><span>One is Emily Elizondo's, on collisions and the asteroid belt. I'm second author.</span></p>
-  <p class="b"><span>The other is my own, as first author. It asks what happens to the debris when you simulate it in much finer detail.</span></p>
+  <div class="box papers"><div><b>Higher particle resolution effects on debris evolution</b><small>My own paper, as first author. Working title.</small></div><div><b>Imperfect accretion during an early giant planet instability and the origin of asteroid belt debris</b><small>Led by Emily Elizondo. I'm second author.</small></div></div>
 </section>
 
 <style>
