@@ -182,7 +182,8 @@ body{transition:background-color 1.1s}header,nav{transition:background-color 1.1
 .toys button:hover{transform:scale(1.02)}.toys button:active{transform:scale(.96);transition-duration:.12s}
 .toys span{display:block;padding:12px 14px 14px}
 .toys img{aspect-ratio:1;object-fit:cover}
-#games img,#apps img{aspect-ratio:4/3}
+#games img{aspect-ratio:4/3}
+#apps svg{display:block;width:100%;aspect-ratio:4/3;background:#151823}
 #apps small{display:block;margin-top:5px;font-size:15px;font-weight:400;line-height:1.35;color:#b9bdc9}
 @media(max-width:560px){#apps{grid-template-columns:1fr}}
 .reel{position:relative;width:min(100%,380px)}
@@ -201,7 +202,9 @@ body{transition:background-color 1.1s}header,nav{transition:background-color 1.1
   <figure class="box reel"><video src="img/reel.mp4" poster="img/reel.jpg" muted loop playsinline preload="metadata" aria-label="Mark singing and playing guitar with lyrics scrolling over the video"></video><button id="snd">Tap for sound</button><figcaption>My cover, my app.</figcaption></figure>
   <p class="b"><span>I prototype bigger ideas too. Tap one to try it.</span></p>
   <div class="box"><div class="toys" id="apps"></div></div>
-  <p class="b"><span>All designed by me, built with Claude.</span></p>
+  <p class="b"><span>My head is always spilling over with ideas.</span></p>
+  
+  <p class="b"><span>I dream them up, then bring them to life with Claude.</span></p>
 </section>
 
 <style>
@@ -218,8 +221,10 @@ body{transition:background-color 1.1s}header,nav{transition:background-color 1.1
 <section id="outreach" data-w="Sharing the science">
   <p class="stamp">Passing it on</p>
   <h2 class="b"><span>Do you teach any of this?</span></h2>
-  <p class="b"><span>It started back in Mumbai. I visited an orphanage to play with the kids and teach them English.</span></p>
-  <p class="b"><span>Then at MSU, I volunteered at the Observatory's public nights.</span></p>
+  <p class="b"><span>Every chance I get. I love passing my curiosity on, and helping people find answers to theirs.</span></p>
+  <p class="b"><span>That started back home in Mumbai, at Don Bosco's orphanage. I'd play with the kids and teach them English.</span></p>
+  <figure class="box"><img src="img/donbosco.jpg" alt="A sunny courtyard at Don Bosco in Mumbai, with paper stars hanging from a big tree and their shadows on the ground" width="958" height="632" loading="lazy" style="height:auto"><figcaption>Don Bosco's school in Matunga, Mumbai. <a href="https://commons.wikimedia.org/wiki/File:Don_Bosco_High_School,_Matunga_Mumbai.jpg">Photo by Ginevrajocosa88</a>, cropped, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</figcaption></figure>
+  <p class="b"><span>At MSU, I carried that on at the Observatory's public nights, where anyone can come and ask about the sky.</span></p>
   <figure class="box"><div class="strip two"><img src="img/station.jpg" alt="Mark running the spectroscopy station, next to a chart of emission spectra" width="738" height="921" loading="lazy"><img src="img/oreo.jpg" alt="Mark with two other volunteers at the Oreo moon table" width="738" height="921" loading="lazy"></div><figcaption>The spectroscopy station and the Oreo moon station. Photos: MSU Observatory.</figcaption></figure>
   <p class="b"><span>At the spectroscopy station, I'd show families how every element has its own fingerprint, written in light.</span></p>
   <div class="box spec"><div id="lines" role="img" aria-label="Bright lines of light given off by the chosen element"></div><div class="els" id="els"></div><p id="fact"></p></div>
@@ -296,9 +301,12 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 // Games and posters open in a sheet. The webcam games need the real site, since previews block cameras
 const toys=[['build','Build a Solar System'],['golf','Orbital Golf'],['organ','Orbit Organ'],['sandbox','Disk Sandbox']],games=[['cover','Cover Shot'],['framedrop','Frame Drop']],
-  apps=[['news','News vs. Chain','Did the options market react the way the headline says it should? One real day, frozen.'],['theirword','Their Word','Holds leaders and AI companies to the promises they made. The people in this demo are made up.']];
+  apps=[['news','News vs. Chain','A headline breaks. Do options traders buy it? It checks each story against the options market and flags when the two disagree. Showing 56 events from one real day.'],['theirword','Their Word','Leaders and AI companies make big promises. This tracks each one from the original quote to the evidence: kept, broken or quietly reworded. Demo names are made up.']];
 const live=/github\.io$|^markpais\.|^localhost$/.test(location.hostname);
-const tile=([f,n,d])=>`<button data-f="${f}"><img src="img/${f}.jpg" alt=""><span>${n}${d?`<small>${d}</small>`:''}</span></button>`;
+// Logos: a headline linked to a market move, and a spoken promise that gets checked
+const logos={news:'<g stroke-width="18"><rect x="88" y="78" width="134" height="104" rx="36" stroke="#fff"/><rect x="178" y="118" width="134" height="104" rx="36" stroke="#151823" stroke-width="32"/><rect x="178" y="118" width="134" height="104" rx="36" stroke="#3d9bff"/><path d="M211.5 88.500A36 36 0 0 1 222 114V142" stroke="#151823" stroke-width="32"/><path d="M211.5 88.500A36 36 0 0 1 222 114V146A36 36 0 0 1 211.5 171.500" stroke="#fff"/></g><g stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><path d="M116 118h44M116 140h28" stroke="#fff"/><path d="M240 188l17-18 13 11 23-27" stroke="#3d9bff"/></g>',
+  theirword:'<path d="M156 72h88a46 46 0 0 1 46 46v36a46 46 0 0 1-46 46h-58l-40 34v-35a46 46 0 0 1-36-45v-36a46 46 0 0 1 46-46z" fill="#ffb84d"/><path d="M160 138l28 28 54-58" stroke="#151823" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>'};
+const tile=([f,n,d])=>`<button data-f="${f}">${logos[f]?`<svg viewBox="0 0 400 300" fill="none" aria-hidden="true">${logos[f]}</svg>`:`<img src="img/${f}.jpg" alt="">`}<span>${n}${d?`<small>${d}</small>`:''}</span></button>`;
 $('#toys').innerHTML=toys.map(tile).join('');$('#games').innerHTML=games.map(tile).join('');$('#apps').innerHTML=apps.map(tile).join('');
 const sheet=$('#sheet');
 const open=(name,el)=>{$('#st').textContent=name;sheet.append(el);sheet.showModal()};
