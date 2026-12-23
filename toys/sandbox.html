@@ -1,0 +1,520 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Disk Sandbox</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one square sky on the left, an instrument panel on the right; stacks on phones. */
+:root {
+  --sky: #070a12;
+  --panel: #0e1320;
+  --line: #1f2738;
+  --fg: #dfe5f1;
+  --dim: #8590a6;
+  --accent: #f2b36b;      /* giants, controls */
+  --teal: #7fd1c7;        /* embryos */
+  --rock: #7d879c;        /* planetesimals */
+  --debris: #ff7a59;      /* collision fragments */
+  --merge: #9bd77a;
+  --hr: #8fb7ff;
+  --font-ui: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body {
+  background: var(--sky); color: var(--fg); font-family: var(--font-ui); font-size: 14px; line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 18px 28px; box-sizing: border-box;
+}
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; margin-bottom: 14px; }
+h1 { font-stretch: 125%; font-weight: 800; font-size: 26px; letter-spacing: 0.01em; margin: 0; text-wrap: balance; }
+header p { margin: 0; color: var(--dim); max-width: 70ch; }
+.app { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+@media (max-width: 900px) { .app { grid-template-columns: minmax(0, 1fr); } }
+.skywrap { position: relative; width: 100%; max-width: min(100%, 84vh); aspect-ratio: 1 / 1; margin-inline: auto; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--sky); }
+#sky { width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: manipulation; }
+.hud { position: absolute; left: 10px; top: 8px; font-family: var(--font-data); font-size: 12px; color: var(--dim); pointer-events: none; }
+.hud b { color: var(--fg); font-weight: 500; font-size: 18px; display: block; }
+.hint { position: absolute; right: 10px; bottom: 8px; font-size: 12px; color: var(--dim); pointer-events: none; text-align: right; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.sec { display: flex; flex-direction: column; gap: 8px; }
+.lab { font-size: 11px; text-transform: uppercase; letter-spacing: 0.09em; color: var(--dim); font-weight: 600; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+button, select { font: inherit; font-size: 13px; color: var(--fg); background: #161d2e; border: 1px solid #2a3449; border-radius: 4px; padding: 6px 10px; cursor: pointer; }
+button:hover, select:hover { border-color: #3d4a66; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+button.primary { background: var(--accent); color: #1a1206; border-color: var(--accent); font-weight: 700; min-width: 74px; }
+.seg { display: flex; border: 1px solid #2a3449; border-radius: 4px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; background: transparent; padding: 6px 9px; }
+.seg button + button { border-left: 1px solid #2a3449; }
+.seg button[aria-pressed="true"] { background: #24304a; color: var(--accent); }
+select { flex: 1 1 auto; min-width: 0; }
+.slider { display: grid; grid-template-columns: 92px minmax(0, 1fr) 54px; gap: 8px; align-items: center; font-size: 13px; }
+.slider output { font-family: var(--font-data); font-size: 12px; text-align: right; color: var(--fg); }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+.checks { display: flex; gap: 14px; font-size: 13px; color: var(--dim); }
+.checks label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.stat { border-top: 2px solid var(--c, var(--line)); padding-top: 4px; }
+.stat .n { font-family: var(--font-data); font-size: 18px; font-variant-numeric: tabular-nums; }
+.stat .k { font-size: 11px; color: var(--dim); }
+.tally { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 10px; font-size: 12px; color: var(--dim); }
+.tally span b { font-family: var(--font-data); color: var(--fg); font-weight: 500; margin-right: 4px; font-variant-numeric: tabular-nums; }
+#chart { width: 100%; height: 170px; display: block; }
+.log { font-family: var(--font-data); font-size: 11.5px; line-height: 1.55; color: var(--dim); min-height: 9.5em; overflow-wrap: anywhere; }
+.log div b { font-weight: 500; }
+.note { font-size: 12px; color: var(--dim); max-width: 75ch; margin: 18px auto 0; }
+.note p { margin: 0 0 6px; }
+.note code { font-family: var(--font-data); font-size: 11.5px; color: var(--fg); }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+</style>
+
+<header>
+  <h1>Disk Sandbox</h1>
+  <p>A small SyMBA-style integrator running live in your browser: a Sun, giants, embryos and planetesimals, with encounter substepping and imperfect accretion. Click the sky to drop things in.</p>
+</header>
+
+<div class="app">
+  <div>
+    <div class="skywrap">
+      <canvas id="sky" aria-label="Top-down view of the planetary disk"></canvas>
+      <div class="hud"><b id="clock">0 yr</b><span id="rate">paused</span></div>
+      <div class="hint" id="hint">Click to drop an embryo · scroll to zoom</div>
+    </div>
+  </div>
+
+  <aside class="panel">
+    <div class="sec">
+      <div class="row">
+        <button class="primary" id="play">Pause</button>
+        <button id="reset" title="Restart this setup with the same random seed">Restart</button>
+        <button id="reroll" title="Restart with a new random seed">New seed</button>
+      </div>
+      <div class="row">
+        <select id="preset" aria-label="Starting setup">
+          <option value="std">Inner disk + Jupiter &amp; Saturn</option>
+          <option value="ecc">Inner disk + eccentric Jupiter</option>
+          <option value="none">Inner disk, no giants</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="lab">Click to drop</div>
+      <div class="seg" role="group" aria-label="What a click drops">
+        <button data-tool="embryo" aria-pressed="true">Embryo</button>
+        <button data-tool="giant" aria-pressed="false">Giant</button>
+        <button data-tool="cloud" aria-pressed="false">Debris cloud</button>
+        <button data-tool="none" aria-pressed="false">Nothing</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="slider"><label for="speed">Speed</label><input id="speed" type="range" min="1" max="120" value="30"><output id="speedOut">30</output></div>
+      <div class="slider"><label for="infl">Radius ×</label><input id="infl" type="range" min="10" max="300" value="80"><output id="inflOut">80</output></div>
+      <div class="slider"><label for="zoom">View (AU)</label><input id="zoom" type="range" min="1.5" max="12" step="0.1" value="5.5"><output id="zoomOut">5.5</output></div>
+      <div class="checks">
+        <label><input type="checkbox" id="trails" checked> Trails</label>
+        <label><input type="checkbox" id="zones" checked> Encounter zones</label>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="lab">Population</div>
+      <div class="stats">
+        <div class="stat" style="--c: var(--accent)"><div class="n" id="nG">0</div><div class="k">Giants</div></div>
+        <div class="stat" style="--c: var(--teal)"><div class="n" id="nE">0</div><div class="k">Embryos</div></div>
+        <div class="stat" style="--c: var(--rock)"><div class="n" id="nP">0</div><div class="k">Planetesimals</div></div>
+        <div class="stat" style="--c: var(--debris)"><div class="n" id="nD">0</div><div class="k">Debris</div></div>
+      </div>
+      <div class="tally">
+        <span><b id="cM">0</b>mergers</span>
+        <span><b id="cH">0</b>hit-and-run</span>
+        <span><b id="cF">0</b>fragmenting</span>
+        <span><b id="cS">0</b>hit the Sun</span>
+        <span><b id="cX">0</b>ejected</span>
+        <span><b id="cE">0%</b>steps recursed</span>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="lab">Mass vs semi-major axis</div>
+      <canvas id="chart" aria-label="Scatter plot of body mass against semi-major axis"></canvas>
+    </div>
+
+    <div class="sec">
+      <div class="lab">Collision log</div>
+      <div class="log" id="log"></div>
+    </div>
+  </aside>
+</div>
+
+<div class="note">
+  <p><b>What's under the hood.</b> Democratic heliocentric coordinates with a kick–drift–kick map: half sun-drift, half interaction kick, a universal-variable Kepler drift, then the mirror. Base step is 0.01 yr. When any pair could come within 3 mutual Hill radii during a step, the whole step is redone as 3 substeps, and each level's critical radius shrinks by <code>3^(-2/3) = 0.48075</code>, the same shell factor SyMBA uses, down to 4 levels. Bodies below an <code>mtiny</code> of 0.01 M⊕ feel and pull on the big bodies but ignore each other.</p>
+  <p><b>Collisions</b> use a simplified imperfect-accretion rule: impact speed over mutual escape speed and the impact parameter decide between merger, hit-and-run, and partial accretion. Lost mass leaves as equal-mass fragments no smaller than 0.002 M⊕, placed symmetrically so momentum is conserved. Radii are inflated (default ×80) so that collisions happen in minutes instead of millions of years, and the model is planar. It's a toy for intuition, not a replacement for your Fortran.</p>
+</div>
+
+<script>
+// ---------- physics (units: AU, yr, Msun) ----------
+const G = 4 * Math.PI * Math.PI, M0 = 1, ME = 3.003e-6;
+const MTINY = 0.01 * ME, MFRAG = 0.002 * ME, SMALL_CAP = 700;
+const RHO_ROCK = 5.05e6, RHO_GAS = 2.19e6;       // 3 g/cc and 1.3 g/cc in Msun/AU^3
+const DT = 0.01, MAXDEPTH = 3, NTENC = 3, RSHELL = Math.pow(3, -2 / 3), RHSCALE = 3;
+const RMIN = 0.15, RMAX = 40;
+
+function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+const S = { bodies: [], big: [], small: [], t: 0, steps: 0, recursed: 0, nextId: 1, infl: 80,
+  counts: { merge: 0, hr: 0, frag: 0, sun: 0, ejected: 0 }, events: [], flashes: [], rand: rng(1) };
+
+function radiusOf(m, kind) { return Math.cbrt(3 * m / (4 * Math.PI * (kind === "giant" ? RHO_GAS : RHO_ROCK))); }
+function makeBody(kind, m, x, y, vx, vy) { return { id: S.nextId++, kind, m, R: radiusOf(m, kind), x, y, vx, vy, ax: 0, ay: 0, dead: false }; }
+function isBig(b) { return b.kind === "giant" || b.m >= MTINY; }
+function rebuild() { S.big = []; S.small = []; for (const b of S.bodies) (isBig(b) ? S.big : S.small).push(b); }
+
+function stumpff(z) {
+  if (Math.abs(z) < 1e-4) return [1 - z / 2 + z * z / 24, 1 - z / 6 + z * z / 120, 0.5 - z / 24 + z * z / 720, 1 / 6 - z / 120 + z * z / 5040];
+  if (z > 0) { const s = Math.sqrt(z), c = Math.cos(s), sn = Math.sin(s); return [c, sn / s, (1 - c) / z, (s - sn) / (z * s)]; }
+  const s = Math.sqrt(-z), c = Math.cosh(s), sn = Math.sinh(s); return [c, sn / s, (1 - c) / z, (sn - s) / (-z * s)];
+}
+// Universal-variable Kepler drift about the Sun (democratic heliocentric drift uses M0 alone).
+function kepler(b, dt) {
+  const mu = G * M0, x = b.x, y = b.y, vx = b.vx, vy = b.vy;
+  const r0 = Math.hypot(x, y), u = x * vx + y * vy, beta = 2 * mu / r0 - (vx * vx + vy * vy);
+  let s = dt / r0, c, G0, G1, G2, G3, r = r0;
+  for (let i = 0; i < 40; i++) {
+    c = stumpff(beta * s * s); G0 = c[0]; G1 = s * c[1]; G2 = s * s * c[2]; G3 = s * s * s * c[3];
+    r = r0 * G0 + u * G1 + mu * G2;
+    const ds = (r0 * G1 + u * G2 + mu * G3 - dt) / r; s -= ds;
+    if (Math.abs(ds) < 1e-14 * Math.abs(s) + 1e-300) break;
+  }
+  c = stumpff(beta * s * s); G0 = c[0]; G1 = s * c[1]; G2 = s * s * c[2]; G3 = s * s * s * c[3];
+  r = r0 * G0 + u * G1 + mu * G2;
+  const f = 1 - mu * G2 / r0, g = r0 * G1 + u * G2, fd = -mu * G1 / (r * r0), gd = 1 - mu * G2 / r;
+  b.x = f * x + g * vx; b.y = f * y + g * vy; b.vx = fd * x + gd * vx; b.vy = fd * y + gd * vy;
+  if (!isFinite(b.x) || !isFinite(b.vx)) { b.dead = true; b.fate = "ejected"; b.x = 1e9; b.y = 0; b.vx = b.vy = 0; }
+}
+function sunDrift(h) {
+  let px = 0, py = 0; for (const b of S.bodies) { px += b.m * b.vx; py += b.m * b.vy; }
+  const fx = h * px / M0, fy = h * py / M0; for (const b of S.bodies) { b.x += fx; b.y += fy; }
+}
+function accel() {
+  for (const b of S.bodies) { b.ax = 0; b.ay = 0; }
+  const big = S.big, small = S.small;
+  for (let i = 0; i < big.length; i++) {
+    const a = big[i], ga = G * a.m;
+    for (let j = i + 1; j < big.length; j++) {
+      const b = big[j], dx = b.x - a.x, dy = b.y - a.y, r2 = dx * dx + dy * dy + 1e-14, ir3 = 1 / (r2 * Math.sqrt(r2)), gb = G * b.m;
+      a.ax += gb * dx * ir3; a.ay += gb * dy * ir3; b.ax -= ga * dx * ir3; b.ay -= ga * dy * ir3;
+    }
+    for (let k = 0; k < small.length; k++) {
+      const b = small[k], dx = b.x - a.x, dy = b.y - a.y, r2 = dx * dx + dy * dy + 1e-14, ir3 = 1 / (r2 * Math.sqrt(r2)), gb = G * b.m;
+      a.ax += gb * dx * ir3; a.ay += gb * dy * ir3; b.ax -= ga * dx * ir3; b.ay -= ga * dy * ir3;
+    }
+  }
+}
+function kick(h) { accel(); for (const b of S.bodies) { b.vx += h * b.ax; b.vy += h * b.ay; } }
+
+// Would any big-big or big-small pair come inside its critical radius during this step?
+function encounter(dt, depth) {
+  const fac = RHSCALE * Math.pow(RSHELL, depth), big = S.big, small = S.small;
+  for (const b of big) b.rc = fac * Math.hypot(b.x, b.y) * Math.cbrt(b.m / (3 * M0));
+  const close = (a, b, rc) => {
+    const dx = b.x - a.x, dy = b.y - a.y, dvx = b.vx - a.vx, dvy = b.vy - a.vy;
+    const d2 = dx * dx + dy * dy; if (d2 < rc * rc) return true;
+    const vv = dvx * dvx + dvy * dvy, dot = dx * dvx + dy * dvy; if (dot >= 0 || vv === 0) return false;
+    const tm = Math.min(dt, -dot / vv), ex = dx + dvx * tm, ey = dy + dvy * tm; return ex * ex + ey * ey < rc * rc;
+  };
+  for (let i = 0; i < big.length; i++) {
+    const a = big[i];
+    for (let j = i + 1; j < big.length; j++) if (close(a, big[j], a.rc + big[j].rc)) return true;
+    if (a.kind === "giant") for (let k = 0; k < small.length; k++) if (close(a, small[k], a.rc)) return true;
+  }
+  return false;
+}
+
+function step(dt, depth) {
+  if (depth < MAXDEPTH && encounter(dt, depth)) {
+    if (depth === 0) S.recursed++;
+    for (let k = 0; k < NTENC; k++) step(dt / NTENC, depth + 1);
+    return;
+  }
+  sunDrift(dt / 2); kick(dt / 2);
+  for (const b of S.bodies) kepler(b, dt);
+  kick(dt / 2); sunDrift(dt / 2);
+  S.t += dt;
+  collide(); cull();
+}
+function topStep() { S.steps++; step(DT, 0); }
+
+function logEvent(text, color) { S.events.unshift({ t: S.t, text, color }); if (S.events.length > 40) S.events.pop(); }
+function flash(x, y, color) { S.flashes.push({ x, y, color, age: 0 }); }
+function label(b) { return ({ giant: "Giant", embryo: "Embryo", plsml: "Planetesimal", debris: "Debris" })[b.kind] + " #" + b.id; }
+function fmtM(m) { const e = m / ME; return e >= 10 ? e.toFixed(0) : e >= 0.1 ? e.toFixed(2) : e.toFixed(3); }
+
+function collide() {
+  const big = S.big, small = S.small, k = S.infl, born = [];
+  const test = (a, b) => {
+    if (a.dead || b.dead || a.hit || b.hit) return;
+    const dx = b.x - a.x, dy = b.y - a.y, rr = k * (a.R + b.R);
+    if (dx * dx + dy * dy > rr * rr) return;
+    if (dx * (b.vx - a.vx) + dy * (b.vy - a.vy) >= 0) return;
+    resolve(a, b, born);
+  };
+  for (let i = 0; i < big.length; i++) {
+    for (let j = i + 1; j < big.length; j++) test(big[i], big[j]);
+    for (let j = 0; j < small.length; j++) test(big[i], small[j]);
+  }
+  for (const b of S.bodies) b.hit = false;
+  if (born.length || S.bodies.some(b => b.dead)) { S.bodies = S.bodies.filter(b => !b.dead).concat(born); rebuild(); }
+}
+
+function fragments(n, mEach, cx, cy, vx, vy, mCentral, rInfl, born) {
+  const dist = 2.2 * rInfl, v = 1.25 * Math.sqrt(2 * G * mCentral / dist), phi = S.rand() * 2 * Math.PI;
+  for (let i = 0; i < n; i++) {
+    const a = phi + 2 * Math.PI * i / n, ca = Math.cos(a), sa = Math.sin(a);
+    born.push(makeBody("debris", mEach, cx + dist * ca, cy + dist * sa, vx + v * ca, vy + v * sa));
+  }
+}
+
+function resolve(A, B, born) {
+  let T = A, P = B; if (B.m > A.m) { T = B; P = A; }
+  const mt = T.m + P.m, dx = P.x - T.x, dy = P.y - T.y, dvx = P.vx - T.vx, dvy = P.vy - T.vy;
+  const d = Math.hypot(dx, dy), vrel = Math.hypot(dvx, dvy), Rsum = T.R + P.R;
+  const vesc = Math.sqrt(2 * G * mt / Rsum), vimp = Math.sqrt(vrel * vrel + 2 * G * mt * (1 / Rsum - 1 / d));
+  const ratio = vimp / vesc, bImp = Math.abs(dx * dvy - dy * dvx) / (d * vrel + 1e-300), grazing = bImp > T.R / Rsum;
+  const cx = (T.m * T.x + P.m * P.x) / mt, cy = (T.m * T.y + P.m * P.y) / mt;
+  const cvx = (T.m * T.vx + P.m * P.vx) / mt, cvy = (T.m * T.vy + P.m * P.vy) / mt;
+  const room = S.small.length + born.length;
+  T.hit = P.hit = true;
+  const tag = " (v/vesc " + ratio.toFixed(2) + ")";
+
+  if (grazing && ratio > 1.1 && P.kind !== "plsml") {
+    // Hit-and-run: bounce with restitution 0.6; the projectile sheds some mass as fragments.
+    const nx = dx / d, ny = dy / d, vn = dvx * nx + dvy * ny, J = -(1.6) * vn * T.m * P.m / mt;
+    T.vx -= J / T.m * nx; T.vy -= J / T.m * ny; P.vx += J / P.m * nx; P.vy += J / P.m * ny;
+    const lost = P.m * Math.min(0.4, 0.6 * (ratio - 1)); let n = Math.min(6, Math.floor(lost / MFRAG));
+    if (n < 2 || room + n > SMALL_CAP) n = 0;
+    if (n > 0) { P.m -= lost; P.R = radiusOf(P.m, P.kind); fragments(n, lost / n, P.x, P.y, P.vx, P.vy, P.m, S.infl * P.R, born); }
+    S.counts.hr++; flash(cx, cy, "hr");
+    logEvent(label(P) + " grazed " + label(T) + ", hit-and-run" + (n ? ", " + n + " fragments" : "") + tag, "hr");
+    return;
+  }
+  // Lost mass scales with the reduced-mass impact energy, so a pebble can't blast apart an embryo.
+  const muFrac = T.m * P.m / (mt * mt), loss = Math.min(0.95, Math.max(0, 0.64 * muFrac * (ratio * ratio - 1)));
+  const mdeb = loss * mt; let n = Math.min(6, Math.floor(mdeb / MFRAG));
+  if (n < 2 || room + n > SMALL_CAP) n = 0;
+  const mrem = n > 0 ? mt - mdeb : mt;
+  const wasT = label(T), wasP = label(P);
+  T.m = mrem; T.x = cx; T.y = cy; T.vx = cvx; T.vy = cvy;
+  if (T.kind !== "giant" && T.m >= MTINY) T.kind = "embryo";
+  T.R = radiusOf(T.m, T.kind); P.dead = true;
+  if (n > 0) {
+    fragments(n, mdeb / n, cx, cy, cvx, cvy, mrem, S.infl * T.R, born);
+    S.counts.frag++; flash(cx, cy, "frag");
+    logEvent(wasP + " hit " + wasT + ", " + n + " fragments, remnant " + fmtM(mrem) + " M⊕" + tag, "frag");
+  } else {
+    S.counts.merge++; flash(cx, cy, "merge");
+    if (P.kind !== "plsml" && P.kind !== "debris") logEvent(wasP + " merged into " + wasT + ", now " + fmtM(mrem) + " M⊕" + tag, "merge");
+  }
+}
+
+function cull() {
+  let any = false;
+  for (const b of S.bodies) {
+    if (b.dead) { any = true; continue; }
+    const r = Math.hypot(b.x, b.y);
+    if (r < RMIN) { b.dead = true; S.counts.sun++; any = true; if (isBig(b)) logEvent(label(b) + " fell into the Sun", "sun"); }
+    else if (r > RMAX) { b.dead = true; S.counts.ejected++; any = true; if (isBig(b)) logEvent(label(b) + " was ejected", "sun"); }
+  }
+  if (any) { S.bodies = S.bodies.filter(b => !b.dead); rebuild(); }
+}
+
+// ---------- setups ----------
+function orbitState(a, e, f, w) {
+  const mu = G * M0, p = a * (1 - e * e), r = p / (1 + e * Math.cos(f)), th = w + f, k = Math.sqrt(mu / p);
+  const vr = k * e * Math.sin(f), vt = k * (1 + e * Math.cos(f));
+  return [r * Math.cos(th), r * Math.sin(th), vr * Math.cos(th) - vt * Math.sin(th), vr * Math.sin(th) + vt * Math.cos(th)];
+}
+function rayleigh(sig) { return sig * Math.sqrt(-2 * Math.log(1 - S.rand() * 0.999999)); }
+function addOrbit(kind, m, a, e) {
+  const st = orbitState(a, e, S.rand() * 2 * Math.PI, S.rand() * 2 * Math.PI);
+  const b = makeBody(kind, m, st[0], st[1], st[2], st[3]); S.bodies.push(b); return b;
+}
+function toBarycentric() {
+  let px = 0, py = 0, mt = M0; for (const b of S.bodies) { px += b.m * b.vx; py += b.m * b.vy; mt += b.m; }
+  for (const b of S.bodies) { b.vx -= px / mt; b.vy -= py / mt; }
+}
+function setup(preset, seed) {
+  Object.assign(S, { bodies: [], t: 0, steps: 0, recursed: 0, nextId: 1, events: [], flashes: [], rand: rng(seed),
+    counts: { merge: 0, hr: 0, frag: 0, sun: 0, ejected: 0 } });
+  if (preset === "std") { addOrbit("giant", 9.546e-4, 5.20, 0.048); addOrbit("giant", 2.858e-4, 9.58, 0.056); }
+  if (preset === "ecc") { addOrbit("giant", 9.546e-4, 5.20, 0.25); }
+  const NE = 26;
+  for (let i = 0; i < NE; i++) {
+    const a = 0.6 + (2.8 - 0.6) * (i + 0.5 * S.rand()) / NE, m = (0.05 + 0.15 * S.rand()) * ME;
+    addOrbit("embryo", m, a, rayleigh(0.04));
+  }
+  for (let i = 0; i < 280; i++) {     // surface density ~ a^-1.5
+    const lo = Math.sqrt(0.5), hi = Math.sqrt(4.0), a = Math.pow(lo + (hi - lo) * S.rand(), 2);
+    addOrbit("plsml", 0.004 * ME, a, rayleigh(0.03));
+  }
+  toBarycentric(); rebuild();
+}
+function dropAt(x, y, tool) {
+  const r = Math.hypot(x, y); if (r < 0.3 || r > RMAX * 0.8) return;
+  let px = 0, py = 0; for (const b of S.bodies) { px += b.m * b.vx; py += b.m * b.vy; }
+  const sx = px / M0, sy = py / M0, mk = (kind, m, x, y, dv) => {
+    const rr = Math.hypot(x, y), v = Math.sqrt(G * M0 / rr) * (1 + dv);
+    return makeBody(kind, m, x, y, -v * y / rr - sx, v * x / rr - sy);
+  };
+  if (tool === "embryo") { const b = mk("embryo", 0.5 * ME, x, y, 0); S.bodies.push(b); logEvent("You dropped " + label(b) + " (0.50 M⊕) at " + r.toFixed(2) + " AU", "you"); }
+  if (tool === "giant") { const b = mk("giant", 2.858e-4, x, y, 0); S.bodies.push(b); logEvent("You dropped " + label(b) + " (Saturn mass) at " + r.toFixed(2) + " AU", "you"); }
+  if (tool === "cloud") {
+    for (let i = 0; i < 24; i++) {
+      const ang = S.rand() * 2 * Math.PI, rad = 0.04 * Math.sqrt(S.rand());
+      const b = mk("debris", 0.003 * ME, x + rad * Math.cos(ang), y + rad * Math.sin(ang), 0);
+      const vk = Math.sqrt(G * M0 / r) * 0.03; b.vx += vk * (S.rand() - 0.5); b.vy += vk * (S.rand() - 0.5);
+      S.bodies.push(b);
+    }
+    logEvent("You dropped a debris cloud of 24 fragments at " + r.toFixed(2) + " AU", "you");
+  }
+  rebuild();
+}
+</script>
+
+<script>
+// ---------- view ----------
+const sky = document.getElementById("sky"), sctx = sky.getContext("2d");
+const chart = document.getElementById("chart"), cctx = chart.getContext("2d");
+const $ = id => document.getElementById(id);
+const css = getComputedStyle(document.documentElement), tok = n => css.getPropertyValue(n).trim();
+const COL = { giant: tok("--accent"), embryo: tok("--teal"), plsml: tok("--rock"), debris: tok("--debris"),
+  merge: tok("--merge"), hr: tok("--hr"), frag: tok("--debris"), sun: tok("--dim"), you: tok("--accent"), sky: tok("--sky"), dim: tok("--dim"), line: tok("--line"), fg: tok("--fg") };
+const view = { R: 5.5, running: true, tool: "embryo", trails: true, zones: true, spf: 30, preset: "std", seed: 1 };
+let W = 0, H = 0, dpr = 1, CW = 0, CH = 0;
+
+function resize() {
+  dpr = Math.min(2, window.devicePixelRatio || 1);
+  const r = sky.getBoundingClientRect(); W = r.width; H = r.height;
+  sky.width = Math.round(W * dpr); sky.height = Math.round(H * dpr); sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  sctx.fillStyle = COL.sky; sctx.fillRect(0, 0, W, H);
+  const c = chart.getBoundingClientRect(); CW = c.width; CH = c.height;
+  chart.width = Math.round(CW * dpr); chart.height = Math.round(CH * dpr); cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drawChart();
+}
+new ResizeObserver(resize).observe(sky); new ResizeObserver(resize).observe(chart);
+
+function scale() { return Math.min(W, H) / (2 * view.R); }
+function toScreen(x, y) { const s = scale(); return [W / 2 + x * s, H / 2 - y * s]; }
+function pxSize(b) { return Math.max(1, Math.min(8, 0.9 + 0.95 * Math.log10(b.m / ME / 0.001))); }
+
+function render() {
+  if (view.trails) { sctx.fillStyle = "rgba(7,10,18,0.22)"; sctx.fillRect(0, 0, W, H); }
+  else { sctx.fillStyle = COL.sky; sctx.fillRect(0, 0, W, H); }
+  const s = scale();
+  // reference rings at 1 and 5.2 AU
+  sctx.strokeStyle = "rgba(133,144,166,0.10)"; sctx.lineWidth = 1;
+  for (const a of [1, 2, 5.2]) { sctx.beginPath(); sctx.arc(W / 2, H / 2, a * s, 0, 2 * Math.PI); sctx.stroke(); }
+  // Sun sits at the heliocentric origin
+  const g = sctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, 14);
+  g.addColorStop(0, "rgba(255,236,190,1)"); g.addColorStop(0.35, "rgba(255,210,140,0.6)"); g.addColorStop(1, "rgba(255,190,120,0)");
+  sctx.fillStyle = g; sctx.beginPath(); sctx.arc(W / 2, H / 2, 14, 0, 2 * Math.PI); sctx.fill();
+  for (const b of S.small) {
+    const [x, y] = toScreen(b.x, b.y); sctx.fillStyle = COL[b.kind];
+    const p = b.kind === "debris" ? 1.6 : 1.2; sctx.fillRect(x - p / 2, y - p / 2, p, p);
+  }
+  for (const b of S.big) {
+    const [x, y] = toScreen(b.x, b.y), p = pxSize(b);
+    if (view.zones && b.rc0) { sctx.strokeStyle = "rgba(242,179,107,0.10)"; sctx.beginPath(); sctx.arc(x, y, b.rc0 * s, 0, 2 * Math.PI); sctx.stroke(); }
+    sctx.fillStyle = COL[b.kind]; sctx.beginPath(); sctx.arc(x, y, p, 0, 2 * Math.PI); sctx.fill();
+  }
+  for (const f of S.flashes) {
+    const [x, y] = toScreen(f.x, f.y), k = f.age / 45;
+    sctx.strokeStyle = COL[f.color]; sctx.globalAlpha = 1 - k; sctx.lineWidth = 1.5;
+    sctx.beginPath(); sctx.arc(x, y, 3 + 22 * k, 0, 2 * Math.PI); sctx.stroke(); sctx.globalAlpha = 1;
+    f.age++;
+  }
+  S.flashes = S.flashes.filter(f => f.age < 45);
+}
+
+function semiMajor(b, sx, sy) {
+  const vx = b.vx + sx, vy = b.vy + sy, r = Math.hypot(b.x, b.y), mu = G * (M0 + b.m);
+  const inv = 2 / r - (vx * vx + vy * vy) / mu; return inv > 0 ? 1 / inv : -1;
+}
+function drawChart() {
+  if (!CW) return;
+  cctx.clearRect(0, 0, CW, CH);
+  const L = 34, Rr = 6, T = 6, B = 20, w = CW - L - Rr, h = CH - T - B;
+  const xa = a => L + w * (Math.log10(a) - Math.log10(0.3)) / (Math.log10(12) - Math.log10(0.3));
+  const ym = m => T + h * (1 - (Math.log10(m) + 3) / 6);
+  cctx.font = "10px " + tok("--font-data"); cctx.fillStyle = COL.dim; cctx.strokeStyle = COL.line; cctx.lineWidth = 1;
+  cctx.textAlign = "center"; cctx.textBaseline = "top";
+  for (const a of [0.3, 1, 3, 10]) { const x = xa(a); cctx.beginPath(); cctx.moveTo(x, T); cctx.lineTo(x, T + h); cctx.stroke(); cctx.fillText(a + (a === 10 ? " AU" : ""), x, T + h + 5); }
+  cctx.textAlign = "right"; cctx.textBaseline = "middle";
+  for (const [m, lab] of [[0.001, "10⁻³"], [0.1, "0.1"], [10, "10"], [1000, "10³"]]) { const y = ym(m); cctx.beginPath(); cctx.moveTo(L, y); cctx.lineTo(L + w, y); cctx.stroke(); cctx.fillText(lab, L - 5, y); }
+  cctx.save(); cctx.translate(9, T + h / 2); cctx.rotate(-Math.PI / 2); cctx.textAlign = "center"; cctx.fillText("M⊕", 0, 0); cctx.restore();
+  let px = 0, py = 0; for (const b of S.bodies) { px += b.m * b.vx; py += b.m * b.vy; }
+  for (const b of S.bodies) {
+    const a = semiMajor(b, px / M0, py / M0); if (a < 0.3 || a > 12) continue;
+    const x = xa(a), y = ym(b.m / ME), p = isBig(b) ? Math.max(2, pxSize(b) * 0.7) : 1.3;
+    cctx.fillStyle = COL[b.kind]; cctx.globalAlpha = isBig(b) ? 1 : 0.7;
+    cctx.beginPath(); cctx.arc(x, y, p, 0, 2 * Math.PI); cctx.fill();
+  }
+  cctx.globalAlpha = 1;
+}
+
+function fmtT(t) { return t < 1e4 ? Math.round(t).toLocaleString("en-US") + " yr" : (t / 1e3).toFixed(1) + " kyr"; }
+function updatePanel() {
+  const n = { giant: 0, embryo: 0, plsml: 0, debris: 0 }; for (const b of S.bodies) n[b.kind]++;
+  $("nG").textContent = n.giant; $("nE").textContent = n.embryo; $("nP").textContent = n.plsml; $("nD").textContent = n.debris;
+  $("cM").textContent = S.counts.merge; $("cH").textContent = S.counts.hr; $("cF").textContent = S.counts.frag;
+  $("cS").textContent = S.counts.sun; $("cX").textContent = S.counts.ejected;
+  $("cE").textContent = (S.steps ? Math.round(100 * S.recursed / S.steps) : 0) + "%";
+  $("log").innerHTML = S.events.slice(0, 9).map(e => `<div><b style="color:${COL[e.color]}">${fmtT(e.t)}</b> ${e.text}</div>`).join("") || "<div>Collisions will show up here.</div>";
+}
+
+let lastWall = performance.now(), lastT = 0, rateTxt = "", frameNo = 0;
+function frame() {
+  if (view.running) {
+    const t0 = performance.now(); let k = 0;
+    while (k < view.spf && performance.now() - t0 < 14) { topStep(); k++; }
+  }
+  for (const b of S.big) b.rc0 = RHSCALE * Math.hypot(b.x, b.y) * Math.cbrt(b.m / (3 * M0));
+  render();
+  frameNo++;
+  const now = performance.now();
+  if (now - lastWall > 500) { rateTxt = view.running ? Math.round((S.t - lastT) / ((now - lastWall) / 1000)) + " yr per second" : "paused"; lastWall = now; lastT = S.t; }
+  $("clock").textContent = fmtT(S.t); $("rate").textContent = rateTxt;
+  if (frameNo % 6 === 0) { updatePanel(); drawChart(); }
+  requestAnimationFrame(frame);
+}
+
+function restart() { setup(view.preset, view.seed); sctx.fillStyle = COL.sky; sctx.fillRect(0, 0, W, H); updatePanel(); drawChart(); }
+$("play").onclick = () => { view.running = !view.running; $("play").textContent = view.running ? "Pause" : "Play"; };
+$("reset").onclick = restart;
+$("reroll").onclick = () => { view.seed = (Math.random() * 1e9) | 0; restart(); };
+$("preset").onchange = e => { view.preset = e.target.value; restart(); };
+const hints = { embryo: "Click to drop a 0.5 M⊕ embryo", giant: "Click to drop a Saturn-mass giant", cloud: "Click to drop a debris cloud", none: "Clicks do nothing" };
+document.querySelectorAll("[data-tool]").forEach(btn => btn.onclick = () => {
+  view.tool = btn.dataset.tool; document.querySelectorAll("[data-tool]").forEach(b => b.setAttribute("aria-pressed", b === btn));
+  $("hint").textContent = hints[view.tool] + " · scroll to zoom";
+});
+$("speed").oninput = e => { view.spf = +e.target.value; $("speedOut").textContent = e.target.value; };
+$("infl").oninput = e => { S.infl = +e.target.value; $("inflOut").textContent = e.target.value; };
+const setZoom = v => { view.R = Math.max(1.5, Math.min(12, v)); $("zoom").value = view.R; $("zoomOut").textContent = view.R.toFixed(1); sctx.fillStyle = COL.sky; sctx.fillRect(0, 0, W, H); };
+$("zoom").oninput = e => setZoom(+e.target.value);
+$("trails").onchange = e => view.trails = e.target.checked;
+$("zones").onchange = e => view.zones = e.target.checked;
+sky.addEventListener("wheel", e => { e.preventDefault(); setZoom(view.R * (e.deltaY > 0 ? 1.1 : 1 / 1.1)); }, { passive: false });
+sky.addEventListener("click", e => {
+  if (view.tool === "none") return;
+  const r = sky.getBoundingClientRect(), s = scale();
+  dropAt((e.clientX - r.left - W / 2) / s, -(e.clientY - r.top - H / 2) / s, view.tool); updatePanel();
+});
+
+setup(view.preset, view.seed); resize(); updatePanel(); requestAnimationFrame(frame);
+</script>
+
+</body></html>

@@ -1,0 +1,682 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Orbit Organ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: the orrery and its scrolling pitch history on the left, a mixing desk on the right; stacks on phones. */
+:root {
+  --ink: #0e0c1c;
+  --panel: #16132a;
+  --line: #2a2546;
+  --fg: #ece8f7;
+  --dim: #9a93b8;
+  --brass: #e8b65a;
+  --rose: #ff7d9c;
+  --font-display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --font-body: "Manrope", "Helvetica Neue", Arial, sans-serif;
+  --font-data: "DM Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body {
+  background: var(--ink); color: var(--fg); font-family: var(--font-body); font-size: 14px; line-height: 1.5; box-sizing: border-box;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 18px 28px;
+}
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; margin-bottom: 14px; }
+h1 { font-family: var(--font-display); font-weight: 400; font-size: 40px; line-height: 1; margin: 0; letter-spacing: 0.01em; }
+h1 em { color: var(--brass); }
+header p { margin: 0; color: var(--dim); max-width: 66ch; }
+.app { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; align-items: start; }
+@media (max-width: 920px) { .app { grid-template-columns: minmax(0, 1fr); } }
+.stage { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.orrery { position: relative; width: 100%; max-width: min(100%, 64vh); aspect-ratio: 1 / 1; margin-inline: auto; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--ink); }
+#orb { width: 100%; height: 100%; display: block; }
+.ohud { position: absolute; left: 12px; top: 10px; font-family: var(--font-data); font-size: 12px; color: var(--dim); pointer-events: none; }
+.ohud b { display: block; color: var(--fg); font-weight: 500; font-size: 17px; }
+.rollwrap { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; position: relative; }
+#roll { width: 100%; height: 150px; display: block; }
+.rolllab { position: absolute; right: 10px; top: 6px; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); pointer-events: none; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.lab { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--dim); font-weight: 600; margin-bottom: 6px; }
+button, select { font: inherit; font-size: 13px; color: var(--fg); background: #211c3b; border: 1px solid #3a3363; border-radius: 6px; padding: 7px 11px; cursor: pointer; }
+button:hover, select:hover { border-color: #57508a; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
+#sound { background: var(--brass); color: #22160a; border-color: var(--brass); font-weight: 700; min-width: 120px; }
+#sound[aria-pressed="true"] { background: transparent; color: var(--brass); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.tabs button[aria-pressed="true"] { border-color: var(--brass); color: var(--brass); background: #2a2240; }
+.slider { display: grid; grid-template-columns: 84px minmax(0, 1fr) 70px; gap: 8px; align-items: center; font-size: 13px; }
+.slider output { font-family: var(--font-data); font-size: 12px; text-align: right; }
+input[type=range] { width: 100%; accent-color: var(--brass); }
+.checks { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--dim); align-items: center; }
+.checks label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+select { min-width: 0; }
+.desc { font-size: 13.5px; }
+.desc b { font-family: var(--font-display); font-weight: 400; font-size: 22px; display: block; line-height: 1.1; margin-bottom: 4px; }
+.scale { font-family: var(--font-data); font-size: 11.5px; color: var(--dim); margin-top: 6px; }
+.mixer { display: flex; flex-direction: column; gap: 2px; }
+.voice { display: grid; grid-template-columns: 12px minmax(0, 1fr) 64px 74px; gap: 0 8px; align-items: center; padding: 5px 6px; border-radius: 5px; cursor: pointer; border: 1px solid transparent; background: transparent; text-align: left; color: var(--fg); font-size: 13px; width: 100%; }
+.voice:hover { border-color: var(--line); }
+.voice.muted { opacity: 0.38; }
+.voice .sw { width: 10px; height: 10px; border-radius: 50%; }
+.voice .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.voice .sb { grid-column: 2 / 5; color: var(--dim); font-size: 11.5px; font-family: var(--font-data); }
+.voice .p, .voice .n { font-family: var(--font-data); font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; }
+.voice .n { color: var(--brass); }
+.voice.hot .sb { color: var(--rose); }
+.log { font-family: var(--font-data); font-size: 11.5px; color: var(--dim); line-height: 1.55; min-height: 4.6em; }
+.note { font-size: 12px; color: var(--dim); max-width: 75ch; margin: 18px auto 0; }
+.note p { margin: 0 0 6px; }
+</style>
+
+<header>
+  <h1>Orbit <em>Organ</em></h1>
+  <p>Every body sings at its own orbital frequency, transposed up about 30 octaves. Period ratios become musical intervals, so resonances sound like chords.</p>
+</header>
+
+<div class="app">
+  <div class="stage">
+    <div class="orrery">
+      <canvas id="orb" aria-label="Top-down orbit view"></canvas>
+      <div class="ohud"><b id="clock">0.00 yr</b><span id="sub">sound off</span></div>
+    </div>
+    <div class="rollwrap"><canvas id="roll" aria-label="Scrolling pitch history of every voice"></canvas><div class="rolllab">Pitch history</div></div>
+  </div>
+
+  <aside class="panel">
+    <div class="row">
+      <button id="sound" aria-pressed="false">Start sound</button>
+      <div class="slider" style="flex:1 1 160px;grid-template-columns:52px minmax(0,1fr)"><label for="vol">Volume</label><input id="vol" type="range" min="0" max="1" step="0.01" value="0.6"></div>
+    </div>
+    <div>
+      <div class="lab">System</div>
+      <div class="tabs" role="group" aria-label="Which system to play">
+        <button data-p="trappist" aria-pressed="true">TRAPPIST-1</button>
+        <button data-p="galilean" aria-pressed="false">Galilean moons</button>
+        <button data-p="solar" aria-pressed="false">Solar System</button>
+        <button data-p="disk" aria-pressed="false">Live SyMBA disk</button>
+      </div>
+    </div>
+    <div class="desc" id="desc"></div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="slider"><label for="speed">Speed</label><input id="speed" type="range" min="0" max="1" step="0.001" value="0.5"><output id="speedOut"></output></div>
+      <div class="slider"><label for="tr">Transpose</label><input id="tr" type="range" min="-12" max="12" step="1" value="0"><output id="trOut">0 st</output></div>
+      <div class="checks">
+        <label for="mode">Play</label>
+        <select id="mode"><option value="both">Drones and plucks</option><option value="drone">Drones only</option><option value="pluck">Plucks only</option></select>
+        <label><input type="checkbox" id="fold"> Fold octaves</label>
+        <button id="newdisk" hidden>New disk</button>
+      </div>
+    </div>
+    <div>
+      <div class="lab">Voices · click to mute</div>
+      <div class="mixer" id="mixer"></div>
+    </div>
+    <div id="logwrap" hidden>
+      <div class="lab">Collisions</div>
+      <div class="log" id="log"></div>
+    </div>
+  </aside>
+</div>
+
+<div class="note">
+  <p><b>The mapping.</b> Each drone's pitch is its orbital frequency multiplied by one constant for the whole system, so the ratio of two pitches is exactly the ratio of their periods. A 2:1 resonance is an octave, 3:2 a perfect fifth, 4:3 a fourth. Near-misses beat against each other. Every body also plucks a note when it crosses the dashed line to the right of the star, so the rhythm is the orbit too. Stereo position follows each body's left–right position, so headphones help.</p>
+  <p><b>Fold octaves</b> shifts low voices up by whole octaves until they fit in a three-octave window. It keeps every interval's character but changes the register, and it's needed for the Solar System, which spans almost ten octaves. <b>The live disk</b> is the SyMBA-style integrator from the Disk Sandbox (democratic heliocentric map, encounter substeps with the 0.48075 shell factor, imperfect accretion, radii inflated ×120). Each voice follows its body's osculating semi-major axis, so encounters bend the pitch by themselves.</p>
+</div>
+
+<script>
+
+// ---------- physics (units: AU, yr, Msun) ----------
+const G = 4 * Math.PI * Math.PI, M0 = 1, ME = 3.003e-6;
+const MTINY = 0.01 * ME, MFRAG = 0.002 * ME, SMALL_CAP = 700;
+const RHO_ROCK = 5.05e6, RHO_GAS = 2.19e6;       // 3 g/cc and 1.3 g/cc in Msun/AU^3
+const DT = 0.01, MAXDEPTH = 3, NTENC = 3, RSHELL = Math.pow(3, -2 / 3), RHSCALE = 3;
+const RMIN = 0.15, RMAX = 40;
+var collideHook = function () {};
+
+function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+const S = { bodies: [], big: [], small: [], t: 0, steps: 0, recursed: 0, nextId: 1, infl: 80,
+  counts: { merge: 0, hr: 0, frag: 0, sun: 0, ejected: 0 }, events: [], flashes: [], rand: rng(1) };
+
+function radiusOf(m, kind) { return Math.cbrt(3 * m / (4 * Math.PI * (kind === "giant" ? RHO_GAS : RHO_ROCK))); }
+function makeBody(kind, m, x, y, vx, vy) { return { id: S.nextId++, kind, m, R: radiusOf(m, kind), x, y, vx, vy, ax: 0, ay: 0, dead: false }; }
+function isBig(b) { return b.kind === "giant" || b.m >= MTINY; }
+function rebuild() { S.big = []; S.small = []; for (const b of S.bodies) (isBig(b) ? S.big : S.small).push(b); }
+
+function stumpff(z) {
+  if (Math.abs(z) < 1e-4) return [1 - z / 2 + z * z / 24, 1 - z / 6 + z * z / 120, 0.5 - z / 24 + z * z / 720, 1 / 6 - z / 120 + z * z / 5040];
+  if (z > 0) { const s = Math.sqrt(z), c = Math.cos(s), sn = Math.sin(s); return [c, sn / s, (1 - c) / z, (s - sn) / (z * s)]; }
+  const s = Math.sqrt(-z), c = Math.cosh(s), sn = Math.sinh(s); return [c, sn / s, (1 - c) / z, (sn - s) / (-z * s)];
+}
+// Universal-variable Kepler drift about the Sun (democratic heliocentric drift uses M0 alone).
+function kepler(b, dt) {
+  const mu = G * M0, x = b.x, y = b.y, vx = b.vx, vy = b.vy;
+  const r0 = Math.hypot(x, y), u = x * vx + y * vy, beta = 2 * mu / r0 - (vx * vx + vy * vy);
+  let s = dt / r0, c, G0, G1, G2, G3, r = r0;
+  for (let i = 0; i < 40; i++) {
+    c = stumpff(beta * s * s); G0 = c[0]; G1 = s * c[1]; G2 = s * s * c[2]; G3 = s * s * s * c[3];
+    r = r0 * G0 + u * G1 + mu * G2;
+    const ds = (r0 * G1 + u * G2 + mu * G3 - dt) / r; s -= ds;
+    if (Math.abs(ds) < 1e-14 * Math.abs(s) + 1e-300) break;
+  }
+  c = stumpff(beta * s * s); G0 = c[0]; G1 = s * c[1]; G2 = s * s * c[2]; G3 = s * s * s * c[3];
+  r = r0 * G0 + u * G1 + mu * G2;
+  const f = 1 - mu * G2 / r0, g = r0 * G1 + u * G2, fd = -mu * G1 / (r * r0), gd = 1 - mu * G2 / r;
+  b.x = f * x + g * vx; b.y = f * y + g * vy; b.vx = fd * x + gd * vx; b.vy = fd * y + gd * vy;
+  if (!isFinite(b.x) || !isFinite(b.vx)) { b.dead = true; b.fate = "ejected"; b.x = 1e9; b.y = 0; b.vx = b.vy = 0; }
+}
+function sunDrift(h) {
+  let px = 0, py = 0; for (const b of S.bodies) { px += b.m * b.vx; py += b.m * b.vy; }
+  const fx = h * px / M0, fy = h * py / M0; for (const b of S.bodies) { b.x += fx; b.y += fy; }
+}
+function accel() {
+  for (const b of S.bodies) { b.ax = 0; b.ay = 0; }
+  const big = S.big, small = S.small;
+  for (let i = 0; i < big.length; i++) {
+    const a = big[i], ga = G * a.m;
+    for (let j = i + 1; j < big.length; j++) {
+      const b = big[j], dx = b.x - a.x, dy = b.y - a.y, r2 = dx * dx + dy * dy + 1e-14, ir3 = 1 / (r2 * Math.sqrt(r2)), gb = G * b.m;
+      a.ax += gb * dx * ir3; a.ay += gb * dy * ir3; b.ax -= ga * dx * ir3; b.ay -= ga * dy * ir3;
+    }
+    for (let k = 0; k < small.length; k++) {
+      const b = small[k], dx = b.x - a.x, dy = b.y - a.y, r2 = dx * dx + dy * dy + 1e-14, ir3 = 1 / (r2 * Math.sqrt(r2)), gb = G * b.m;
+      a.ax += gb * dx * ir3; a.ay += gb * dy * ir3; b.ax -= ga * dx * ir3; b.ay -= ga * dy * ir3;
+    }
+  }
+}
+function kick(h) { accel(); for (const b of S.bodies) { b.vx += h * b.ax; b.vy += h * b.ay; } }
+
+// Would any big-big or big-small pair come inside its critical radius during this step?
+function encounter(dt, depth) {
+  const fac = RHSCALE * Math.pow(RSHELL, depth), big = S.big, small = S.small;
+  for (const b of big) b.rc = fac * Math.hypot(b.x, b.y) * Math.cbrt(b.m / (3 * M0));
+  const close = (a, b, rc) => {
+    const dx = b.x - a.x, dy = b.y - a.y, dvx = b.vx - a.vx, dvy = b.vy - a.vy;
+    const d2 = dx * dx + dy * dy; if (d2 < rc * rc) return true;
+    const vv = dvx * dvx + dvy * dvy, dot = dx * dvx + dy * dvy; if (dot >= 0 || vv === 0) return false;
+    const tm = Math.min(dt, -dot / vv), ex = dx + dvx * tm, ey = dy + dvy * tm; return ex * ex + ey * ey < rc * rc;
+  };
+  for (let i = 0; i < big.length; i++) {
+    const a = big[i];
+    for (let j = i + 1; j < big.length; j++) if (close(a, big[j], a.rc + big[j].rc)) return true;
+    if (a.kind === "giant") for (let k = 0; k < small.length; k++) if (close(a, small[k], a.rc)) return true;
+  }
+  return false;
+}
+
+function step(dt, depth) {
+  if (depth < MAXDEPTH && encounter(dt, depth)) {
+    if (depth === 0) S.recursed++;
+    for (let k = 0; k < NTENC; k++) step(dt / NTENC, depth + 1);
+    return;
+  }
+  sunDrift(dt / 2); kick(dt / 2);
+  for (const b of S.bodies) kepler(b, dt);
+  kick(dt / 2); sunDrift(dt / 2);
+  S.t += dt;
+  collide(); cull();
+}
+function topStep() { S.steps++; step(DT, 0); }
+
+function logEvent(text, color) { S.events.unshift({ t: S.t, text, color }); if (S.events.length > 40) S.events.pop(); }
+function flash(x, y, color) { S.flashes.push({ x, y, color, age: 0 }); }
+function label(b) { return ({ giant: "Giant", embryo: "Embryo", plsml: "Planetesimal", debris: "Debris" })[b.kind] + " #" + b.id; }
+function fmtM(m) { const e = m / ME; return e >= 10 ? e.toFixed(0) : e >= 0.1 ? e.toFixed(2) : e.toFixed(3); }
+
+function collide() {
+  const big = S.big, small = S.small, k = S.infl, born = [];
+  const test = (a, b) => {
+    if (a.dead || b.dead || a.hit || b.hit) return;
+    const dx = b.x - a.x, dy = b.y - a.y, rr = k * (a.R + b.R);
+    if (dx * dx + dy * dy > rr * rr) return;
+    if (dx * (b.vx - a.vx) + dy * (b.vy - a.vy) >= 0) return;
+    resolve(a, b, born);
+  };
+  for (let i = 0; i < big.length; i++) {
+    for (let j = i + 1; j < big.length; j++) test(big[i], big[j]);
+    for (let j = 0; j < small.length; j++) test(big[i], small[j]);
+  }
+  for (const b of S.bodies) b.hit = false;
+  if (born.length || S.bodies.some(b => b.dead)) { S.bodies = S.bodies.filter(b => !b.dead).concat(born); rebuild(); }
+}
+
+function fragments(n, mEach, cx, cy, vx, vy, mCentral, rInfl, born) {
+  const dist = 2.2 * rInfl, v = 1.25 * Math.sqrt(2 * G * mCentral / dist), phi = S.rand() * 2 * Math.PI;
+  for (let i = 0; i < n; i++) {
+    const a = phi + 2 * Math.PI * i / n, ca = Math.cos(a), sa = Math.sin(a);
+    born.push(makeBody("debris", mEach, cx + dist * ca, cy + dist * sa, vx + v * ca, vy + v * sa));
+  }
+}
+
+function resolve(A, B, born) {
+  let T = A, P = B; if (B.m > A.m) { T = B; P = A; }
+  const mt = T.m + P.m, dx = P.x - T.x, dy = P.y - T.y, dvx = P.vx - T.vx, dvy = P.vy - T.vy;
+  const d = Math.hypot(dx, dy), vrel = Math.hypot(dvx, dvy), Rsum = T.R + P.R;
+  const vesc = Math.sqrt(2 * G * mt / Rsum), vimp = Math.sqrt(vrel * vrel + 2 * G * mt * (1 / Rsum - 1 / d));
+  const ratio = vimp / vesc, bImp = Math.abs(dx * dvy - dy * dvx) / (d * vrel + 1e-300), grazing = bImp > T.R / Rsum;
+  const cx = (T.m * T.x + P.m * P.x) / mt, cy = (T.m * T.y + P.m * P.y) / mt;
+  const cvx = (T.m * T.vx + P.m * P.vx) / mt, cvy = (T.m * T.vy + P.m * P.vy) / mt;
+  const room = S.small.length + born.length;
+  T.hit = P.hit = true;
+  const tag = " (v/vesc " + ratio.toFixed(2) + ")";
+
+  if (grazing && ratio > 1.1 && P.kind !== "plsml") {
+    // Hit-and-run: bounce with restitution 0.6; the projectile sheds some mass as fragments.
+    const nx = dx / d, ny = dy / d, vn = dvx * nx + dvy * ny, J = -(1.6) * vn * T.m * P.m / mt;
+    T.vx -= J / T.m * nx; T.vy -= J / T.m * ny; P.vx += J / P.m * nx; P.vy += J / P.m * ny;
+    const lost = P.m * Math.min(0.4, 0.6 * (ratio - 1)); let n = Math.min(6, Math.floor(lost / MFRAG));
+    if (n < 2 || room + n > SMALL_CAP) n = 0;
+    if (n > 0) { P.m -= lost; P.R = radiusOf(P.m, P.kind); fragments(n, lost / n, P.x, P.y, P.vx, P.vy, P.m, S.infl * P.R, born); }
+    S.counts.hr++; flash(cx, cy, "hr"); collideHook("hr", T, P, cx, cy);
+    logEvent(label(P) + " grazed " + label(T) + ", hit-and-run" + (n ? ", " + n + " fragments" : "") + tag, "hr");
+    return;
+  }
+  // Lost mass scales with the reduced-mass impact energy, so a pebble can't blast apart an embryo.
+  const muFrac = T.m * P.m / (mt * mt), loss = Math.min(0.95, Math.max(0, 0.64 * muFrac * (ratio * ratio - 1)));
+  const mdeb = loss * mt; let n = Math.min(6, Math.floor(mdeb / MFRAG));
+  if (n < 2 || room + n > SMALL_CAP) n = 0;
+  const mrem = n > 0 ? mt - mdeb : mt;
+  const wasT = label(T), wasP = label(P);
+  T.m = mrem; T.x = cx; T.y = cy; T.vx = cvx; T.vy = cvy;
+  if (T.kind !== "giant" && T.m >= MTINY) T.kind = "embryo";
+  T.R = radiusOf(T.m, T.kind); P.dead = true;
+  if (n > 0) {
+    fragments(n, mdeb / n, cx, cy, cvx, cvy, mrem, S.infl * T.R, born);
+    S.counts.frag++; flash(cx, cy, "frag"); collideHook("frag", T, P, cx, cy);
+    logEvent(wasP + " hit " + wasT + ", " + n + " fragments, remnant " + fmtM(mrem) + " M⊕" + tag, "frag");
+  } else {
+    S.counts.merge++; flash(cx, cy, "merge"); collideHook("merge", T, P, cx, cy);
+    if (P.kind !== "plsml" && P.kind !== "debris") logEvent(wasP + " merged into " + wasT + ", now " + fmtM(mrem) + " M⊕" + tag, "merge");
+  }
+}
+
+function cull() {
+  let any = false;
+  for (const b of S.bodies) {
+    if (b.dead) { any = true; continue; }
+    const r = Math.hypot(b.x, b.y);
+    if (r < RMIN) { b.dead = true; S.counts.sun++; any = true; if (isBig(b)) logEvent(label(b) + " fell into the Sun", "sun"); }
+    else if (r > RMAX) { b.dead = true; S.counts.ejected++; any = true; if (isBig(b)) logEvent(label(b) + " was ejected", "sun"); }
+  }
+  if (any) { S.bodies = S.bodies.filter(b => !b.dead); rebuild(); }
+}
+
+// ---------- setups ----------
+function orbitState(a, e, f, w) {
+  const mu = G * M0, p = a * (1 - e * e), r = p / (1 + e * Math.cos(f)), th = w + f, k = Math.sqrt(mu / p);
+  const vr = k * e * Math.sin(f), vt = k * (1 + e * Math.cos(f));
+  return [r * Math.cos(th), r * Math.sin(th), vr * Math.cos(th) - vt * Math.sin(th), vr * Math.sin(th) + vt * Math.cos(th)];
+}
+function rayleigh(sig) { return sig * Math.sqrt(-2 * Math.log(1 - S.rand() * 0.999999)); }
+function addOrbit(kind, m, a, e) {
+  const st = orbitState(a, e, S.rand() * 2 * Math.PI, S.rand() * 2 * Math.PI);
+  const b = makeBody(kind, m, st[0], st[1], st[2], st[3]); S.bodies.push(b); return b;
+}
+function toBarycentric() {
+  let px = 0, py = 0, mt = M0; for (const b of S.bodies) { px += b.m * b.vx; py += b.m * b.vy; mt += b.m; }
+  for (const b of S.bodies) { b.vx -= px / mt; b.vy -= py / mt; }
+}
+function setup(preset, seed) {
+  Object.assign(S, { bodies: [], t: 0, steps: 0, recursed: 0, nextId: 1, events: [], flashes: [], rand: rng(seed),
+    counts: { merge: 0, hr: 0, frag: 0, sun: 0, ejected: 0 } });
+  if (preset === "std") { addOrbit("giant", 9.546e-4, 5.20, 0.048); addOrbit("giant", 2.858e-4, 9.58, 0.056); }
+  if (preset === "ecc") { addOrbit("giant", 9.546e-4, 5.20, 0.25); }
+  const NE = 26;
+  for (let i = 0; i < NE; i++) {
+    const a = 0.6 + (2.8 - 0.6) * (i + 0.5 * S.rand()) / NE, m = (0.05 + 0.15 * S.rand()) * ME;
+    addOrbit("embryo", m, a, rayleigh(0.04));
+  }
+  for (let i = 0; i < 280; i++) {     // surface density ~ a^-1.5
+    const lo = Math.sqrt(0.5), hi = Math.sqrt(4.0), a = Math.pow(lo + (hi - lo) * S.rand(), 2);
+    addOrbit("plsml", 0.004 * ME, a, rayleigh(0.03));
+  }
+  toBarycentric(); rebuild();
+}
+function dropAt(x, y, tool) {
+  const r = Math.hypot(x, y); if (r < 0.3 || r > RMAX * 0.8) return;
+  let px = 0, py = 0; for (const b of S.bodies) { px += b.m * b.vx; py += b.m * b.vy; }
+  const sx = px / M0, sy = py / M0, mk = (kind, m, x, y, dv) => {
+    const rr = Math.hypot(x, y), v = Math.sqrt(G * M0 / rr) * (1 + dv);
+    return makeBody(kind, m, x, y, -v * y / rr - sx, v * x / rr - sy);
+  };
+  if (tool === "embryo") { const b = mk("embryo", 0.5 * ME, x, y, 0); S.bodies.push(b); logEvent("You dropped " + label(b) + " (0.50 M⊕) at " + r.toFixed(2) + " AU", "you"); }
+  if (tool === "giant") { const b = mk("giant", 2.858e-4, x, y, 0); S.bodies.push(b); logEvent("You dropped " + label(b) + " (Saturn mass) at " + r.toFixed(2) + " AU", "you"); }
+  if (tool === "cloud") {
+    for (let i = 0; i < 24; i++) {
+      const ang = S.rand() * 2 * Math.PI, rad = 0.04 * Math.sqrt(S.rand());
+      const b = mk("debris", 0.003 * ME, x + rad * Math.cos(ang), y + rad * Math.sin(ang), 0);
+      const vk = Math.sqrt(G * M0 / r) * 0.03; b.vx += vk * (S.rand() - 0.5); b.vy += vk * (S.rand() - 0.5);
+      S.bodies.push(b);
+    }
+    logEvent("You dropped a debris cloud of 24 fragments at " + r.toFixed(2) + " AU", "you");
+  }
+  rebuild();
+}
+
+</script>
+
+<script>
+// ---------- presets ----------
+const SOLAR = [
+  ["Mercury", 0.24085, "#b8b2a7"], ["Venus", 0.61520, "#e8c27a"], ["Earth", 1.0, "#6fa8ff"], ["Mars", 1.88082, "#e0714f"],
+  ["Jupiter", 11.862, "#d9a066"], ["Saturn", 29.457, "#e6cf8b"], ["Uranus", 84.011, "#8fd6d6"], ["Neptune", 164.79, "#6f86ff"], ["Pluto", 247.94, "#c9a7eb"]];
+const TRAPPIST = [
+  ["b", 1.51087, "#ff9e7a"], ["c", 2.42182, "#ffc36b"], ["d", 4.04961, "#e3e36a"], ["e", 6.09965, "#8fe08a"],
+  ["f", 9.20669, "#6fd6c8"], ["g", 12.35294, "#7fa8ff"], ["h", 18.7672, "#c49bff"]];
+const GALILEAN = [["Io", 1.769138, "#f2d16b"], ["Europa", 3.551181, "#d8c7a8"], ["Ganymede", 7.154553, "#a7b4c7"], ["Callisto", 16.689017, "#8c8a9e"]];
+const SEC = { yr: 3.15576e7, d: 86400 };
+const PRESETS = {
+  trappist: { title: "TRAPPIST-1", unit: "d", list: TRAPPIST, prefix: "TRAPPIST-1 ", speed: [0.1, 6, 1.2], disp: 1, fold: false, star: "#ff8a5c", starR: 9,
+    text: "Seven Earth-sized planets around a cool red dwarf, locked in a chain of resonances: 8:5, 5:3, 3:2, 3:2, 4:3, 3:2. Nothing is folded or tuned here; the measured periods simply make a chord." },
+  galilean: { title: "Galilean moons", unit: "d", list: GALILEAN, prefix: "", speed: [0.1, 8, 1.5], disp: 1, fold: false, star: "#d9a066", starR: 14, phases: [Math.PI, 0, 0, 2.1],
+    text: "Io, Europa and Ganymede are locked 1:2:4 in the Laplace resonance, so their drones stack in octaves and their plucks fall into a strict 4-2-1 rhythm. Callisto is not in the chain and drifts against it." },
+  solar: { title: "Solar System", unit: "yr", list: SOLAR, prefix: "", speed: [0.05, 8, 0.6], disp: 0.5, fold: true, star: "#ffd27a", starR: 9,
+    text: "Nearly ten octaves from Mercury to Pluto, so octave folding is on. Listen for Jupiter and Saturn beating: their periods sit 0.7% off 5:2, the Great Inequality. Neptune and Pluto lock at 3:2, a perfect fifth (folded into a fourth)." },
+  disk: { title: "Live SyMBA disk", unit: "yr", live: true, speed: [0.5, 40, 4], disp: 0.5, fold: true, star: "#ffd27a", starR: 8,
+    text: "Jupiter, Saturn and a dozen embryos, integrated live. Embryos warble when they pass inside 3 Hill radii of another body, a merger thuds and one voice drops out, and a fragmenting collision crackles. Embryos that settle into a resonance with Jupiter lock to an interval with its drone." },
+};
+const RATIOS = [[2, 1, "octave"], [3, 2, "perfect fifth"], [4, 3, "perfect fourth"], [5, 3, "major sixth"], [5, 4, "major third"], [6, 5, "minor third"],
+  [8, 5, "minor sixth"], [13, 8, "neutral sixth"], [9, 8, "whole tone"], [5, 2, "major tenth"], [3, 1, "twelfth"], [7, 4, "harmonic seventh"], [9, 5, "minor seventh"],
+  [15, 8, "major seventh"], [7, 3, "septimal tenth"], [8, 3, "eleventh"], [4, 1, "two octaves"], [7, 5, "septimal tritone"], [10, 3, "major thirteenth"]];
+function nearestRatio(r, tol) {
+  let best = null;
+  for (const [p, q, name] of RATIOS) { const off = Math.abs(r / (p / q) - 1); if (off < tol && (!best || off < best.off)) best = { p, q, name, off }; }
+  return best;
+}
+const NOTES = ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"];
+function noteName(f) { const m = 69 + 12 * Math.log2(f / 440), r = Math.round(m), c = Math.round((m - r) * 100); return NOTES[(r % 12 + 12) % 12] + (Math.floor(r / 12) - 1) + " " + (c >= 0 ? "+" : "−") + Math.abs(c) + "¢"; }
+const LIVE_COLORS = ["#7fd1c7", "#ff9e7a", "#c49bff", "#8fe08a", "#7fa8ff", "#ffc36b", "#ff7d9c", "#6fd6c8", "#e3e36a", "#b8c4ff", "#f2a7d9", "#a8e6a1"];
+
+// ---------- audio ----------
+const A = { ctx: null, master: null, wave: null, noise: null, on: false, voices: new Map() };
+function audioInit() {
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+  A.ctx = new AC();
+  const comp = A.ctx.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 4;
+  A.master = A.ctx.createGain(); A.master.gain.value = 0; A.master.connect(comp); comp.connect(A.ctx.destination);
+  const real = new Float32Array([0, 1, 0.42, 0.2, 0.1, 0.05, 0.025]); A.wave = A.ctx.createPeriodicWave(real, new Float32Array(real.length));
+  A.noise = A.ctx.createBuffer(1, A.ctx.sampleRate, A.ctx.sampleRate); const d = A.noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  return true;
+}
+function panNode(p) {
+  if (A.ctx.createStereoPanner) { const n = A.ctx.createStereoPanner(); n.pan.value = p; return n; }
+  return A.ctx.createGain();
+}
+function makeVoice(f) {
+  const c = A.ctx, osc = c.createOscillator(), g = c.createGain(), pan = panNode(0), lfo = c.createOscillator(), lg = c.createGain();
+  osc.setPeriodicWave(A.wave); osc.frequency.value = f; g.gain.value = 0; lfo.frequency.value = 5.5 + Math.random(); lg.gain.value = 0;
+  lfo.connect(lg); lg.connect(osc.frequency); osc.connect(g); g.connect(pan); pan.connect(A.master); osc.start(); lfo.start();
+  return { osc, g, pan, lfo, lg };
+}
+function setVoice(v, f, p, level, warble) {
+  const now = A.ctx.currentTime;
+  v.osc.frequency.setTargetAtTime(f, now, 0.04); v.g.gain.setTargetAtTime(level, now, 0.08);
+  if (v.pan.pan) v.pan.pan.setTargetAtTime(p, now, 0.06);
+  v.lg.gain.setTargetAtTime(f * 0.03 * warble, now, 0.06);
+}
+function killVoice(v, t) {
+  const now = A.ctx.currentTime; v.g.gain.cancelScheduledValues(now); v.g.gain.setTargetAtTime(0, now, t || 0.15);
+  setTimeout(() => { try { v.osc.stop(); v.lfo.stop(); v.osc.disconnect(); v.pan.disconnect(); } catch (e) {} }, 1500);
+}
+function killAll() { if (!A.ctx) return; for (const v of A.voices.values()) killVoice(v, 0.05); A.voices.clear(); }
+function pluck(f, p, vel) {
+  if (!A.on) return; const c = A.ctx, now = c.currentTime;
+  const o1 = c.createOscillator(), o2 = c.createOscillator(), g2 = c.createGain(), env = c.createGain(), pn = panNode(p);
+  o1.type = "sine"; o2.type = "triangle"; o1.frequency.value = f * 2; o2.frequency.value = f * 4; g2.gain.value = 0.25;
+  env.gain.setValueAtTime(0, now); env.gain.linearRampToValueAtTime(0.22 * vel, now + 0.006); env.gain.exponentialRampToValueAtTime(0.0001, now + 1.3);
+  o1.connect(env); o2.connect(g2); g2.connect(env); env.connect(pn); pn.connect(A.master);
+  o1.start(now); o2.start(now); o1.stop(now + 1.4); o2.stop(now + 1.4);
+}
+function thud(p) {
+  if (!A.on) return; const c = A.ctx, now = c.currentTime;
+  const o = c.createOscillator(), e = c.createGain(), pn = panNode(p);
+  o.frequency.setValueAtTime(170, now); o.frequency.exponentialRampToValueAtTime(38, now + 0.5);
+  e.gain.setValueAtTime(0.9, now); e.gain.exponentialRampToValueAtTime(0.0001, now + 0.8);
+  o.connect(e); e.connect(pn); pn.connect(A.master); o.start(now); o.stop(now + 0.85);
+  const n = c.createBufferSource(), lp = c.createBiquadFilter(), ne = c.createGain(); n.buffer = A.noise; lp.type = "lowpass"; lp.frequency.value = 500;
+  ne.gain.setValueAtTime(0.5, now); ne.gain.exponentialRampToValueAtTime(0.0001, now + 0.2); n.connect(lp); lp.connect(ne); ne.connect(pn); n.start(now); n.stop(now + 0.25);
+}
+function crackle(p) {
+  if (!A.on) return; const c = A.ctx, now = c.currentTime;
+  for (let i = 0; i < 9; i++) {
+    const t = now + Math.random() * 0.45, n = c.createBufferSource(), bp = c.createBiquadFilter(), e = c.createGain(), pn = panNode(Math.max(-1, Math.min(1, p + (Math.random() - 0.5) * 0.6)));
+    n.buffer = A.noise; bp.type = "bandpass"; bp.frequency.value = 1200 + Math.random() * 2500; bp.Q.value = 2;
+    e.gain.setValueAtTime(0.0001, t); e.gain.linearRampToValueAtTime(0.5, t + 0.003); e.gain.exponentialRampToValueAtTime(0.0001, t + 0.06 + Math.random() * 0.08);
+    n.connect(bp); bp.connect(e); e.connect(pn); pn.connect(A.master); n.start(t, Math.random() * 0.8); n.stop(t + 0.2);
+  }
+}
+function zing(f, p) {
+  if (!A.on) return; const c = A.ctx, now = c.currentTime, o = c.createOscillator(), e = c.createGain(), pn = panNode(p);
+  o.type = "triangle"; o.frequency.setValueAtTime(f * 2, now); o.frequency.exponentialRampToValueAtTime(f * 6, now + 0.25);
+  e.gain.setValueAtTime(0.15, now); e.gain.exponentialRampToValueAtTime(0.0001, now + 0.35); o.connect(e); e.connect(pn); pn.connect(A.master); o.start(now); o.stop(now + 0.4);
+}
+
+// ---------- state ----------
+const $ = id => document.getElementById(id);
+const orb = $("orb"), octx = orb.getContext("2d"), roll = $("roll"), rctx = roll.getContext("2d");
+const st = { key: "trappist", P: null, t: 0, speed: 1.2, mode: "both", fold: false, tr: 0, vol: 0.6, bodies: [], muted: new Set(), glow: {}, prevY: {}, rollAcc: 0, frame: 0, flashes: [], seed: 1 };
+const FTOP = 880, FOLD_OCT = 3;
+
+function pitchOf(P) {
+  let f = FTOP * Math.pow(2, st.tr / 12) * (st.Pref / P);
+  if (st.fold) { const lo = FTOP * Math.pow(2, st.tr / 12) / Math.pow(2, FOLD_OCT); let k = 0; while (f < lo && k++ < 40) f *= 2; }
+  return Math.min(5000, f);
+}
+function speedFromSlider(v) { const [a, b] = st.P.speed; return a * Math.pow(b / a, v); }
+function sliderFromSpeed(s) { const [a, b] = st.P.speed; return Math.log(s / a) / Math.log(b / a); }
+
+function selectPreset(key) {
+  killAll(); st.key = key; st.P = PRESETS[key]; st.t = 0; st.muted.clear(); st.glow = {}; st.prevY = {}; st.flashes = [];
+  st.speed = st.P.speed[2]; $("speed").value = sliderFromSpeed(st.speed); st.fold = st.P.fold; $("fold").checked = st.fold;
+  document.querySelectorAll("[data-p]").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === key));
+  $("newdisk").hidden = !st.P.live; $("logwrap").hidden = !st.P.live;
+  if (st.P.live) { setupSono(st.seed); S.infl = 120; st.Pref = Math.pow(0.6, 1.5); }
+  else {
+    st.Pref = st.P.list[0][1];
+    const Pmax = st.P.list[st.P.list.length - 1][1];
+    st.bodies = st.P.list.map(([name, P, color], i) => ({ key: name, name: st.P.prefix + name, P, color, phase: st.P.phases ? st.P.phases[i] : 2.399 * i + 0.5, arel: Math.pow(P / Pmax, 2 / 3) }));
+  }
+  const ref = st.P.live ? { name: "a body at 0.6 AU", P: st.Pref } : { name: st.bodies[0].name, P: st.Pref };
+  const forb = 1 / (ref.P * SEC[st.P.unit]), fa = FTOP;
+  $("desc").innerHTML = `<b>${st.P.title}</b>${st.P.text}<div class="scale">${ref.name}: ${forb.toExponential(2).replace("e-", "×10⁻").replace(/(\d+)$/, s => s.split("").map(ch => "⁰¹²³⁴⁵⁶⁷⁸⁹"[ch]).join(""))} Hz → ${fa} Hz, +${Math.log2(fa / forb).toFixed(1)} octaves</div>`;
+  updateSpeedOut(); clearRoll(); voicesNow = currentVoices(); renderMixer(true);
+}
+function updateSpeedOut() { $("speedOut").textContent = (st.speed < 1 ? st.speed.toFixed(2) : st.speed < 10 ? st.speed.toFixed(1) : st.speed.toFixed(0)) + " " + st.P.unit + "/s"; }
+
+// ---------- live disk ----------
+function setupSono(seed) {
+  Object.assign(S, { bodies: [], t: 0, steps: 0, recursed: 0, nextId: 1, events: [], flashes: [], rand: rng(seed), counts: { merge: 0, hr: 0, frag: 0, sun: 0, ejected: 0 } });
+  const J = addOrbit("giant", 9.546e-4, 5.20, 0.048); J.name = "Jupiter";
+  const Sa = addOrbit("giant", 2.858e-4, 9.58, 0.056); Sa.name = "Saturn";
+  const NE = 12;
+  for (let i = 0; i < NE; i++) addOrbit("embryo", (0.25 + 0.45 * S.rand()) * ME, 0.65 + (2.9 - 0.65) * (i + 0.5 * S.rand()) / NE, rayleigh(0.05));
+  for (let i = 0; i < 90; i++) { const a = Math.pow(Math.sqrt(0.6) + (Math.sqrt(3.5) - Math.sqrt(0.6)) * S.rand(), 2); addOrbit("plsml", 0.004 * ME, a, rayleigh(0.03)); }
+  toBarycentric(); rebuild();
+}
+function liveVoices() {
+  let px = 0, py = 0; for (const b of S.bodies) { px += b.m * b.vx; py += b.m * b.vy; }
+  const out = [];
+  for (const b of S.big) {
+    if (b.kind !== "giant" && b.kind !== "embryo") continue;
+    const vx = b.vx + px / M0, vy = b.vy + py / M0, r = Math.hypot(b.x, b.y), inv = 2 / r - (vx * vx + vy * vy) / (G * (M0 + b.m));
+    if (inv <= 0) continue;
+    const a = 1 / inv;
+    out.push({ key: "b" + b.id, name: b.name || ("Embryo #" + b.id), P: Math.pow(a, 1.5), a, color: b.kind === "giant" ? (b.name === "Saturn" ? "#e6cf8b" : "#e8b65a") : LIVE_COLORS[b.id % LIVE_COLORS.length], x: b.x, y: b.y, m: b.m, b });
+  }
+  // encounter proximity inside 3 mutual Hill radii
+  for (const v of out) v.warble = 0;
+  for (let i = 0; i < out.length; i++) for (let j = i + 1; j < out.length; j++) {
+    const A_ = out[i].b, B = out[j].b, rh = (Math.hypot(A_.x, A_.y) * Math.cbrt(A_.m / 3) + Math.hypot(B.x, B.y) * Math.cbrt(B.m / 3)) * 3;
+    const d = Math.hypot(A_.x - B.x, A_.y - B.y), w = Math.max(0, 1 - d / rh);
+    if (A_.kind === "embryo") out[i].warble = Math.max(out[i].warble, w);
+    if (B.kind === "embryo") out[j].warble = Math.max(out[j].warble, w);
+  }
+  return out;
+}
+collideHook = function (type, T, P, cx, cy) {
+  const big = k => k === "embryo" || k === "giant";
+  if (!big(T.kind) && !big(P.kind)) return;
+  if (type === "merge" && P.kind === "plsml") return;
+  const p = Math.max(-1, Math.min(1, dispX(cx, cy) * 0.9));
+  if (type === "merge") thud(p); else if (type === "frag") { crackle(p); thud(p * 0.5); } else zing(pitchOf(Math.pow(Math.max(0.2, Math.hypot(cx, cy)), 1.5)), p);
+};
+
+// ---------- geometry ----------
+let OW = 0, OH = 0, RW = 0, RH = 0, dpr = 1;
+function resize() {
+  dpr = Math.min(2, window.devicePixelRatio || 1);
+  let r = orb.getBoundingClientRect(); OW = r.width; OH = r.height; orb.width = Math.round(OW * dpr); orb.height = Math.round(OH * dpr); octx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  r = roll.getBoundingClientRect(); RW = r.width; RH = r.height; roll.width = Math.round(RW * dpr); roll.height = Math.round(RH * dpr); rctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  clearRoll();
+}
+new ResizeObserver(resize).observe(orb); new ResizeObserver(resize).observe(roll);
+function dispR(arel) { return Math.pow(arel, st.P.disp); }
+// screen position from a heliocentric (x, y) in units where the outermost orbit is 1 (live: 10 AU)
+function toScreen(x, y) {
+  const R = Math.min(OW, OH) * 0.45, r = Math.hypot(x, y), s = r > 0 ? dispR(r) / r : 0;
+  return [OW / 2 + x * s * R, OH / 2 - y * s * R];
+}
+function dispX(x, y) { const r = Math.hypot(x, y); return r > 0 ? dispR(r / 10) * x / r : 0; }
+
+// ---------- per-frame ----------
+function currentVoices(dtSim) {
+  if (st.P.live) return liveVoices().map(v => ({ ...v, sx: v.x / 10, sy: v.y / 10, f: pitchOf(v.P) }));
+  return st.bodies.map(b => { const ang = b.phase + 2 * Math.PI * st.t / b.P; return { ...b, sx: b.arel * Math.cos(ang), sy: b.arel * Math.sin(ang), warble: 0, f: pitchOf(b.P) }; });
+}
+let voicesNow = [];
+function tick(dtr) {
+  if (st.P.live) {
+    const steps = st.speed * dtr / DT, t0 = performance.now(); let k = 0;
+    st.stepAcc = (st.stepAcc || 0) + steps;
+    while (st.stepAcc >= 1 && performance.now() - t0 < 12) { topStep(); st.stepAcc -= 1; k++; }
+    if (st.stepAcc > 5) st.stepAcc = 0;   // can't keep up: drop the backlog instead of lagging
+    st.t = S.t;
+  } else st.t += st.speed * dtr;
+  voicesNow = currentVoices();
+  const n = voicesNow.length, keys = new Set();
+  for (const v of voicesNow) {
+    keys.add(v.key);
+    v.f = pitchOf(v.P);
+    const r = Math.hypot(v.sx, v.sy), dx = r > 0 ? dispR(r) * v.sx / r : 0;
+    v.pan = Math.max(-1, Math.min(1, dx * 0.9));
+    // pluck when crossing the line to the right of the star (counterclockwise orbits)
+    const py = st.prevY[v.key];
+    if (py !== undefined && py < 0 && v.sy >= 0 && v.sx > 0) { st.glow[v.key] = 1; if (st.mode !== "drone" && !st.muted.has(v.key)) pluck(v.f, v.pan, 1); }
+    st.prevY[v.key] = v.sy;
+    if (A.on) {
+      let voice = A.voices.get(v.key); if (!voice) { voice = makeVoice(v.f); A.voices.set(v.key, voice); }
+      const low = Math.min(1.6, Math.max(0.85, Math.pow(260 / v.f, 0.35)));
+      const level = st.mode === "pluck" || st.muted.has(v.key) ? 0 : 0.16 / Math.sqrt(Math.max(1, n)) * low;
+      setVoice(voice, v.f, v.pan, level, v.warble || 0);
+    }
+  }
+  if (A.on) for (const [k, voice] of A.voices) if (!keys.has(k)) { killVoice(voice, 0.25); A.voices.delete(k); delete st.prevY[k]; }
+  for (const k in st.glow) st.glow[k] = Math.max(0, st.glow[k] - dtr * 2.2);
+}
+
+function drawOrb() {
+  const c = octx, R = Math.min(OW, OH) * 0.45;
+  c.fillStyle = "#0e0c1c"; c.fillRect(0, 0, OW, OH);
+  // pluck line
+  c.setLineDash([4, 6]); c.strokeStyle = "rgba(232,182,90,0.35)"; c.lineWidth = 1; c.beginPath(); c.moveTo(OW / 2, OH / 2); c.lineTo(OW, OH / 2); c.stroke(); c.setLineDash([]);
+  c.fillStyle = "rgba(232,182,90,0.6)"; c.font = "10px " + getComputedStyle(document.documentElement).getPropertyValue("--font-data"); c.textAlign = "right"; c.fillText("pluck line", OW - 8, OH / 2 - 6);
+  // rings
+  c.strokeStyle = "rgba(154,147,184,0.16)";
+  if (!st.P.live) for (const b of st.bodies) { c.beginPath(); c.arc(OW / 2, OH / 2, dispR(b.arel) * R, 0, 2 * Math.PI); c.stroke(); }
+  else for (const a of [1, 2, 5.2, 9.58]) { c.beginPath(); c.arc(OW / 2, OH / 2, dispR(a / 10) * R, 0, 2 * Math.PI); c.stroke(); }
+  // star
+  const g = c.createRadialGradient(OW / 2, OH / 2, 0, OW / 2, OH / 2, st.P.starR * 2.4);
+  g.addColorStop(0, "#fff4e0"); g.addColorStop(0.35, st.P.star); g.addColorStop(1, "rgba(0,0,0,0)");
+  c.fillStyle = g; c.beginPath(); c.arc(OW / 2, OH / 2, st.P.starR * 2.4, 0, 2 * Math.PI); c.fill();
+  if (st.P.live) {
+    for (const b of S.small) { const [x, y] = toScreen(b.x / 10, b.y / 10); c.fillStyle = b.kind === "debris" ? "#ff7d9c" : "rgba(154,147,184,0.6)"; c.fillRect(x - 0.7, y - 0.7, 1.4, 1.4); }
+    for (const f of S.flashes) { const [x, y] = toScreen(f.x / 10, f.y / 10), k = f.age / 40; c.strokeStyle = f.color === "frag" ? "#ff7d9c" : f.color === "hr" ? "#7fa8ff" : "#e8b65a"; c.globalAlpha = 1 - k; c.beginPath(); c.arc(x, y, 3 + 20 * k, 0, 2 * Math.PI); c.stroke(); c.globalAlpha = 1; f.age++; }
+    S.flashes = S.flashes.filter(f => f.age < 40);
+  }
+  for (const v of voicesNow) {
+    const [x, y] = toScreen(v.sx, v.sy), muted = st.muted.has(v.key), gl = st.glow[v.key] || 0;
+    const rad = st.P.live ? (v.b.kind === "giant" ? 6 : 2.5 + Math.log10(v.m / ME / 0.1) * 1.5) : 5;
+    if (gl > 0) { c.strokeStyle = v.color; c.globalAlpha = gl * 0.8; c.lineWidth = 2; c.beginPath(); c.arc(x, y, rad + 4 + 14 * (1 - gl), 0, 2 * Math.PI); c.stroke(); c.globalAlpha = 1; c.lineWidth = 1; }
+    if (v.warble > 0.05) { c.strokeStyle = "#ff7d9c"; c.globalAlpha = v.warble; c.beginPath(); c.arc(x, y, rad + 3, 0, 2 * Math.PI); c.stroke(); c.globalAlpha = 1; }
+    c.fillStyle = v.color; c.globalAlpha = muted ? 0.3 : 1; c.beginPath(); c.arc(x, y, Math.max(2, rad), 0, 2 * Math.PI); c.fill(); c.globalAlpha = 1;
+    if (!st.P.live || v.b.kind === "giant") { c.fillStyle = "#9a93b8"; c.textAlign = "center"; c.fillText(v.name.replace("TRAPPIST-1 ", ""), x, y + rad + 13); }
+  }
+}
+
+const RLO = 55, RHI = 1760;
+function rollY(f) { return RH - 6 - (RH - 12) * (Math.log2(f / RLO) / Math.log2(RHI / RLO)); }
+function clearRoll() {
+  if (!RW) return; rctx.fillStyle = "#0e0c1c"; rctx.fillRect(0, 0, RW, RH);
+}
+function drawRoll(dtr) {
+  st.rollAcc += dtr * 36; const sh = Math.floor(st.rollAcc); st.rollAcc -= sh;
+  if (sh > 0) {
+    rctx.save(); rctx.setTransform(1, 0, 0, 1, 0, 0); rctx.drawImage(roll, -sh * dpr, 0); rctx.restore();
+    rctx.fillStyle = "#0e0c1c"; rctx.fillRect(RW - sh, 0, sh, RH);
+    rctx.fillStyle = "rgba(154,147,184,0.12)";
+    for (let f = 55; f <= RHI; f *= 2) rctx.fillRect(RW - sh, Math.round(rollY(f)), sh, 1);
+  }
+  for (const v of voicesNow) { if (st.muted.has(v.key)) continue; const y = rollY(v.f); rctx.fillStyle = v.color; rctx.fillRect(RW - 3, y - 1, 2, 2 + (v.warble || 0) * 6); }
+  // A-note labels
+  rctx.fillStyle = "#0e0c1c"; rctx.fillRect(0, 0, 30, RH);
+  rctx.fillStyle = "#9a93b8"; rctx.font = "10px " + getComputedStyle(document.documentElement).getPropertyValue("--font-data"); rctx.textAlign = "left"; rctx.textBaseline = "middle";
+  let oct = 1; for (let f = 55; f <= RHI; f *= 2, oct++) rctx.fillText("A" + oct, 6, rollY(f));
+}
+
+// ---------- mixer ----------
+let mixerKeys = "";
+function fmtP(P) { const u = st.P.unit; return (P < 10 ? P.toFixed(P < 1 ? 3 : 2) : P < 100 ? P.toFixed(1) : P.toFixed(0)) + " " + u; }
+function renderMixer(force) {
+  const vs = [...voicesNow].sort((a, b) => a.P - b.P);
+  if (!vs.length && !st.P.live) return;
+  const keys = vs.map(v => v.key).join(",");
+  const jup = vs.find(v => v.name === "Jupiter");
+  const rows = vs.map((v, i) => {
+    let sub = "", hot = false;
+    if (st.P.live) {
+      if (v.b.kind === "giant") sub = `a = ${v.a.toFixed(2)} AU`;
+      else if (jup) { const r = jup.P / v.P, nr = nearestRatio(r, 0.012); sub = `a = ${v.a.toFixed(2)} AU` + (nr ? ` · ${nr.p}:${nr.q} with Jupiter` : ""); hot = !!nr; }
+      if (v.warble > 0.05) { sub = "close encounter"; hot = true; }
+    } else if (i > 0) {
+      const r = v.P / vs[i - 1].P, nr = nearestRatio(r, 0.025);
+      sub = nr ? `${nr.p}:${nr.q} ${nr.name} · ${(nr.off * 100).toFixed(1)}% off` : `×${r.toFixed(2)}, no simple ratio`; hot = nr && nr.off < 0.01;
+    } else sub = "reference";
+    return `<button class="voice${st.muted.has(v.key) ? " muted" : ""}${hot ? " hot" : ""}" data-k="${v.key}"><span class="sw" style="background:${v.color}"></span><span class="nm">${v.name}</span><span class="p">${fmtP(v.P)}</span><span class="n">${noteName(v.f)}</span><span class="sb">${sub}</span></button>`;
+  }).join("");
+  $("mixer").innerHTML = rows;
+  if (st.P.live) $("log").innerHTML = S.events.filter(e => e.color !== "you").slice(0, 4).map(e => `<div>${Math.round(e.t)} yr · ${e.text.replace(/ \(v\/vesc.*\)/, "")}</div>`).join("") || "<div>Nothing has collided yet.</div>";
+}
+$("mixer").addEventListener("click", e => { const b = e.target.closest(".voice"); if (!b) return; const k = b.dataset.k; st.muted.has(k) ? st.muted.delete(k) : st.muted.add(k); renderMixer(true); });
+
+// ---------- controls ----------
+$("sound").onclick = () => {
+  if (!A.ctx && !audioInit()) { $("sub").textContent = "this browser has no Web Audio"; return; }
+  A.on = !A.on; const now = A.ctx.currentTime;
+  if (A.on) { A.ctx.resume(); A.master.gain.cancelScheduledValues(now); A.master.gain.setTargetAtTime(st.vol, now, 0.3); }
+  else { A.master.gain.cancelScheduledValues(now); A.master.gain.setTargetAtTime(0, now, 0.15); setTimeout(() => { if (!A.on) killAll(); }, 600); }
+  $("sound").setAttribute("aria-pressed", A.on); $("sound").textContent = A.on ? "Stop sound" : "Start sound";
+};
+$("vol").oninput = e => { st.vol = +e.target.value; if (A.on) A.master.gain.setTargetAtTime(st.vol, A.ctx.currentTime, 0.05); };
+$("speed").oninput = e => { st.speed = speedFromSlider(+e.target.value); updateSpeedOut(); };
+$("tr").oninput = e => { st.tr = +e.target.value; $("trOut").textContent = (st.tr > 0 ? "+" : "") + st.tr + " st"; };
+$("mode").onchange = e => st.mode = e.target.value;
+$("fold").onchange = e => st.fold = e.target.checked;
+$("newdisk").onclick = () => { st.seed = (Math.random() * 1e9) | 0; selectPreset("disk"); };
+document.querySelectorAll("[data-p]").forEach(b => b.onclick = () => selectPreset(b.dataset.p));
+
+let last = performance.now();
+function frame(now) {
+  const dtr = Math.min(0.05, (now - last) / 1000); last = now;
+  tick(dtr); drawOrb(); drawRoll(dtr);
+  $("clock").textContent = (st.P.unit === "d" ? st.t.toFixed(2) + " days" : (st.t < 100 ? st.t.toFixed(2) : st.t.toFixed(0)) + " yr");
+  $("sub").textContent = A.on ? voicesNow.length + " voices" : "sound off · press Start sound";
+  if (++st.frame % 15 === 0) renderMixer();
+  requestAnimationFrame(frame);
+}
+resize(); selectPreset("trappist"); voicesNow = currentVoices(); renderMixer(true); requestAnimationFrame(frame);
+</script>
+
+</body></html>

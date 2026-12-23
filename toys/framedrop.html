@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frame Drop</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: a toy made for filming reels; loud, quick and confident
+IDEA: your two hands are a viewfinder that lifts real things out of the room and into a 2D game world
+PICTURE: full-bleed webcam with live style frames pinned where you framed them; cut-out stickers fall into a sunny diorama dock
+COLOUR and TYPE: black glass chrome, sticker yellow #ffd23f, each style owns one frame colour; Fredoka
+LAYOUT: webcam fills the window, chrome floats on top, the 2D world docks along the bottom edge
+*/
+:root{--ink:#f5f7fb;--glass:rgba(12,14,20,.6);--line:rgba(255,255,255,.16);--acc:#ffd23f;--accInk:#1b1600}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.45 Fredoka,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+#app{position:fixed;inset:0;overflow:hidden}
+#video,#hud,#fx{position:absolute;inset:0;width:100%;height:100%}
+#video{object-fit:cover}
+.mirror #video{transform:scaleX(-1)}
+#hud{cursor:crosshair;touch-action:none}
+#fx{pointer-events:none;z-index:4}
+.bar{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:16px 18px;pointer-events:none}
+.bar>*{pointer-events:auto}
+.sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:8px 15px;border-radius:999px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-size:15px;font-weight:500;color:var(--ink);white-space:nowrap}
+.brand{font-weight:700;font-size:17px}
+.brand b{width:14px;height:14px;border:3px solid var(--acc);border-radius:3px;display:inline-block}
+#status i{width:10px;height:10px;border-radius:50%;background:#8a90a0;flex:none}
+#status[data-s=open] i{background:#fff}
+#status[data-s=frame] i{background:var(--acc)}
+#status[data-s=hold] i{background:var(--acc);box-shadow:0 0 0 4px rgba(255,210,63,.3)}
+button{font:inherit;color:inherit;cursor:pointer}
+button.pill{font-weight:600;min-height:44px}
+button.pill:hover{background:rgba(30,34,46,.75)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.styles{padding:4px 6px;gap:4px}
+.styles>span{font-size:13px;color:#b8bfcc;padding-left:8px}
+.styles button{width:36px;height:36px;border:0;border-radius:50%;background:transparent;font-size:20px;line-height:1}
+.styles button:hover{background:rgba(255,255,255,.12)}
+#sname{display:inline-flex;align-items:center;gap:8px;min-width:104px;justify-content:center;font-weight:600;font-size:15px}
+#swatch{width:14px;height:14px;border-radius:4px;background:#ff4d6d;flex:none}
+#rec i{width:10px;height:10px;border-radius:50%;background:#e5383b}
+#rec[aria-pressed=true]{background:#e5383b;border-color:#e5383b}
+#rec[aria-pressed=true] i{background:#fff}
+#dock{position:absolute;left:16px;right:16px;bottom:16px;height:clamp(150px,26vh,280px);border-radius:18px;overflow:hidden;z-index:2;border:2px solid rgba(255,255,255,.75);box-shadow:0 18px 50px rgba(0,0,0,.45)}
+#stage{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.tag,.keys{position:absolute;top:10px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.8);color:#1f3f69;pointer-events:none}
+.tag{left:12px}.keys{right:12px;font-weight:500}
+#toast{position:absolute;left:50%;top:78px;z-index:5;transform:translate(-50%,-8px);opacity:0;transition:.25s;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#intro{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:28px;background:radial-gradient(110% 90% at 30% 0%,#1d2433 0%,#0b0d12 62%);overflow:auto}
+#intro[hidden]{display:none}
+.card{width:min(960px,100%);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:44px;align-items:center}
+.card svg{width:100%;height:auto}
+.copy{display:grid;gap:16px}
+h1{margin:0;font-size:clamp(38px,5vw,52px);line-height:1.05;font-weight:700;text-wrap:balance}
+.copy p{margin:0;color:#c9cfdb;font-size:17px;max-width:48ch}
+ol{margin:0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:s}
+ol li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;color:#e6e9f0}
+ol li::before{content:counter(s);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--accInk);font-weight:700;font-size:15px}
+.kbd{font-size:14px;color:#9aa3b5}
+#go{min-height:56px;border:0;border-radius:16px;background:var(--acc);color:var(--accInk);font-size:19px;font-weight:700}
+#go:disabled{opacity:.6}
+#load{font-size:14px;color:#9aa3b5;min-height:20px}
+.bar2{height:6px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden}
+.bar2 b{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+#err{display:none;padding:12px 14px;border-radius:12px;background:#3a1a1f;color:#ffd6d9;font-size:15px}
+#err.on{display:block}
+.alt{background:none;border:0;color:#c9cfdb;text-decoration:underline;font-size:15px;min-height:40px;justify-self:start;padding:0}
+@media (max-width:760px){.card{grid-template-columns:1fr;gap:20px}.card svg{max-width:340px;justify-self:center}.keys{display:none}}
+@media (prefers-reduced-motion:reduce){#toast,.bar2 b{transition:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <video id="video" playsinline muted autoplay></video>
+  <canvas id="hud"></canvas>
+  <div class="bar">
+    <div class="pill brand"><b></b>Frame Drop</div>
+    <div id="status" class="pill" data-s="none" role="status" aria-live="polite"><i></i><span>Webcam off</span></div>
+    <div class="sp"></div>
+    <div class="pill styles" aria-label="Style of the next frame">
+      <span>Next frame</span>
+      <button id="prev" type="button" aria-label="Previous style">‹</button>
+      <div id="sname"><i id="swatch"></i><span id="stxt">8-bit</span></div>
+      <button id="next" type="button" aria-label="Next style">›</button>
+    </div>
+    <button id="rec" class="pill" type="button" aria-pressed="false"><i></i><span>Record</span></button>
+    <button id="clear" class="pill" type="button">Clear frames</button>
+  </div>
+  <div id="toast" class="pill"></div>
+  <section id="dock" aria-label="2D world">
+    <canvas id="stage"></canvas>
+    <span class="tag">2D world</span>
+    <span class="keys">Space snap · ← → style · C clear · R reset · V record · M sound</span>
+  </section>
+  <canvas id="fx"></canvas>
+</div>
+
+<div id="intro">
+  <div class="card">
+    <svg viewBox="0 0 320 230" aria-hidden="true">
+      <defs><clipPath id="dk"><rect x="26" y="160" width="268" height="54" rx="10"/></clipPath></defs>
+      <rect x="8" y="8" width="304" height="214" rx="18" fill="#1d2433" stroke="#39425a" stroke-width="2"/>
+      <circle cx="160" cy="18" r="3" fill="#39425a"/>
+      <g transform="translate(118 46)">
+        <rect width="96" height="78" fill="#3557c7"/>
+        <g fill="#ffd23f"><rect x="30" y="16" width="36" height="12"/><rect x="18" y="28" width="60" height="32"/><rect x="30" y="60" width="36" height="10"/></g>
+        <g fill="#1b1600"><rect x="34" y="36" width="8" height="8"/><rect x="54" y="36" width="8" height="8"/><rect x="38" y="50" width="20" height="5"/></g>
+        <rect x="80" y="8" width="8" height="8" fill="#fff" opacity=".7"/><rect x="6" y="64" width="12" height="8" fill="#5bb547"/>
+        <rect width="96" height="78" fill="none" stroke="#ff4d6d" stroke-width="4"/>
+        <rect x="-2" y="-20" width="44" height="17" rx="8.5" fill="#ff4d6d"/><text x="20" y="-8" text-anchor="middle" font-size="11" font-weight="700" fill="#1b1600" font-family="Fredoka,system-ui,sans-serif">8-bit</text>
+      </g>
+      <path d="M110 88V132H150" stroke="#e7b48f" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M222 82V38H182" stroke="#e7b48f" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M166 134C166 150 150 158 134 172" stroke="#ffd23f" stroke-width="2.5" stroke-dasharray="4 5" fill="none"/>
+      <g clip-path="url(#dk)">
+        <rect x="26" y="160" width="268" height="54" fill="#8fd3ff"/>
+        <ellipse cx="230" cy="204" rx="90" ry="20" fill="#9ad78f"/>
+        <rect x="26" y="198" width="268" height="16" fill="#5bb547"/><rect x="26" y="203" width="268" height="11" fill="#6b4a32"/>
+        <g transform="translate(122 184) rotate(-12)">
+          <path d="M-9 -16H9V-12H13V-6H17V8H13V12H9V16H-9V12H-13V8H-17V-6H-13V-12H-9Z" fill="#ffd23f" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/>
+          <rect x="-8" y="-5" width="5" height="5" fill="#1b1600"/><rect x="3" y="-5" width="5" height="5" fill="#1b1600"/><rect x="-6" y="5" width="12" height="3" fill="#1b1600"/>
+        </g>
+        <g transform="translate(196 186) rotate(18)"><circle r="12" fill="#fff4d6" stroke="#fff" stroke-width="4" paint-order="stroke"/><circle cx="-4" cy="-3" r="3" fill="#14110f"/><circle cx="4" cy="3" r="2" fill="#14110f"/><circle cx="3" cy="-5" r="1.5" fill="#14110f"/></g>
+        <rect x="246" y="182" width="16" height="16" rx="2" fill="#d99a52" stroke="#8a5a2b"/><rect x="262" y="182" width="16" height="16" rx="2" fill="#d99a52" stroke="#8a5a2b"/>
+      </g>
+      <rect x="26" y="160" width="268" height="54" rx="10" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>
+    </svg>
+    <div class="copy">
+      <h1>Frame Drop</h1>
+      <p>Frame anything with your hands. Frame Drop cuts the thing out of the room, redraws it in a 2D game style and drops it into a little physics world, where round things roll and tall things tip over.</p>
+      <ol>
+        <li>Make an L with each hand at opposite corners around something, like a photo frame. You can also drag a box with your mouse.</li>
+        <li>Hold still. Click. The frame stays live in its style, and the object inside falls into the world below.</li>
+        <li>Move somewhere new for the next style. Make a fist to grab and throw things in the world, or to pull in what you're holding as a live 2D twin.</li>
+      </ol>
+      <div class="kbd">Space snaps · ← → pick the style · C clears frames · R resets the world · V records a video · M turns sound off</div>
+      <div id="err" role="alert"></div>
+      <button id="go" type="button">Start webcam</button>
+      <div class="bar2"><b id="prog"></b></div>
+      <div id="load">Loading models…</div>
+      <button id="nocam" class="alt" type="button">No webcam? Play with the 2D world using your mouse</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js"></script>
+<script>
+{
+const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3';
+const HAND_MODEL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+const SEG_MODEL = 'https://storage.googleapis.com/mediapipe-models/interactive_segmenter/magic_touch/float32/1/magic_touch.tflite';
+const DEBUG = new URLSearchParams(location.search).has('debug');
+const $ = id => document.getElementById(id);
+const video = $('video'), hud = $('hud'), hctx = hud.getContext('2d'), fx = $('fx'), fctx = fx.getContext('2d');
+const dock = $('dock'), stage = $('stage'), sctx = stage.getContext('2d');
+const statusEl = $('status'), statusTxt = statusEl.querySelector('span');
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const d3 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
+const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+const BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+const HOLD_MS = 650, MAX_PANELS = 4, MAX_STICKERS = 12;
+
+class OneEuro {
+  constructor(minCut, beta) { this.mc = minCut; this.b = beta; this.x = null; this.dx = 0; this.t = 0; }
+  filter(x, t) {
+    if (this.x === null) { this.x = x; this.t = t; return x; }
+    const dt = Math.max((t - this.t) / 1000, 1e-3); this.t = t;
+    const al = c => 1 / (1 + 1 / (2 * Math.PI * c * dt));
+    this.dx += al(1) * ((x - this.x) / dt - this.dx);
+    this.x += al(this.mc + this.b * Math.abs(this.dx)) * (x - this.x);
+    return this.x;
+  }
+  reset() { this.x = null; this.dx = 0; }
+}
+
+/* ---------- Styles: each frame redraws the world in a different 2D look ---------- */
+const lumOf = (d, i) => (d[i] * .299 + d[i + 1] * .587 + d[i + 2] * .114) / 255;
+const tmp = canvas(1, 1), tctx = tmp.getContext('2d');
+function lut(stops) {
+  const out = new Uint8Array(768);
+  for (let i = 0; i < 256; i++) {
+    const t = i / 255; let k = 0;
+    while (k < stops.length - 2 && t > stops[k + 1][0]) k++;
+    const [t0, c0] = stops[k], [t1, c1] = stops[k + 1], u = clamp((t - t0) / (t1 - t0), 0, 1);
+    for (let j = 0; j < 3; j++) out[i * 3 + j] = c0[j] + (c1[j] - c0[j]) * u;
+  }
+  return out;
+}
+const HEAT = lut([[0, [11, 2, 33]], [.28, [75, 12, 138]], [.52, [216, 27, 96]], [.74, [255, 152, 0]], [.9, [255, 235, 59]], [1, [255, 255, 255]]]);
+const GB = [[15, 56, 15], [48, 98, 48], [139, 172, 15], [155, 188, 15]];
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+function fit(out, w, h) { if (out.width !== w) out.width = w; if (out.height !== h) out.height = h; return out.getContext('2d'); }
+const STYLES = [
+  { name: '8-bit', col: '#ff4d6d', cols: 44, smooth: false, draw(img, out) {
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const l = lumOf(d, i) * 255;
+      for (let j = 0; j < 3; j++) d[i + j] = Math.round(clamp(l + (d[i + j] - l) * 1.45, 0, 255) / 85) * 85;
+    }
+    fit(out, img.width, img.height).putImageData(img, 0, 0);
+  } },
+  { name: 'Comic', col: '#ffd23f', cols: 34, smooth: true, draw(img, out) {
+    const cell = 12, w = img.width, h = img.height, d = img.data;
+    const c = fit(out, w * cell, h * cell), L = new Float32Array(w * h);
+    for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+      const l = lumOf(d, i); L[p] = l;
+      for (let j = 0; j < 3; j++) d[i + j] = Math.round(clamp(l * 255 + (d[i + j] - l * 255) * 1.6, 0, 255) / 127.5) * 127.5;
+    }
+    fit(tmp, w, h); tctx.putImageData(img, 0, 0);
+    c.fillStyle = '#fff4d6'; c.fillRect(0, 0, out.width, out.height);
+    c.globalAlpha = .85; c.imageSmoothingEnabled = true; c.drawImage(tmp, 0, 0, out.width, out.height); c.globalAlpha = 1;
+    c.fillStyle = '#14110f'; c.beginPath();
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const l = L[y * w + x]; if (l > .62) continue;
+      const r = cell * .62 * Math.pow((.62 - l) / .62, .8), cx = (x + .5 + (y & 1) * .5) * cell, cy = (y + .5) * cell;
+      c.moveTo(cx + r, cy); c.arc(cx, cy, r, 0, 6.2832);
+    }
+    c.fill();
+  } },
+  { name: 'Pocket', col: '#9bbc0f', cols: 72, smooth: false, draw(img, out) {
+    const d = img.data, w = img.width;
+    for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+      const x = p % w, y = (p / w) | 0, l = (lumOf(d, i) - .5) * 1.3 + .5;
+      const v = clamp(Math.floor((l + ((BAYER[(y & 3) * 4 + (x & 3)] + .5) / 16 - .5) * .35) * 4), 0, 3);
+      d[i] = GB[v][0]; d[i + 1] = GB[v][1]; d[i + 2] = GB[v][2];
+    }
+    fit(out, img.width, img.height).putImageData(img, 0, 0);
+  } },
+  { name: 'Blueprint', col: '#4aa3ff', cols: 128, smooth: true, draw(img, out) {
+    const w = img.width, h = img.height, d = img.data, L = new Float32Array(w * h);
+    for (let i = 0, p = 0; i < d.length; i += 4, p++) L[p] = lumOf(d, i);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      let a = 0;
+      if (x > 0 && y > 0 && x < w - 1 && y < h - 1) {
+        const k = y * w + x;
+        const gx = L[k - w + 1] + 2 * L[k + 1] + L[k + w + 1] - L[k - w - 1] - 2 * L[k - 1] - L[k + w - 1];
+        const gy = L[k + w - 1] + 2 * L[k + w] + L[k + w + 1] - L[k - w - 1] - 2 * L[k - w] - L[k - w + 1];
+        a = clamp((Math.hypot(gx, gy) - .18) * 2.4, 0, 1);
+      }
+      const i = (y * w + x) * 4;
+      d[i] = lerp(18, 240, a); d[i + 1] = lerp(65, 248, a); d[i + 2] = lerp(125, 255, a);
+    }
+    fit(out, w, h).putImageData(img, 0, 0);
+  }, overlay(c, w, h) {
+    const g = Math.max(14, Math.min(w, h) / 8);
+    c.beginPath();
+    for (let x = -w / 2 + g; x < w / 2; x += g) { c.moveTo(x, -h / 2); c.lineTo(x, h / 2); }
+    for (let y = -h / 2 + g; y < h / 2; y += g) { c.moveTo(-w / 2, y); c.lineTo(w / 2, y); }
+    c.lineWidth = 1; c.strokeStyle = 'rgba(255,255,255,.14)'; c.stroke();
+  } },
+  { name: 'Thermal', col: '#ff8a3d', cols: 96, smooth: true, draw(img, out) {
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const v = Math.round(clamp((lumOf(d, i) - .5) * 1.25 + .5, 0, 1) * 255) * 3;
+      d[i] = HEAT[v]; d[i + 1] = HEAT[v + 1]; d[i + 2] = HEAT[v + 2];
+    }
+    fit(out, img.width, img.height).putImageData(img, 0, 0);
+  } },
+  { name: 'Terminal', col: '#39ff7a', cols: 40, aspect: 1.8, smooth: true, draw(img, out) {
+    const cw = 9, ch = 16, w = img.width, h = img.height, d = img.data, ramp = ' .:-=+*#%@';
+    const c = fit(out, w * cw, h * ch);
+    c.fillStyle = '#02130a'; c.fillRect(0, 0, out.width, out.height);
+    c.font = '700 15px ui-monospace,Menlo,Consolas,monospace'; c.textBaseline = 'top';
+    for (const [lo, hi, a] of [[0, .4, .45], [.4, .7, .75], [.7, 1.01, 1]]) {
+      c.fillStyle = 'rgba(57,255,122,' + a + ')';
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const l = clamp((lumOf(d, (y * w + x) * 4) - .5) * 1.3 + .5, 0, 1);
+        if (l < lo || l >= hi) continue;
+        const k = Math.round(l * (ramp.length - 1));
+        if (k) c.fillText(ramp[k], x * cw, y * ch);
+      }
+    }
+  } }
+];
+let styleIdx = 0;
+function setStyle(i) {
+  styleIdx = (i + STYLES.length) % STYLES.length;
+  $('stxt').textContent = STYLES[styleIdx].name; $('swatch').style.background = STYLES[styleIdx].col;
+}
+
+/* ---------- Webcam, view mapping and sampling ---------- */
+let V = { cw: 1, ch: 1, s: 1, vw: 1, vh: 1, ox: 0, oy: 0 };
+let tracker = null, segmenter = null, modelsP = null, mirrored = true, camOn = false, lastVT = -1;
+function view() {
+  const cw = innerWidth, ch = innerHeight, vw = video.videoWidth || 1, vh = video.videoHeight || 1;
+  const s = Math.max(cw / vw, ch / vh);
+  return { cw, ch, s, vw, vh, ox: (cw - vw * s) / 2, oy: (ch - vh * s) / 2 };
+}
+function toScreen(p) { const x = V.ox + p.x * V.vw * V.s; return { x: mirrored ? V.cw - x : x, y: V.oy + p.y * V.vh * V.s }; }
+const lo = canvas(1, 1), lctx = lo.getContext('2d', { willReadFrequently: true });
+function drawVideoRect(c, r, w, h) {
+  c.translate(w / 2, h / 2); c.scale(w / r.w, h / r.h); c.rotate(-r.a); c.translate(-r.cx, -r.cy);
+  if (mirrored) { c.translate(V.cw, 0); c.scale(-1, 1); }
+  c.drawImage(video, V.ox, V.oy, V.vw * V.s, V.vh * V.s);
+}
+function grid(st, w, h) { return [st.cols, clamp(Math.round(st.cols * h / w / (st.aspect || 1)), 3, st.cols * 3)]; }
+function sample(cols, rows, paint) {
+  fit(lo, cols, rows); lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.imageSmoothingEnabled = true; paint(lctx);
+  return lctx.getImageData(0, 0, cols, rows);
+}
+function renderLive(st, r, out) { const [c, w] = grid(st, r.w, r.h); st.draw(sample(c, w, x => drawVideoRect(x, r, c, w)), out); }
+function renderFrom(st, src, out) { const [c, w] = grid(st, src.width, src.height); st.draw(sample(c, w, x => x.drawImage(src, 0, 0, c, w)), out); }
+function crop(r, maxSide) { const k = maxSide / Math.max(r.w, r.h), c = canvas(r.w * k, r.h * k); drawVideoRect(c.getContext('2d'), r, c.width, c.height); return c; }
+function paintTex(c, st, out) {
+  const x = c.getContext('2d');
+  x.imageSmoothingEnabled = st.smooth; x.drawImage(out, 0, 0, c.width, c.height);
+  if (st.overlay) { x.save(); x.translate(c.width / 2, c.height / 2); st.overlay(x, c.width, c.height); x.restore(); }
+}
+
+/* ---------- Cut-outs: lift the object out of the frame ---------- */
+function segmentMask(src, kx, ky) {
+  if (!segmenter) return null;
+  try {
+    const res = segmenter.segment(src, { keypoint: { x: kx, y: ky } });
+    const m = res.confidenceMasks && res.confidenceMasks[0];
+    if (!m) { res.close && res.close(); return null; }
+    const f = m.getAsFloat32Array(), mw = m.width, mh = m.height, w = src.width, h = src.height, A = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) { const my = Math.min(mh - 1, (y * mh / h) | 0); for (let x = 0; x < w; x++) A[y * w + x] = f[my * mw + Math.min(mw - 1, (x * mw / w) | 0)] > .5 ? 1 : 0; }
+    res.close && res.close();
+    return A;
+  } catch (e) { console.warn('segment failed', e); return null; }
+}
+function cleanMask(A, w, h, kx, ky) {
+  let s = ky * w + kx;
+  if (!A[s]) {
+    let bd = 1e9; s = -1; const R = Math.round(Math.max(w, h) * .15);
+    for (let y = Math.max(0, ky - R); y < Math.min(h, ky + R); y++) for (let x = Math.max(0, kx - R); x < Math.min(w, kx + R); x++)
+      if (A[y * w + x]) { const d = (x - kx) ** 2 + (y - ky) ** 2; if (d < bd) { bd = d; s = y * w + x; } }
+    if (s < 0) return 0;
+  }
+  const flood = (seed, ok) => { const B = new Uint8Array(w * h), st = seed.filter(i => ok(i)); st.forEach(i => B[i] = 1);
+    while (st.length) { const i = st.pop(), x = i % w;
+      for (const j of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) if (j >= 0 && j < w * h && !B[j] && ok(j)) { B[j] = 1; st.push(j); } }
+    return B; };
+  const keep = flood([s], i => A[i]);
+  const edge = []; for (let x = 0; x < w; x++) edge.push(x, (h - 1) * w + x); for (let y = 0; y < h; y++) edge.push(y * w, y * w + w - 1);
+  const outside = flood(edge, i => !keep[i]);
+  let n = 0; for (let i = 0; i < A.length; i++) { A[i] = outside[i] ? 0 : 1; n += A[i]; }
+  return n;
+}
+function convexHull(P) {
+  P = P.slice().sort((a, b) => a.x - b.x || a.y - b.y);
+  const cr = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x), lo2 = [], up = [];
+  for (const p of P) { while (lo2.length >= 2 && cr(lo2[lo2.length - 2], lo2[lo2.length - 1], p) <= 0) lo2.pop(); lo2.push(p); }
+  for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+  return lo2.slice(0, -1).concat(up.slice(0, -1));
+}
+// Physics outline: convex hull of the mask grown by the sticker's white border, at most 22 points
+function hullOf(A, w, h, grow) {
+  const P = [];
+  for (let y = 0; y < h; y += 2) { let l = -1, r = -1; for (let x = 0; x < w; x++) if (A[y * w + x]) { if (l < 0) l = x; r = x; } if (l >= 0) P.push({ x: l, y }, { x: r + 1, y }, { x: l, y: y + 2 }, { x: r + 1, y: y + 2 }); }
+  const G = [];
+  for (const p of convexHull(P)) for (let k = 0; k < 8; k++) G.push({ x: p.x + Math.cos(k * Math.PI / 4) * grow, y: p.y + Math.sin(k * Math.PI / 4) * grow });
+  const H = convexHull(G);
+  return H.length > 22 ? Array.from({ length: 22 }, (_, i) => H[Math.floor(i * H.length / 22)]) : H;
+}
+// Returns { tex, hull, cut }: tex has a white sticker outline; hull is a convex outline in tex pixels for physics
+function makeCutout(src, st, kx, ky, trim) {
+  const w = src.width, h = src.height, ow = Math.max(3, Math.round(Math.max(w, h) * .028));
+  const out = canvas(1, 1); renderFrom(st, src, out);
+  const styled = canvas(w, h); paintTex(styled, st, out);
+  const A = segmentMask(src, kx, ky);
+  const n = A ? cleanMask(A, w, h, Math.round(kx * (w - 1)), Math.round(ky * (h - 1))) : 0;
+  if (!A || n < w * h * .03 || n > w * h * .93) {
+    const tex = canvas(w + 2 * ow, h + 2 * ow), c = tex.getContext('2d');
+    c.fillStyle = '#fff'; rr(c, 0, 0, tex.width, tex.height, ow * 1.6); c.fill(); c.drawImage(styled, ow, ow);
+    return { tex, hull: [{ x: 0, y: 0 }, { x: tex.width, y: 0 }, { x: tex.width, y: tex.height }, { x: 0, y: tex.height }], cut: false };
+  }
+  let x0 = 0, y0 = 0, x1 = w, y1 = h;
+  if (trim) { x0 = w; y0 = h; x1 = 0; y1 = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (A[y * w + x]) { if (x < x0) x0 = x; if (x >= x1) x1 = x + 1; if (y < y0) y0 = y; if (y >= y1) y1 = y + 1; } }
+  const mask = canvas(w, h), mc = mask.getContext('2d'), id = mc.createImageData(w, h);
+  for (let i = 0; i < A.length; i++) if (A[i]) { id.data[i * 4] = id.data[i * 4 + 1] = id.data[i * 4 + 2] = id.data[i * 4 + 3] = 255; }
+  mc.putImageData(id, 0, 0);
+  const cutc = canvas(w, h), cc = cutc.getContext('2d');
+  cc.drawImage(styled, 0, 0); cc.globalCompositeOperation = 'destination-in'; cc.drawImage(mask, 0, 0);
+  const pad = trim ? ow : 0, tex = canvas(x1 - x0 + 2 * pad, y1 - y0 + 2 * pad), c = tex.getContext('2d'), dx = pad - x0, dy = pad - y0;
+  for (let k = 0; k < 16; k++) c.drawImage(mask, dx + Math.cos(k / 8 * Math.PI) * ow, dy + Math.sin(k / 8 * Math.PI) * ow);
+  c.drawImage(cutc, dx, dy);
+  const hull = hullOf(A, w, h, ow).map(p => ({ x: p.x + dx, y: p.y + dy }));
+  return { tex, hull, cut: true };
+}
+
+/* ---------- Models ---------- */
+function setLoad(text, p) { $('load').textContent = text; $('prog').style.width = (p * 100).toFixed(0) + '%'; }
+async function fetchModel(url, est, onp) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('Model download failed (' + r.status + ')');
+  const total = +r.headers.get('content-length') || est, rd = r.body.getReader(), parts = [];
+  let got = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; onp(got, total); }
+  const out = new Uint8Array(got); let o = 0;
+  for (const p of parts) { out.set(p, o); o += p.length; }
+  return out;
+}
+async function create(Task, files, opts) {
+  try { return await Task.createFromOptions(files, { ...opts, baseOptions: { ...opts.baseOptions, delegate: 'GPU' } }); }
+  catch (e) { console.warn('GPU delegate failed, using CPU', e); return Task.createFromOptions(files, { ...opts, baseOptions: { ...opts.baseOptions, modelAssetBuffer: opts.baseOptions.modelAssetBuffer.slice(), delegate: 'CPU' } }); }
+}
+function loadModels() {
+  if (modelsP) return modelsP;
+  modelsP = (async () => {
+    const got = [0, 0], tot = [7819105, 6227884];
+    const prog = (i, g, t) => { got[i] = g; tot[i] = t; const p = (got[0] + got[1]) / (tot[0] + tot[1]); setLoad('Loading hand tracking and cut-out models… ' + Math.round(p * 100) + '%', .03 + p * .82); };
+    setLoad('Loading models…', .03);
+    const [mod, hb, sb] = await Promise.all([import(MP + '/vision_bundle.mjs'),
+      fetchModel(HAND_MODEL, tot[0], (g, t) => prog(0, g, t)),
+      fetchModel(SEG_MODEL, tot[1], (g, t) => prog(1, g, t)).catch(e => { console.warn(e); return null; })]);
+    setLoad('Starting models…', .9);
+    const files = await mod.FilesetResolver.forVisionTasks(MP + '/wasm');
+    tracker = await create(mod.HandLandmarker, files, { baseOptions: { modelAssetBuffer: hb.slice() }, runningMode: 'VIDEO', numHands: 2,
+      minHandDetectionConfidence: .5, minHandPresenceConfidence: .5, minTrackingConfidence: .5 });
+    if (sb && mod.InteractiveSegmenterLegacy) {
+      try {
+        segmenter = await create(mod.InteractiveSegmenterLegacy, files, { baseOptions: { modelAssetBuffer: sb.slice() }, outputConfidenceMasks: true, outputCategoryMask: false });
+        segmentMask(canvas(64, 64), .5, .5);
+      } catch (e) { console.warn('Cut-out model unavailable, frames drop as rectangles', e); segmenter = null; }
+    }
+    setLoad(segmenter ? 'Ready' : 'Ready (cut-outs unavailable, frames drop whole)', 1);
+  })();
+  modelsP.catch(e => { console.error(e); modelsP = null; setLoad('Could not load the models. Check your connection and reload.', 0); });
+  return modelsP;
+}
+function camError(e) {
+  if (e.name === 'Insecure') return 'This browser blocked the webcam on this address. Open the page from http://localhost (see the instructions) in Chrome.';
+  if (e.name === 'NotAllowedError') return 'Webcam access was blocked. Allow the camera for this page (the icon in the address bar), then click Start again.';
+  if (e.name === 'NotFoundError' || e.name === 'OverconstrainedError') return 'No webcam was found.';
+  if (e.name === 'NotReadableError') return 'The webcam is busy in another app (Zoom, FaceTime, OBS…). Close it and try again.';
+  return 'Could not start the webcam: ' + (e.message || e.name);
+}
+async function startCamera() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw Object.assign(new Error('insecure'), { name: 'Insecure' });
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } } });
+  video.srcObject = stream;
+  await video.play().catch(() => {});
+  mirrored = stream.getVideoTracks()[0].getSettings().facingMode !== 'environment';
+  document.body.classList.toggle('mirror', mirrored);
+  camOn = true; lastVT = -1;
+}
+$('go').onclick = async () => {
+  sfxInit(); $('err').classList.remove('on'); $('go').disabled = true;
+  try { await startCamera(); $('intro').hidden = true; loadModels(); }
+  catch (e) { const el = $('err'); el.textContent = camError(e); el.classList.add('on'); }
+  $('go').disabled = false;
+};
+$('nocam').onclick = () => { sfxInit(); $('intro').hidden = true; };
+
+/* ---------- Sound ---------- */
+let actx = null, muted = false;
+function sfxInit() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) { actx = null; } }
+function shutter() {
+  if (!actx || muted) return;
+  const n = Math.round(actx.sampleRate * .09), b = actx.createBuffer(1, n, actx.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3) * (i < n * .35 || i > n * .45 ? 1 : .2);
+  const s = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
+  s.buffer = b; f.type = 'bandpass'; f.frequency.value = 2600; f.Q.value = .7; g.gain.value = .55;
+  s.connect(f).connect(g).connect(actx.destination); s.start();
+}
+
+/* ---------- Hand analysis ---------- */
+const sub = (a, b) => ({ x: a.x - b.x, y: a.y - b.y, z: (a.z || 0) - (b.z || 0) });
+function intersect(p1, p2, p3, p4) {
+  const d = (p1.x - p2.x) * (p3.y - p4.y) - (p1.y - p2.y) * (p3.x - p4.x);
+  if (Math.abs(d) < 1e-6) return null;
+  const t = ((p1.x - p3.x) * (p3.y - p4.y) - (p1.y - p3.y) * (p3.x - p4.x)) / d;
+  return { x: p1.x + t * (p2.x - p1.x), y: p1.y + t * (p2.y - p1.y) };
+}
+function handInfo(lm, w) {
+  const pts = lm.map(toScreen);
+  const ratio = (t, m) => d3(w[t], w[0]) / Math.max(d3(w[m], w[0]), 1e-4);
+  const ri = ratio(8, 5), rm = ratio(12, 9), rr2 = ratio(16, 13), rp = ratio(20, 17), curl = (ri + rm + rr2 + rp) / 4;
+  const palm = Math.max(d3(w[0], w[9]), 1e-4), pinch = d3(w[4], w[8]) / palm, thumbOut = d3(w[4], w[5]) / palm;
+  const td = sub(w[4], w[2]), id = sub(w[8], w[5]);
+  const ang = Math.acos(clamp((td.x * id.x + td.y * id.y + td.z * id.z) / (Math.hypot(td.x, td.y, td.z) * Math.hypot(id.x, id.y, id.z) || 1), -1, 1)) * 57.3;
+  const isL = ri > 1.55 && thumbOut > .55 && (rr2 + rp) / 2 < 1.55 && ang > 35 && ang < 145;
+  const fist = !isL && ((ri < 1.5 && curl < 1.45) || pinch < .28);
+  const open = isL || (curl > 1.6 && pinch > .38);
+  const size = Math.hypot(pts[0].x - pts[9].x, pts[0].y - pts[9].y);
+  let corner = intersect(pts[2], pts[4], pts[5], pts[8]);
+  if (!corner || Math.hypot(corner.x - pts[5].x, corner.y - pts[5].y) > size * 1.2) corner = { x: (pts[2].x + pts[5].x) / 2, y: (pts[2].y + pts[5].y) / 2 };
+  const ids = pinch < .28 && ri > 1.5 ? [4, 8] : [4, 5, 8, 9, 12, 13, 16, 17];
+  let gx = 0, gy = 0; for (const k of ids) { gx += pts[k].x; gy += pts[k].y; }
+  return { pts, isL, fist, open, curl, pinch, size, corner, g: { x: gx / ids.length, y: gy / ids.length },
+    ang: Math.atan2(pts[9].x - pts[0].x, -(pts[9].y - pts[0].y)), idir: sub(pts[8], pts[5]), tdir: sub(pts[4], pts[2]) };
+}
+
+/* ---------- Frame gesture ---------- */
+const fAx = new OneEuro(1.4, .02), fAy = new OneEuro(1.4, .02), fBx = new OneEuro(1.4, .02), fBy = new OneEuro(1.4, .02), fT = new OneEuro(1, .3);
+let frame = null, frameSeen = -1e9, still = 0, armed = true, lastSnap = null, panels = [], drag = null;
+function makeFrame(h1, h2, now) {
+  const [p, q] = h1.corner.x <= h2.corner.x ? [h1, h2] : [h2, h1];
+  let C = 0, S = 0;
+  for (const h of [p, q]) for (const d of [h.idir, h.tdir]) { const a = Math.atan2(d.y, d.x) * 4; C += Math.cos(a); S += Math.sin(a); }
+  if (now - frameSeen > 250) [fAx, fAy, fBx, fBy, fT].forEach(f => f.reset());
+  const th = clamp(fT.filter(Math.atan2(S, C) / 4, now), -.6, .6);
+  const A = { x: fAx.filter(p.corner.x, now), y: fAy.filter(p.corner.y, now) }, B = { x: fBx.filter(q.corner.x, now), y: fBy.filter(q.corner.y, now) };
+  const dx = B.x - A.x, dy = B.y - A.y, c = Math.cos(th), s = Math.sin(th);
+  const w = Math.abs(dx * c + dy * s), h = Math.abs(-dx * s + dy * c);
+  if (w < 70 || h < 70) return null;
+  return { cx: (A.x + B.x) / 2, cy: (A.y + B.y) / 2, w, h, a: th, A, B };
+}
+function setFrame(fr, now) {
+  frame = { ...fr, t: now, out: frame ? frame.out : canvas(1, 1) };
+  frameSeen = now;
+}
+function updateFrame(fr, now) {
+  if (frame) {
+    const dt = clamp(now - frame.t, 1, 200);
+    const mv = (Math.hypot(fr.cx - frame.cx, fr.cy - frame.cy) + Math.abs(fr.w - frame.w) + Math.abs(fr.h - frame.h)) / dt * 1000;
+    still = mv < Math.max(fr.w, fr.h) * .45 ? still + dt : Math.max(0, still - dt * 2);
+  }
+  setFrame(fr, now);
+  if (!armed && lastSnap && Math.hypot(fr.cx - lastSnap.cx, fr.cy - lastSnap.cy) > Math.max(lastSnap.w, lastSnap.h) * .5) { armed = true; still = 0; }
+  if (armed && still >= HOLD_MS) snapFrame(now);
+}
+function snapFrame(now) {
+  if (!frame || !camOn || !video.videoWidth) return;
+  const st = STYLES[styleIdx], r = { cx: frame.cx, cy: frame.cy, w: frame.w, h: frame.h, a: frame.a };
+  const out = canvas(1, 1); renderLive(st, r, out);
+  panels.push({ r, st, out, born: now, dying: 0 });
+  const alive = panels.filter(p => !p.dying);
+  if (alive.length > MAX_PANELS) alive[0].dying = now;
+  const src = crop(r, 320), cut = makeCutout(src, st, .5, .5, true);
+  launch(cut, st, r, src.width / r.w, now);
+  armed = false; lastSnap = r; still = 0;
+  shutter();
+  toast(cut.cut ? st.name + ' cut-out dropped into the world' : 'No clear object, so the whole ' + st.name + ' frame dropped');
+  setStyle(styleIdx + 1);
+}
+/* mouse: drag a box on the camera to frame something */
+hud.addEventListener('pointerdown', e => { if (!camOn || e.button) return; sfxInit(); drag = { x0: e.clientX, y0: e.clientY, x1: e.clientX, y1: e.clientY }; hud.setPointerCapture(e.pointerId); });
+hud.addEventListener('pointermove', e => {
+  if (!drag) return; drag.x1 = e.clientX; drag.y1 = e.clientY;
+  const w = Math.abs(drag.x1 - drag.x0), h = Math.abs(drag.y1 - drag.y0);
+  if (w > 20 && h > 20) { armed = true; still = 0; setFrame({ cx: (drag.x0 + drag.x1) / 2, cy: (drag.y0 + drag.y1) / 2, w, h, a: 0, A: { x: drag.x0, y: drag.y0 }, B: { x: drag.x1, y: drag.y1 }, manual: true }, performance.now()); }
+});
+const endDrag = () => { if (!drag) return; const ok = frame && frame.manual && frame.w >= 40 && frame.h >= 40; drag = null; if (ok) snapFrame(performance.now()); frame = null; };
+hud.addEventListener('pointerup', endDrag); hud.addEventListener('pointercancel', () => { drag = null; frame = null; });
+
+/* ---------- Grab gesture ---------- */
+const fX = new OneEuro(1.6, .9), fY = new OneEuro(1.6, .9), fAng = new OneEuro(1.2, .35);
+let hands = [], lastDetect = -1e9, active = null, handSeen = -1e9, prevAng = 0, handA = 0, gripState = false, gripCount = 0;
+let cursor = null, held = null, heldSrc = null, grabHandA = 0, grabBodyA = 0, gScreen = { x: 0, y: 0 };
+const ctl = { tx: 0, ty: 0, ta: 0 };
+function onHands(res, now) {
+  hands = res.landmarks.map((lm, i) => handInfo(lm, res.worldLandmarks[i]));
+  lastDetect = now;
+  if (drag) return;
+  const Ls = hands.filter(h => h.isL);
+  const fr = Ls.length >= 2 ? makeFrame(Ls[0], Ls[1], now) : null;
+  if (fr) {
+    updateFrame(fr, now);
+    if (held && heldSrc === 'hand') release();
+    active = null; cursor = null;
+    return;
+  }
+  if (now - frameSeen < 250) return;
+  let h = null;
+  if (held && heldSrc === 'hand' && hands.length)
+    h = hands.reduce((b, x) => Math.hypot(x.g.x - gScreen.x, x.g.y - gScreen.y) < Math.hypot(b.g.x - gScreen.x, b.g.y - gScreen.y) ? x : b);
+  else if (hands.length) h = hands.find(x => x.fist) || hands.reduce((b, x) => x.size > b.size ? x : b);
+  if (!h) return;
+  if (!active || now - handSeen > 400) { fX.reset(); fY.reset(); fAng.reset(); prevAng = h.ang; gripState = false; gripCount = 0; }
+  active = h; handSeen = now;
+  gScreen = { x: fX.filter(h.g.x, now), y: fY.filter(h.g.y, now) };
+  let a = h.ang;
+  while (a - prevAng > Math.PI) a -= 2 * Math.PI;
+  while (a - prevAng < -Math.PI) a += 2 * Math.PI;
+  prevAng = a; handA = fAng.filter(a, now);
+  if (!gripState && h.fist) { if (++gripCount >= 2) { gripState = true; gripCount = 0; } }
+  else if (gripState && h.open) { if (++gripCount >= 3) { gripState = false; gripCount = 0; } }
+  else gripCount = 0;
+  cursor = toWorld(gScreen.x / V.cw, gScreen.y / V.ch);
+  if (heldSrc === 'mouse') return;
+  if (gripState && !held) grabWithHand(h);
+  else if (!gripState && held && heldSrc === 'hand') release();
+  if (held && heldSrc === 'hand') { ctl.tx = cursor.x; ctl.ty = cursor.y; ctl.ta = handA - grabHandA + grabBodyA; }
+}
+function grabWithHand(h) {
+  let b = pick(cursor, 30);
+  if (!b && engine) { b = spawnTwin(cursor, h); toast('Live 2D twin of what you\'re holding'); }
+  if (!b) return;
+  hold(b, 'hand');
+  grabHandA = handA; grabBodyA = b.angle;
+}
+
+/* ---------- 2D world ---------- */
+const M = window.Matter;
+const engine = M ? M.Engine.create() : null;
+let W = 0, H = 0, groundY = 0, crate = 30, walls = [], props = [], stickers = [], bg = null;
+function toWorld(nx, ny) {
+  const m = .06, u = clamp((nx - m) / (1 - 2 * m), 0, 1), w = clamp((ny - m) / (1 - 2 * m), 0, 1);
+  return { x: 20 + u * (W - 40), y: 20 + w * (groundY - 40) };
+}
+function layout() {
+  const r = stage.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+  if (!r.width || !r.height) return;
+  stage.width = Math.round(r.width * dpr); stage.height = Math.round(r.height * dpr);
+  sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const first = !W; W = r.width; H = r.height;
+  groundY = H - Math.max(22, H * .13); crate = clamp(groundY * .17, 18, 40);
+  paintBg(dpr);
+  if (!engine) return;
+  M.Composite.remove(engine.world, walls);
+  const o = { isStatic: true, friction: .8 };
+  walls = [M.Bodies.rectangle(W / 2, groundY + 200, W * 3, 400, o), M.Bodies.rectangle(-100, groundY - H * 3, 200, H * 8, o), M.Bodies.rectangle(W + 100, groundY - H * 3, 200, H * 8, o)];
+  M.Composite.add(engine.world, walls);
+  if (first) reset();
+  for (const b of [...props, ...stickers]) if (b.position.x > W || b.position.y > groundY) M.Body.setPosition(b, { x: clamp(b.position.x, 30, W - 30), y: Math.min(b.position.y, groundY - 30) });
+}
+function reset() {
+  if (!engine) return;
+  if (held) release();
+  M.Composite.remove(engine.world, [...props, ...stickers]); props = []; stickers = [];
+  const c = crate, bx = W * .86;
+  for (const [i, row] of [[-.5, 0], [.5, 0], [0, 1]])
+    props.push(M.Bodies.rectangle(bx + i * c * 1.02, groundY - c / 2 - row * c, c, c, { chamfer: { radius: 3 }, friction: .6, restitution: .1, density: .0015, kind: 'crate' }));
+  props.push(M.Bodies.circle(W * .62, groundY - c * .45, c * .45, { restitution: .75, friction: .2, density: .001, kind: 'ball', col: '#ff5d5d' }));
+  props.push(M.Bodies.circle(W * .74, groundY - c * .35, c * .35, { restitution: .85, friction: .2, density: .001, kind: 'ball', col: '#4f8cff' }));
+  M.Composite.add(engine.world, props);
+}
+// A sticker body whose physical outline is the convex hull of the cut-out
+function addSticker(cut, st, x, y, k, extra) {
+  const verts = cut.hull.map(p => ({ x: p.x * k, y: p.y * k })), centre = M.Vertices.centre(verts);
+  const b = M.Bodies.fromVertices(x, y, [verts], { friction: .6, restitution: .25, density: .0018 });
+  const rad = Math.max(...verts.map(p => Math.hypot(p.x - centre.x, p.y - centre.y)));
+  Object.assign(b, { kind: 'sticker', tex: cut.tex, st, tw: cut.tex.width * k, th: cut.tex.height * k, ox: centre.x, oy: centre.y, rad }, extra);
+  M.Composite.add(engine.world, b); stickers.push(b);
+  while (stickers.length > MAX_STICKERS) { const old = stickers.shift(); if (old === held) release(); M.Composite.remove(engine.world, old); }
+  return b;
+}
+const worldSize = () => clamp(groundY * .55, 40, 150);
+function twinRect(b) { return { cx: gScreen.x, cy: gScreen.y, w: b.side, h: b.side, a: b.angle }; }
+function spawnTwin(at, h) {
+  const st = STYLES[styleIdx], side = h.size * 2.3;
+  const cut = makeCutout(crop({ cx: gScreen.x, cy: gScreen.y, w: side, h: side, a: 0 }, 192), st, .5, .5, false);
+  return addSticker(cut, st, at.x, at.y, worldSize() * .8 / cut.tex.width, { live: true, side, lastLive: performance.now() });
+}
+function updateTwin(b, now) {
+  if (now - b.lastLive < 90 || !camOn) return;
+  b.lastLive = now;
+  const cut = makeCutout(crop(twinRect(b), 192), b.st, .5, .5, false);
+  if (!cut.cut || cut.tex.width !== b.tex.width) return;
+  const c = b.tex.getContext('2d'); c.clearRect(0, 0, b.tex.width, b.tex.height); c.drawImage(cut.tex, 0, 0);
+}
+function pick(p, tol) {
+  const dyn = [...stickers, ...props], hit = M.Query.point(dyn, p);
+  if (hit.length) return hit[hit.length - 1];
+  let best = null, bd = tol;
+  for (const b of dyn) { const d = Math.hypot(b.position.x - p.x, b.position.y - p.y) - (b.rad || b.circleRadius || crate / 2); if (d < bd) { bd = d; best = b; } }
+  return best;
+}
+function hold(b, src) { held = b; heldSrc = src; ctl.tx = b.position.x; ctl.ty = b.position.y; ctl.ta = b.angle; }
+function release() {
+  if (!held) return;
+  const v = held.velocity;
+  M.Body.setVelocity(held, { x: clamp(v.x * 1.15, -45, 45), y: clamp(v.y * 1.15, -45, 45) });
+  held.live = false; held = null; heldSrc = null;
+}
+if (engine) M.Events.on(engine, 'beforeUpdate', () => {
+  if (!held) return;
+  const p = held.position; let vx = (ctl.tx - p.x) * .3, vy = (ctl.ty - p.y) * .3;
+  const m = Math.hypot(vx, vy); if (m > 38) { vx *= 38 / m; vy *= 38 / m; }
+  M.Body.setVelocity(held, { x: vx, y: vy });
+  M.Body.setAngularVelocity(held, wrapA(ctl.ta - held.angle) * .3);
+});
+const local = e => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: clamp(e.clientY - r.top, 0, groundY - 10) }; };
+stage.addEventListener('pointerdown', e => {
+  if (!engine) return;
+  const p = local(e), b = pick(p, 24);
+  if (!b) return;
+  if (held) release();
+  stage.setPointerCapture(e.pointerId); hold(b, 'mouse'); ctl.tx = p.x; ctl.ty = p.y; stage.style.cursor = 'grabbing';
+});
+stage.addEventListener('pointermove', e => { if (heldSrc === 'mouse') { const p = local(e); ctl.tx = p.x; ctl.ty = p.y; } });
+const endMouse = () => { if (heldSrc === 'mouse') release(); stage.style.cursor = ''; };
+stage.addEventListener('pointerup', endMouse); stage.addEventListener('pointercancel', endMouse);
+
+/* ---------- The cut-out lifts out of the frame and falls into the world ---------- */
+let flights = [];
+function launch(cut, st, r, kc, now) {
+  const tw = cut.tex.width, th = cut.tex.height;
+  let bx = 0, by = 0; for (const p of cut.hull) { bx += p.x; by += p.y; } bx /= cut.hull.length; by /= cut.hull.length;
+  const k = worldSize() / Math.max(tw, th), x = clamp(r.cx / V.cw * W, tw * k / 2 + 8, W - tw * k / 2 - 8);
+  // where the cut-out sits on screen right now, so it visibly lifts out of the frame
+  const lx = (bx - tw / 2) / kc, ly = (by - th / 2) / kc, cs = Math.cos(r.a), sn = Math.sin(r.a);
+  const fr = { x: r.cx + lx * cs - ly * sn, y: r.cy + lx * sn + ly * cs, s: 1 / kc };
+  flights.push({ cut, st, r, k, x, fr, t0: now, dur: 900, spin: (Math.random() - .5) * .8 });
+}
+function drawFlights(now) {
+  const c = fctx, dr = dock.getBoundingClientRect();
+  flights = flights.filter(f => {
+    const t = clamp((now - f.t0) / f.dur, 0, 1), tw = f.cut.tex.width, th = f.cut.tex.height;
+    const lift = clamp(t / .3, 0, 1), fall = clamp((t - .3) / .7, 0, 1), e = fall * fall * (3 - 2 * fall);
+    const startY = dr.top + th * f.k / 2 + 6;
+    if (t >= 1) {
+      if (engine) { const b = addSticker(f.cut, f.st, f.x, th * f.k / 2 + 6, f.k); M.Body.setVelocity(b, { x: 0, y: 5 }); M.Body.setAngle(b, f.r.a + f.spin); M.Body.setAngularVelocity(b, f.spin * .05); }
+      return false;
+    }
+    const pop = 1 + Math.sin(lift * Math.PI) * .12;
+    const x = lerp(f.fr.x, dr.left + f.x, e), y = lerp(f.fr.y - lift * 18, startY, e) - Math.sin(fall * Math.PI) * 50;
+    const s = lerp(f.fr.s, f.k, e) * pop;
+    c.save(); c.translate(x, y); c.rotate(lerp(f.r.a, f.r.a + f.spin, e));
+    c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 18; c.shadowOffsetY = 8 + lift * 6;
+    c.drawImage(f.cut.tex, -tw * s / 2, -th * s / 2, tw * s, th * s);
+    c.restore();
+    return true;
+  });
+}
+
+/* ---------- Drawing ---------- */
+function rr(c, x, y, w, h, r) { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); }
+function sizeCanvas(cv, ctx) {
+  const dpr = Math.min(devicePixelRatio || 1, 2), w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, innerWidth, innerHeight);
+}
+function drawPanel(c, r, out, st, o) {
+  const { w, h } = r;
+  c.save(); c.globalAlpha = o.alpha; c.translate(r.cx, r.cy); c.rotate(r.a);
+  if (o.pop) c.scale(1 + o.pop * .06, 1 + o.pop * .06);
+  c.imageSmoothingEnabled = st.smooth;
+  if (out.width > 1) c.drawImage(out, -w / 2, -h / 2, w, h);
+  if (st.overlay) st.overlay(c, w, h);
+  if (o.pop) { c.fillStyle = 'rgba(255,255,255,' + o.pop + ')'; c.fillRect(-w / 2, -h / 2, w, h); }
+  c.lineJoin = 'round';
+  if (o.progress !== undefined) {
+    c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 3; c.strokeRect(-w / 2, -h / 2, w, h);
+    const per = 2 * (w + h);
+    c.setLineDash([per * o.progress, per]); c.lineWidth = 6; c.strokeStyle = st.col;
+    c.beginPath(); c.moveTo(-w / 2, -h / 2); c.lineTo(w / 2, -h / 2); c.lineTo(w / 2, h / 2); c.lineTo(-w / 2, h / 2); c.closePath(); c.stroke(); c.setLineDash([]);
+  } else { c.lineWidth = 5; c.strokeStyle = st.col; c.strokeRect(-w / 2, -h / 2, w, h); }
+  c.font = '700 15px Fredoka,system-ui,sans-serif';
+  const label = o.label || st.name, tw = c.measureText(label).width + 22;
+  c.fillStyle = st.col; rr(c, -w / 2 - 2.5, -h / 2 - 32, tw, 26, 13); c.fill();
+  c.fillStyle = '#14110f'; c.textBaseline = 'middle'; c.fillText(label, -w / 2 + 8.5, -h / 2 - 19);
+  c.restore();
+}
+function drawHud(now) {
+  sizeCanvas(hud, hctx);
+  const c = hctx;
+  if (!camOn || !video.videoWidth) return;
+  panels = panels.filter(p => !p.dying || now - p.dying < 300);
+  for (const p of panels) {
+    renderLive(p.st, p.r, p.out);
+    const age = now - p.born;
+    drawPanel(c, p.r, p.out, p.st, { alpha: p.dying ? 1 - (now - p.dying) / 300 : 1, pop: age < 260 ? 1 - age / 260 : 0 });
+  }
+  const framing = frame && (now - frameSeen < 250 || drag);
+  if (framing) {
+    const st = STYLES[styleIdx];
+    if (armed) {
+      renderLive(st, frame, frame.out);
+      drawPanel(c, frame, frame.out, st, frame.manual ? { alpha: 1, label: st.name + ' · release to snap' } : { alpha: 1, progress: clamp(still / HOLD_MS, 0, 1), label: st.name + ' · hold still' });
+    }
+    if (!frame.manual) { c.lineWidth = 6; c.strokeStyle = '#fff'; for (const P of [frame.A, frame.B]) { c.beginPath(); c.arc(P.x, P.y, 7, 0, 7); c.stroke(); } }
+  }
+  if (now - lastDetect > 250) return;
+  for (const h of hands) {
+    const P = h.pts;
+    if (DEBUG) {
+      c.beginPath(); for (const [a, b] of BONES) { c.moveTo(P[a].x, P[a].y); c.lineTo(P[b].x, P[b].y); }
+      c.lineWidth = 2; c.strokeStyle = 'rgba(255,255,255,.6)'; c.stroke();
+    }
+    c.fillStyle = h.isL ? '#ffd23f' : 'rgba(255,255,255,.9)';
+    for (const k of [4, 8]) { c.beginPath(); c.arc(P[k].x, P[k].y, 5, 0, 7); c.fill(); }
+  }
+  if (active && heldSrc !== 'mouse' && !framing) {
+    const live = held && held.live && heldSrc === 'hand';
+    if (live) { c.save(); c.translate(gScreen.x, gScreen.y); c.rotate(held.angle); c.setLineDash([8, 6]); c.lineWidth = 2.5; c.strokeStyle = held.st.col; c.strokeRect(-held.side / 2, -held.side / 2, held.side, held.side); c.restore(); }
+    c.beginPath(); c.arc(gScreen.x, gScreen.y, active.size * (gripState ? .45 : .55), 0, 7);
+    c.setLineDash(gripState ? [] : [7, 7]); c.lineWidth = gripState ? 4 : 2.5; c.strokeStyle = gripState ? '#ffd23f' : 'rgba(255,255,255,.85)'; c.stroke(); c.setLineDash([]);
+  }
+}
+function paintBg(dpr) {
+  bg = canvas(stage.width, stage.height);
+  const c = bg.getContext('2d'); c.scale(dpr, dpr);
+  const g = c.createLinearGradient(0, 0, 0, groundY); g.addColorStop(0, '#6cc3f5'); g.addColorStop(1, '#d8f1ff');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  c.fillStyle = 'rgba(255,240,170,.55)'; c.beginPath(); c.arc(W * .93, groundY * .26, groundY * .2, 0, 7); c.fill();
+  c.fillStyle = '#fff6c9'; c.beginPath(); c.arc(W * .93, groundY * .26, groundY * .12, 0, 7); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.85)';
+  for (const [x, y, s] of [[.12, .32, 1], [.38, .2, .7], [.58, .36, .55], [.78, .18, .8]]) {
+    const r = groundY * .07 * s, cx = W * x, cy = groundY * y;
+    c.beginPath(); c.arc(cx, cy, r, 0, 7); c.arc(cx + r * 1.1, cy - r * .4, r * 1.2, 0, 7); c.arc(cx + r * 2.3, cy, r * .9, 0, 7); c.fill();
+  }
+  for (const [col, amp, base, f, ph] of [['#a9dca0', .16, .62, 2.6, 0], ['#86cb7c', .12, .8, 4.2, 1.3]]) {
+    c.fillStyle = col; c.beginPath(); c.moveTo(0, groundY);
+    for (let x = 0; x <= W + 8; x += 8) c.lineTo(x, groundY * base - Math.sin(x / W * Math.PI * f + ph) * groundY * amp - Math.sin(x / W * 23 + ph) * groundY * .02);
+    c.lineTo(W, groundY); c.fill();
+  }
+  c.fillStyle = '#6b4a32'; c.fillRect(0, groundY, W, H - groundY);
+  c.fillStyle = 'rgba(0,0,0,.12)';
+  for (let x = 12; x < W; x += 37) c.fillRect(x, groundY + 12 + (x % 3) * 4, 10, 4);
+  c.fillStyle = '#5bb547'; c.fillRect(0, groundY - 2, W, 9);
+  c.fillStyle = '#4c9d3b';
+  for (let x = 4; x < W; x += 11) { c.beginPath(); c.moveTo(x, groundY); c.lineTo(x + 3, groundY - 6 - (x * 7 % 5)); c.lineTo(x + 6, groundY); c.fill(); }
+}
+function drawCrate(b, c) {
+  const s = crate;
+  c.save(); c.translate(b.position.x, b.position.y); c.rotate(b.angle);
+  rr(c, -s / 2, -s / 2, s, s, 3); c.fillStyle = '#d99a52'; c.fill(); c.lineWidth = 2; c.strokeStyle = '#8a5a2b'; c.stroke();
+  c.beginPath(); c.rect(-s / 2 + 4, -s / 2 + 4, s - 8, s - 8); c.moveTo(-s / 2 + 4, s / 2 - 4); c.lineTo(s / 2 - 4, -s / 2 + 4);
+  c.lineWidth = 1.5; c.strokeStyle = 'rgba(110,68,30,.7)'; c.stroke(); c.restore();
+}
+function drawBall(b, c) {
+  const r = b.circleRadius;
+  c.save(); c.translate(b.position.x, b.position.y);
+  c.beginPath(); c.arc(0, 0, r, 0, 7); c.fillStyle = b.col; c.fill();
+  c.save(); c.rotate(b.angle); c.beginPath(); c.arc(0, 0, r * .62, -.6, .6); c.lineWidth = r * .22; c.strokeStyle = 'rgba(255,255,255,.55)'; c.stroke(); c.restore();
+  c.beginPath(); c.arc(-r * .35, -r * .38, r * .22, 0, 7); c.fillStyle = 'rgba(255,255,255,.7)'; c.fill(); c.restore();
+}
+function drawSticker(b, c, now) {
+  const p = b.position, hgt = clamp((groundY - p.y - b.rad) / groundY, 0, 1);
+  c.fillStyle = 'rgba(30,40,20,' + (.25 * (1 - hgt * .7)).toFixed(3) + ')';
+  c.beginPath(); c.ellipse(p.x, groundY + 3, b.rad * (.9 - hgt * .4), 4, 0, 0, 7); c.fill();
+  c.save(); c.translate(p.x, p.y); c.rotate(b.angle);
+  c.shadowColor = 'rgba(0,0,0,.3)'; c.shadowBlur = 8; c.shadowOffsetY = 3;
+  c.imageSmoothingEnabled = true; c.drawImage(b.tex, -b.ox, -b.oy, b.tw, b.th);
+  c.shadowColor = 'transparent';
+  if (b === held) {
+    c.beginPath(); c.arc(0, 0, b.rad + 5, 0, 7);
+    c.setLineDash([6, 5]); c.lineDashOffset = -now / 40; c.lineWidth = 2.5; c.strokeStyle = b.live ? b.st.col : '#ffd23f'; c.stroke(); c.setLineDash([]);
+  }
+  c.restore();
+}
+function drawWorld(now) {
+  if (!bg || !W) return;
+  const c = sctx;
+  c.clearRect(0, 0, W, H); c.drawImage(bg, 0, 0, W, H);
+  for (const b of props) b.kind === 'ball' ? drawBall(b, c) : drawCrate(b, c);
+  for (const b of stickers) if (b !== held) drawSticker(b, c, now);
+  if (held && held.kind === 'sticker') drawSticker(held, c, now);
+  else if (held) { c.save(); c.beginPath(); c.arc(held.position.x, held.position.y, (held.circleRadius || crate * .7) + 6, 0, 7); c.setLineDash([6, 5]); c.lineWidth = 2.5; c.strokeStyle = '#ffd23f'; c.stroke(); c.restore(); }
+  if (cursor && active && heldSrc !== 'mouse') {
+    c.beginPath(); c.arc(cursor.x, cursor.y, 11, 0, 7);
+    if (gripState) { c.fillStyle = '#ffd23f'; c.fill(); }
+    c.lineWidth = 3; c.strokeStyle = gripState ? '#1b1600' : '#fff'; c.stroke();
+    c.beginPath(); c.arc(cursor.x, cursor.y, 3, 0, 7); c.fillStyle = gripState ? '#1b1600' : '#fff'; c.fill();
+  }
+}
+
+/* ---------- Status, toasts, keys ---------- */
+let toastT = 0;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2000); }
+function setStatus(s, text) { if (statusEl.dataset.s !== s) statusEl.dataset.s = s; if (statusTxt.textContent !== text) statusTxt.textContent = text; }
+function updateStatus(now) {
+  if (!camOn) return setStatus('none', $('intro').hidden ? 'Drag things in the 2D world' : 'Webcam off');
+  if (drag) return setStatus('frame', 'Release to snap');
+  if (!tracker) return setStatus('none', 'Loading models… you can drag a box to frame meanwhile');
+  if (frame && now - frameSeen < 250) return setStatus('frame', armed ? 'Hold still to snap' : 'Snapped! Move somewhere new for the next style');
+  if (held && held.live) return setStatus('hold', 'Live twin · turn it, then open your hand to drop it');
+  if (held) return setStatus('hold', 'Holding · open your hand to drop or throw');
+  if (active && now - handSeen < 400) return setStatus('open', 'Make an L with each hand · fist to grab');
+  setStatus('none', 'Raise both hands and frame something');
+}
+$('prev').onclick = () => setStyle(styleIdx - 1);
+$('next').onclick = () => setStyle(styleIdx + 1);
+function clearPanels() { const now = performance.now(); panels.forEach(p => p.dying = p.dying || now); }
+$('clear').onclick = clearPanels;
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || !$('intro').hidden) return;
+  sfxInit();
+  const k = e.key.toLowerCase();
+  if (k === ' ') { e.preventDefault(); if (frame && performance.now() - frameSeen < 400) snapFrame(performance.now()); else toast('Make a frame with both hands first, or drag a box'); }
+  else if (k === 'arrowleft') setStyle(styleIdx - 1);
+  else if (k === 'arrowright') setStyle(styleIdx + 1);
+  else if (k >= '1' && k <= String(STYLES.length)) setStyle(+k - 1);
+  else if (k === 'c') clearPanels();
+  else if (k === 'r') { reset(); toast('World reset'); }
+  else if (k === 'v') toggleRec();
+  else if (k === 'm') { muted = !muted; toast(muted ? 'Sound off' : 'Sound on'); }
+});
+
+/* ---------- Recording: one clean video of the camera, frames and world ---------- */
+let rec = null;
+function toggleRec() {
+  if (rec) { rec.mr.stop(); return; }
+  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return toast('Recording is not supported in this browser');
+  const scale = Math.min(1.5, 1920 / innerWidth), cv = canvas(Math.round(innerWidth * scale) & ~1, Math.round(innerHeight * scale) & ~1);
+  const type = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)) || '';
+  const mr = new MediaRecorder(cv.captureStream(30), type ? { mimeType: type, videoBitsPerSecond: 8e6 } : undefined), chunks = [];
+  mr.ondataavailable = e => e.data.size && chunks.push(e.data);
+  mr.onstop = () => {
+    const blob = new Blob(chunks, { type: mr.mimeType || 'video/webm' }), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'frame-drop-' + Date.now() + (blob.type.includes('mp4') ? '.mp4' : '.webm');
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    rec = null; $('rec').setAttribute('aria-pressed', 'false'); $('rec').querySelector('span').textContent = 'Record';
+    toast('Video saved to your downloads');
+  };
+  rec = { mr, cv, ctx: cv.getContext('2d'), scale, t0: performance.now() };
+  mr.start(500); $('rec').setAttribute('aria-pressed', 'true');
+}
+$('rec').onclick = toggleRec;
+function compose(now) {
+  const c = rec.ctx; c.setTransform(rec.scale, 0, 0, rec.scale, 0, 0);
+  c.fillStyle = '#000'; c.fillRect(0, 0, innerWidth, innerHeight);
+  if (camOn && video.videoWidth) { c.save(); if (mirrored) { c.translate(V.cw, 0); c.scale(-1, 1); } c.drawImage(video, V.ox, V.oy, V.vw * V.s, V.vh * V.s); c.restore(); }
+  c.drawImage(hud, 0, 0, innerWidth, innerHeight);
+  const r = dock.getBoundingClientRect();
+  c.save(); rr(c, r.left, r.top, r.width, r.height, 18); c.clip(); c.drawImage(stage, r.left, r.top, r.width, r.height); c.restore();
+  rr(c, r.left, r.top, r.width, r.height, 18); c.lineWidth = 2; c.strokeStyle = 'rgba(255,255,255,.75)'; c.stroke();
+  c.drawImage(fx, 0, 0, innerWidth, innerHeight);
+  const s = Math.floor((now - rec.t0) / 1000), lab = 'Stop · ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  const span = $('rec').querySelector('span'); if (span.textContent !== lab) span.textContent = lab;
+}
+
+/* ---------- Main loop ---------- */
+const STEP = 1000 / 60;
+let lastT = performance.now(), acc = 0;
+function loop(now) {
+  requestAnimationFrame(loop);
+  V = view();
+  if (tracker && camOn && video.readyState >= 2 && video.currentTime !== lastVT) {
+    lastVT = video.currentTime;
+    let res = null;
+    try { res = tracker.detectForVideo(video, now); } catch (e) { console.warn(e); }
+    if (res) onHands(res, now);
+  }
+  if (drag && frame) frameSeen = now;
+  if (frame && !drag && now - frameSeen > 250) { frame = null; armed = true; still = 0; }
+  if (active && now - handSeen > 400) { if (held && heldSrc === 'hand') release(); active = null; cursor = null; gripState = false; }
+  if (held && held.live && heldSrc === 'hand' && active) updateTwin(held, now);
+  acc += Math.min(now - lastT, 100); lastT = now;
+  let n = 0;
+  if (engine) while (acc >= STEP && n < 5) { M.Engine.update(engine, STEP); acc -= STEP; n++; }
+  if (n === 5) acc = 0;
+  drawHud(now); drawWorld(now);
+  sizeCanvas(fx, fctx); drawFlights(now);
+  updateStatus(now);
+  if (rec) compose(now);
+}
+
+setStyle(0);
+layout();
+new ResizeObserver(layout).observe(stage);
+requestAnimationFrame(loop);
+loadModels();
+if (DEBUG) window.__fd = { get panels() { return panels; }, get stickers() { return stickers; }, get held() { return held; }, get frame() { return frame; }, get hands() { return hands; }, get styleIdx() { return styleIdx; }, get segmenter() { return !!segmenter; }, get tracker() { return !!tracker; } };
+}
+</script>
+</body>
+</html>

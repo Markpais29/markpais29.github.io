@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cover Shot</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Bungee&family=Fredoka:wght@500;600;700&family=Pacifico&family=Playfair+Display:ital,wght@1,700&family=Special+Elite&family=VT323&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: a toy made for filming reels; quick, loud and pleased with itself
+IDEA: your fingers are a camera, and every shot comes out as a finished album cover
+PICTURE: full-bleed webcam; square covers pinned where you took them, a record sliding out of each sleeve
+COLOUR and TYPE: black glass chrome, sticker yellow #ffd23f; each cover brings its own genre lettering; Fredoka for the app
+LAYOUT: webcam fills the window, chrome floats on the top edge, one hint pill on the bottom edge
+*/
+:root{--ink:#f5f7fb;--glass:rgba(12,14,20,.6);--line:rgba(255,255,255,.16);--acc:#ffd23f;--accInk:#1b1600}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.45 Fredoka,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+#app{position:fixed;inset:0;overflow:hidden}
+#video,#hud{position:absolute;inset:0;width:100%;height:100%}
+#video{object-fit:cover}
+.mirror #video{transform:scaleX(-1)}
+#hud{cursor:crosshair;touch-action:none}
+.bar{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:16px 18px;pointer-events:none}
+.bar>*{pointer-events:auto}
+.sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:8px 15px;border-radius:999px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-size:15px;font-weight:500;color:var(--ink);white-space:nowrap}
+.brand{font-weight:700;font-size:17px}
+.brand b{width:15px;height:15px;border-radius:50%;background:radial-gradient(circle,var(--acc) 0 22%,#111 24% 100%);box-shadow:0 0 0 2px var(--acc);display:inline-block}
+#status i{width:10px;height:10px;border-radius:50%;background:#8a90a0;flex:none}
+#status[data-s=open] i{background:#fff}
+#status[data-s=frame] i{background:var(--acc);box-shadow:0 0 0 4px rgba(255,210,63,.3)}
+button{font:inherit;color:inherit;cursor:pointer}
+button.pill{font-weight:600;min-height:44px}
+button.pill:hover{background:rgba(30,34,46,.75)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.picker{padding:4px 6px;gap:4px}
+.picker>span{font-size:13px;color:#b8bfcc;padding-left:8px}
+.picker button{width:36px;height:36px;border:0;border-radius:50%;background:transparent;font-size:20px;line-height:1}
+.picker button:hover{background:rgba(255,255,255,.12)}
+#tname{display:inline-flex;align-items:center;gap:8px;min-width:124px;justify-content:center;font-weight:600;font-size:15px}
+#swatch{width:14px;height:14px;border-radius:3px;background:#ff3cac;flex:none}
+.artist{padding:4px 6px 4px 15px}
+.artist label{font-size:13px;color:#b8bfcc}
+#artist{width:150px;height:34px;border:0;border-radius:999px;background:rgba(255,255,255,.1);color:var(--ink);font:500 15px Fredoka,system-ui,sans-serif;padding:0 12px}
+#artist::placeholder{color:#8f97a8}
+#rec i{width:10px;height:10px;border-radius:50%;background:#e5383b}
+#rec[aria-pressed=true]{background:#e5383b;border-color:#e5383b}
+#rec[aria-pressed=true] i{background:#fff}
+.hint{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:3;font-size:14px;color:#dfe3ea;pointer-events:none}
+.hint b{color:var(--acc);font-weight:600}
+#toast{position:absolute;left:50%;top:78px;z-index:5;transform:translate(-50%,-8px);opacity:0;transition:.25s;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#intro{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:28px;background:radial-gradient(110% 90% at 30% 0%,#2a1838 0%,#0b0d12 62%);overflow:auto}
+#intro[hidden]{display:none}
+.card{width:min(960px,100%);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:44px;align-items:center}
+.card svg{width:100%;height:auto}
+.copy{display:grid;gap:16px}
+h1{margin:0;font-size:clamp(38px,5vw,52px);line-height:1.05;font-weight:700;text-wrap:balance}
+.copy p{margin:0;color:#c9cfdb;font-size:17px;max-width:48ch}
+ol{margin:0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:s}
+ol li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;color:#e6e9f0}
+ol li::before{content:counter(s);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--accInk);font-weight:700;font-size:15px}
+.kbd{font-size:14px;color:#9aa3b5}
+#go{min-height:56px;border:0;border-radius:16px;background:var(--acc);color:var(--accInk);font-size:19px;font-weight:700}
+#go:disabled{opacity:.6}
+#load{font-size:14px;color:#9aa3b5;min-height:20px}
+.bar2{height:6px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden}
+.bar2 b{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+#err{display:none;padding:12px 14px;border-radius:12px;background:#3a1a1f;color:#ffd6d9;font-size:15px}
+#err.on{display:block}
+@media (max-width:760px){.card{grid-template-columns:1fr;gap:20px}.card svg{max-width:340px;justify-self:center}.hint{display:none}}
+@media (prefers-reduced-motion:reduce){#toast,.bar2 b{transition:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <video id="video" playsinline muted autoplay></video>
+  <canvas id="hud"></canvas>
+  <div class="bar">
+    <div class="pill brand"><b></b>Cover Shot</div>
+    <div id="status" class="pill" data-s="none" role="status" aria-live="polite"><i></i><span>Webcam off</span></div>
+    <div class="sp"></div>
+    <div class="pill picker" aria-label="Next cover style">
+      <span>Next cover</span>
+      <button id="prev" type="button" aria-label="Previous cover style">‹</button>
+      <div id="tname"><i id="swatch"></i><span id="ttxt">Neon Drive</span></div>
+      <button id="next" type="button" aria-label="Next cover style">›</button>
+    </div>
+    <div class="pill artist"><label for="artist">Artist</label><input id="artist" maxlength="28" placeholder="Random band" autocomplete="off" spellcheck="false"></div>
+    <button id="rec" class="pill" type="button" aria-pressed="false"><i></i><span>Record</span></button>
+    <button id="clear" class="pill" type="button">Clear</button>
+  </div>
+  <div id="toast" class="pill"></div>
+  <div class="pill hint"><b>Frame</b> with both hands · <b>pinch</b> to snap · click a cover to save it · Space · ← → · C · V · M</div>
+</div>
+
+<div id="intro">
+  <div class="card">
+    <svg viewBox="0 0 320 230" aria-hidden="true">
+      <defs>
+        <linearGradient id="isky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12002b"/><stop offset="1" stop-color="#7a1fa2"/></linearGradient>
+        <linearGradient id="isun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe259"/><stop offset=".6" stop-color="#ff8a3d"/><stop offset="1" stop-color="#ff3cac"/></linearGradient>
+        <clipPath id="icv"><rect x="110" y="52" width="100" height="100"/></clipPath>
+      </defs>
+      <rect x="8" y="8" width="304" height="214" rx="18" fill="#1d2433" stroke="#39425a" stroke-width="2"/>
+      <circle cx="160" cy="18" r="3" fill="#39425a"/>
+      <g transform="translate(202 102)"><circle r="46" fill="#0d0d10"/><circle r="36" fill="none" stroke="#fff" stroke-opacity=".08"/><circle r="28" fill="none" stroke="#fff" stroke-opacity=".08"/><circle r="15" fill="#ff3cac"/><circle r="2" fill="#0d0d10"/></g>
+      <g clip-path="url(#icv)">
+        <rect x="110" y="52" width="100" height="100" fill="url(#isky)"/>
+        <circle cx="160" cy="96" r="24" fill="url(#isun)"/>
+        <g fill="#5b0f8a"><rect x="130" y="100" width="60" height="2.5"/><rect x="130" y="106" width="60" height="3.5"/><rect x="130" y="113" width="60" height="4.5"/></g>
+        <g stroke="#ff3cac" stroke-width="1" opacity=".8"><path d="M110 124H210M110 130H210M110 140H210M160 120L120 152M160 120L200 152M160 120L145 152M160 120L175 152"/></g>
+        <text x="160" y="140" text-anchor="middle" font-family="Pacifico,cursive" font-size="15" fill="#ffd1ec" stroke="#12002b" stroke-width="3" paint-order="stroke" transform="rotate(-6 160 140)">Laser Lullaby</text>
+        <text x="116" y="64" font-family="Bungee,sans-serif" font-size="7" fill="#fff">VELCRO SUNDAY</text>
+        <path d="M146 152C146 128 150 118 160 116C170 118 174 128 174 152Z" fill="#20102e"/><circle cx="160" cy="108" r="9" fill="#20102e"/>
+      </g>
+      <path d="M104 112V158H150" stroke="#e7b48f" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M216 92V58Q216 44 202 44H180" stroke="#e7b48f" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M216 74Q204 70 200 58" stroke="#e7b48f" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <g stroke="#ffd23f" stroke-width="3" stroke-linecap="round"><path d="M222 50L232 42M226 62L238 62M212 38L214 26"/></g>
+    </svg>
+    <div class="copy">
+      <h1>Cover Shot</h1>
+      <p>Frame anything with your fingers and pinch to take the shot. Every shot comes out as an album cover, with you cut out in front of the title.</p>
+      <ol>
+        <li>Make an L with each hand at opposite corners, like a photo frame. The next cover shows live inside it.</li>
+        <li>Pinch your thumb and index finger together to snap. The cover stays where you took it and a record slides out.</li>
+        <li>Move somewhere else for the next cover. Click any cover to save it as an image.</li>
+      </ol>
+      <div class="kbd">Type an artist name at the top, or leave it blank for a random band. Space also snaps, ← → pick the cover, C clears, V records a video, M turns sound off. You can drag a box with your mouse too.</div>
+      <div id="err" role="alert"></div>
+      <button id="go" type="button">Start webcam</button>
+      <div class="bar2"><b id="prog"></b></div>
+      <div id="load">Loading models…</div>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3';
+const HAND_MODEL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+const SEG_MODEL = 'https://storage.googleapis.com/mediapipe-models/interactive_segmenter/magic_touch/float32/1/magic_touch.tflite';
+const DEBUG = new URLSearchParams(location.search).has('debug');
+const $ = id => document.getElementById(id);
+const video = $('video'), hud = $('hud'), hctx = hud.getContext('2d');
+const statusEl = $('status'), statusTxt = statusEl.querySelector('span');
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const d3 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+const rctx = c => c.getContext('2d', { willReadFrequently: true });
+const fit = (c, w, h) => { if (c.width !== w) c.width = w; if (c.height !== h) c.height = h; return c.getContext('2d'); };
+const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+const MAX_COVERS = 6, GHOST_MS = 900, YEAR = new Date().getFullYear();
+
+class OneEuro {
+  constructor(minCut, beta) { this.mc = minCut; this.b = beta; this.x = null; this.dx = 0; this.t = 0; }
+  filter(x, t) {
+    if (this.x === null) { this.x = x; this.t = t; return x; }
+    const dt = Math.max((t - this.t) / 1000, 1e-3); this.t = t;
+    const al = c => 1 / (1 + 1 / (2 * Math.PI * c * dt));
+    this.dx += al(1) * ((x - this.x) / dt - this.dx);
+    this.x += al(this.mc + this.b * Math.abs(this.dx)) * (x - this.x);
+    return this.x;
+  }
+  reset() { this.x = null; this.dx = 0; }
+}
+
+/* ---------- Cover designs (original, genre-inspired) ---------- */
+const lum = (d, i) => (d[i] * .299 + d[i + 1] * .587 + d[i + 2] * .114) / 255;
+const con = (l, k) => clamp((l - .5) * k + .5, 0, 1);
+const ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+function lut(stops) {
+  const out = new Uint8Array(768);
+  for (let i = 0; i < 256; i++) {
+    const t = i / 255; let k = 0;
+    while (k < stops.length - 2 && t > stops[k + 1][0]) k++;
+    const [t0, c0] = stops[k], [t1, c1] = stops[k + 1], u = clamp((t - t0) / (t1 - t0), 0, 1);
+    for (let j = 0; j < 3; j++) out[i * 3 + j] = c0[j] + (c1[j] - c0[j]) * u;
+  }
+  return out;
+}
+const NEON = lut([[0, [18, 0, 43]], [.35, [91, 15, 138]], [.7, [255, 60, 172]], [1, [255, 228, 242]]]);
+const BLUE = lut([[0, [3, 14, 36]], [.4, [11, 59, 140]], [.8, [111, 177, 255]], [1, [236, 245, 255]]]);
+function duo(img, L, k) { const d = img.data; for (let i = 0; i < d.length; i += 4) { const v = Math.round(con(lum(d, i), k) * 255) * 3; d[i] = L[v]; d[i + 1] = L[v + 1]; d[i + 2] = L[v + 2]; } }
+function fitFont(c, txt, maxW, size, fam, pre = '') {
+  c.font = pre + size + 'px ' + fam;
+  const w = c.measureText(txt).width;
+  if (w > maxW) { size *= maxW / w; c.font = pre + size + 'px ' + fam; }
+  return size;
+}
+function logo(c, S, col) {
+  const r = S * .036, x = S * .93, y = S * .93;
+  c.save(); c.strokeStyle = c.fillStyle = col; c.lineWidth = S * .004;
+  c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke();
+  c.font = '700 ' + S * .026 + 'px Fredoka, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('CS', x, y + S * .002);
+  c.restore();
+}
+function tape(c, S, x, y, a) { c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = 'rgba(236,224,196,.82)'; c.fillRect(-S * .11, -S * .028, S * .22, S * .056); c.restore(); }
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const RAINBOW = lut([[0, [40, 0, 90]], [.2, [230, 30, 120]], [.4, [255, 140, 0]], [.6, [255, 230, 40]], [.8, [40, 200, 120]], [1, [60, 160, 255]]]);
+const POP = [['#1d1d6b', '#ff4f9a', '#ffe14d', '#2ec4f1'], ['#0b0b0b', '#2ec4f1', '#ff7a1a', '#ffe14d'], ['#2b0a3d', '#7cff6b', '#ff3d3d', '#ff9de2'], ['#101010', '#ff9de2', '#3df5ff', '#ff7a1a']].map(p => p.map(hex));
+function bubbles(c, S, m, layer) {
+  const R = rng(m.seed + layer * 7), t = Date.now() / 5000;
+  c.save(); c.lineWidth = Math.max(1, S * .003);
+  for (let k = 0; k < 7; k++) {
+    const x = S * (.08 + R() * .84), sp = .4 + R(), y = S * (((R() - t * sp) % 1 + 1) % 1), r = S * (.008 + R() * .024);
+    c.strokeStyle = 'rgba(255,255,255,.75)'; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke();
+    c.fillStyle = 'rgba(255,255,255,.85)'; c.beginPath(); c.arc(x - r * .35, y - r * .35, r * .25, 0, 7); c.fill();
+  }
+  c.restore();
+}
+function arcText(c, txt, cx, cy, r, fs, fam, maxAng, cols) {
+  c.font = fs + 'px ' + fam;
+  let ws = [...txt].map(ch => c.measureText(ch).width), tot = ws.reduce((a, b) => a + b, 0);
+  if (tot / r > maxAng) { fs *= maxAng * r / tot; c.font = fs + 'px ' + fam; ws = [...txt].map(ch => c.measureText(ch).width); tot = ws.reduce((a, b) => a + b, 0); }
+  let a = -Math.PI / 2 - tot / r / 2;
+  [...txt].forEach((ch, i) => {
+    a += ws[i] / r / 2;
+    c.save(); c.translate(cx + Math.cos(a) * r, cy + Math.sin(a) * r); c.rotate(a + Math.PI / 2);
+    if (cols) c.fillStyle = cols[i % cols.length];
+    c.strokeText(ch, 0, 0); c.fillText(ch, 0, 0); c.restore();
+    a += ws[i] / r / 2;
+  });
+}
+const RFONTS = ['Anton', '"Archivo Black"', '"Playfair Display"', '"Special Elite"', 'VT323', 'Bungee'];
+function ransom(c, S, m) {
+  const R = rng(m.seed), x0 = S * .06, maxX = S * .94;
+  let x = x0, y = S * .1;
+  c.save(); c.textAlign = 'center'; c.textBaseline = 'middle';
+  for (const word of m.title.split(' ')) {
+    const sizes = [...word].map(() => S * (.075 + R() * .045)), ww = sizes.reduce((a, s) => a + s * .86, 0);
+    if (x + ww > maxX && x > x0) { x = x0; y += S * .135; }
+    [...word].forEach((ch, k) => {
+      const fs = sizes[k], f = RFONTS[Math.floor(R() * RFONTS.length)], bg = ['#fff', '#151515', '#ff4fa3', '#ffe04a', '#7fdbff'][Math.floor(R() * 5)];
+      c.save(); c.translate(x + fs * .43, y + (R() - .5) * S * .02); c.rotate((R() - .5) * .38);
+      c.fillStyle = bg; c.fillRect(-fs * .41, -fs * .53, fs * .82, fs * 1.06);
+      c.fillStyle = bg === '#151515' ? '#fff' : '#151515'; c.font = (f.includes('Playfair') ? 'italic 700 ' : '') + fs * .8 + 'px ' + f + ', sans-serif';
+      c.fillText(ch, 0, fs * .05); c.restore();
+      x += fs * .86;
+    });
+    x += S * .045;
+  }
+  c.restore();
+}
+const TPL = [
+  { name: 'Neon Drive', col: '#ff3cac', depth: true,
+    titles: ['Laser Lullaby', 'Velvet Overdrive', 'Sunset Protocol', 'Pink Horizon', 'Midnight Arcade', 'Electric Postcard'],
+    photo(img) { duo(img, NEON, 1.25); const d = img.data, w = img.width; for (let y = 0; y < img.height; y += 3) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; d[i] *= .8; d[i + 1] *= .8; d[i + 2] *= .8; } },
+    back(c, S, m, cut) {
+      const cx = S / 2, cy = S * .42, r = S * .25;
+      c.save(); if (!cut) { c.globalAlpha = .6; c.globalCompositeOperation = 'screen'; }
+      const g = c.createLinearGradient(0, cy - r, 0, cy + r); g.addColorStop(0, '#ffe259'); g.addColorStop(.55, '#ff8a3d'); g.addColorStop(1, '#ff3cac');
+      c.beginPath(); c.arc(cx, cy, r, 0, 7); c.clip(); c.fillStyle = g;
+      c.fillRect(cx - r, cy - r, 2 * r, r * 1.08);
+      let y = cy + r * .08;
+      for (let i = 0; i < 6; i++) { const gap = r * (.03 + i * .022), band = r * (.12 - i * .012); y += gap; c.fillRect(cx - r, y, 2 * r, band); y += band; }
+      c.restore();
+      c.save(); c.globalAlpha = .7; c.strokeStyle = '#ff3cac'; c.lineWidth = Math.max(1, S * .004); c.beginPath();
+      const y0 = S * .68;
+      for (let i = -9; i <= 9; i++) { c.moveTo(S / 2 + i * S * .025, y0); c.lineTo(S / 2 + i * S * .2, S); }
+      for (let k = 0; k < 7; k++) { const yy = y0 + (S - y0) * (k / 6) ** 1.8; c.moveTo(0, yy); c.lineTo(S, yy); }
+      c.stroke(); c.restore();
+      c.save(); c.translate(S / 2, S * .82); c.rotate(-.07); c.textAlign = 'center'; c.textBaseline = 'middle';
+      const fs = fitFont(c, m.title, S * .84, S * .12, 'Pacifico, cursive');
+      c.lineJoin = 'round'; c.lineWidth = fs * .16; c.strokeStyle = '#12002b'; c.strokeText(m.title, 0, 0);
+      const cg = c.createLinearGradient(0, -fs * .5, 0, fs * .5);
+      cg.addColorStop(0, '#ffffff'); cg.addColorStop(.48, '#ffd1ec'); cg.addColorStop(.52, '#8a2fa0'); cg.addColorStop(1, '#7fdbff');
+      c.fillStyle = cg; c.fillText(m.title, 0, 0); c.restore();
+    },
+    front(c, S, m) {
+      c.save(); c.textBaseline = 'top'; c.fillStyle = '#fff'; c.shadowColor = '#ff3cac'; c.shadowBlur = S * .025;
+      fitFont(c, m.artist.toUpperCase(), S * .7, S * .042, 'Bungee, sans-serif'); c.fillText(m.artist.toUpperCase(), S * .06, S * .06);
+      c.restore(); logo(c, S, '#fff');
+    } },
+  { name: 'Pop Quad', col: '#ffe14d', depth: true,
+    titles: ['FOUR OF ME', 'SAME FACE TWICE', 'COLOR BY NUMBERS', 'POP QUIZ', 'SCREEN PRINTED', 'REPEAT AFTER ME'],
+    photo(img) { const d = img.data; for (let i = 0; i < d.length; i += 4) { const l = con(lum(d, i), 1.2), v = l < .38 ? 0 : l < .66 ? 128 : 255; d[i] = d[i + 1] = d[i + 2] = v; } },
+    layout(c, S, photo, cut, m) {
+      const N = photo.width, pd = rctx(photo).getImageData(0, 0, N, N).data, ad = cut ? rctx(cut).getImageData(0, 0, N, N).data : null;
+      const t = canvas(N, N), tc = t.getContext('2d'), id = tc.createImageData(N, N), o = id.data;
+      POP.forEach((pal, q) => {
+        for (let i = 0; i < pd.length; i += 4) {
+          const col = pal[pd[i] > 200 ? 2 : pd[i] > 64 ? 1 : 0], a = ad ? ad[i + 3] / 255 : 1, bg = pal[3];
+          o[i] = lerp(bg[0], col[0], a); o[i + 1] = lerp(bg[1], col[1], a); o[i + 2] = lerp(bg[2], col[2], a); o[i + 3] = 255;
+        }
+        tc.putImageData(id, 0, 0); c.drawImage(t, (q % 2) * S / 2, (q >> 1) * S / 2, S / 2, S / 2);
+      });
+      c.fillStyle = '#fff'; c.fillRect(0, S * .455, S, S * .09);
+      c.fillStyle = '#101010'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      fitFont(c, m.title, S * .84, S * .068, 'Anton, sans-serif'); c.fillText(m.title, S / 2, S / 2 + S * .003);
+      c.textAlign = 'left'; c.textBaseline = 'top'; c.lineJoin = 'round';
+      const fs = fitFont(c, m.artist.toUpperCase(), S * .42, S * .036, 'Bungee, sans-serif');
+      c.lineWidth = fs * .22; c.strokeStyle = '#101010'; c.strokeText(m.artist.toUpperCase(), S * .04, S * .035); c.fillStyle = '#fff'; c.fillText(m.artist.toUpperCase(), S * .04, S * .035);
+    } },
+  { name: 'Bold Type', col: '#e5383b', depth: true,
+    titles: ['NO SIGNAL', 'LOUD CITY', 'STATIC KING', 'LATE FEE', 'GOLD TEETH SUNDAY', 'BLOCK PARTY GHOST'],
+    photo(img) { const d = img.data; for (let i = 0; i < d.length; i += 4) { const v = clamp(ss(.1, .9, lum(d, i)) * 255 + (Math.random() - .5) * 34, 0, 255); d[i] = d[i + 1] = d[i + 2] = v; } },
+    back(c, S, m) {
+      const w = m.title.split(' '), h = Math.ceil(w.length / 2), lines = w.length > 1 ? [w.slice(0, h).join(' '), w.slice(h).join(' ')] : w;
+      c.save(); c.fillStyle = '#fff'; c.textBaseline = 'alphabetic';
+      let y = S * .03;
+      for (const ln of lines) { const fs = fitFont(c, ln, S * .9, S * .34, 'Anton, sans-serif'); y += fs * .93; c.fillText(ln, S * .05, y); }
+      c.restore();
+    },
+    front(c, S, m) {
+      const a = m.artist.toUpperCase();
+      c.save(); c.fillStyle = '#fff'; c.textBaseline = 'alphabetic';
+      fitFont(c, a, S * .6, S * .05, 'Anton, sans-serif'); c.fillText(a, S * .05, S * .925);
+      c.fillStyle = '#e5383b'; c.fillRect(S * .05, S * .94, Math.min(c.measureText(a).width, S * .6), S * .012);
+      const bw = S * .2, bh = S * .08, bx = S * .95 - bw, by = S * .955 - bh;
+      c.fillStyle = '#000'; c.fillRect(bx, by, bw, bh); c.strokeStyle = '#fff'; c.lineWidth = S * .006; c.strokeRect(bx + S * .009, by + S * .009, bw - S * .018, bh - S * .018);
+      c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      fitFont(c, 'EXPLICIT', bw * .74, S * .042, 'Anton, sans-serif'); c.fillText('EXPLICIT', bx + bw / 2, by + bh / 2 + S * .002);
+      c.restore();
+    } },
+  { name: 'Deep End', col: '#2ec4f1', depth: true,
+    titles: ['Holding My Breath', 'Chlorine Dreams', 'Pool Party at 3am', 'Shallow Water Hearts', 'Lifeguard Off Duty', 'Sink or Swim'],
+    photo(img) {
+      const d = img.data, w = img.width, h = img.height, t = Date.now() / 700, k = 256 / w;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4, l = lum(d, i), X = x * k, Y = y * k;
+        const cs = Math.sin(X * .09 + Math.sin(Y * .06 + t) * 2.2) + Math.sin(Y * .08 + Math.sin(X * .05 - t * 1.3) * 2.4);
+        const hi = Math.max(0, cs - 1.1) * 70, dep = 1 - y / h * .35;
+        d[i] = clamp((d[i] * .18 + l * 30) * dep + hi * .8, 0, 255);
+        d[i + 1] = clamp((d[i + 1] * .35 + l * 125 + 25) * dep + hi, 0, 255);
+        d[i + 2] = clamp((d[i + 2] * .4 + l * 150 + 70) * dep + hi, 0, 255);
+      }
+    },
+    back(c, S, m) {
+      const R = rng(m.seed);
+      c.save(); c.globalCompositeOperation = 'screen';
+      for (let k = 0; k < 5; k++) {
+        const x = S * (.1 + R() * .8), w = S * (.05 + R() * .08), g = c.createLinearGradient(0, 0, 0, S * .8);
+        g.addColorStop(0, 'rgba(255,255,255,.3)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+        c.fillStyle = g; c.beginPath(); c.moveTo(x - w * .4, 0); c.lineTo(x + w * .4, 0); c.lineTo(x + w * 1.6 + S * .08, S * .8); c.lineTo(x - w * .6 + S * .08, S * .8); c.fill();
+      }
+      c.restore();
+      bubbles(c, S, m, 0);
+      c.save(); c.fillStyle = '#fff'; c.textBaseline = 'alphabetic'; c.shadowColor = 'rgba(0,40,90,.55)'; c.shadowBlur = S * .02; c.shadowOffsetY = S * .006;
+      const fs = fitFont(c, m.title, S * .88, S * .1, '"Archivo Black", sans-serif');
+      let x = S * .06; [...m.title].forEach((ch, i) => { c.fillText(ch, x, S * .9 + Math.sin(i * .9 + Date.now() / 400) * fs * .07); x += c.measureText(ch).width; });
+      c.restore();
+    },
+    front(c, S, m) {
+      bubbles(c, S, m, 1);
+      c.save(); c.fillStyle = '#fff'; c.textBaseline = 'top'; c.shadowColor = 'rgba(0,40,90,.55)'; c.shadowBlur = S * .015;
+      fitFont(c, m.artist, S * .6, S * .042, 'Fredoka, sans-serif', '700 '); c.fillText(m.artist, S * .06, S * .06);
+      c.restore();
+    } },
+  { name: 'Blue Session', col: '#ff7a00', depth: true,
+    titles: ['Blue Hour Session', 'Midnight Standards', 'Smoke & Brass', 'Quiet Fire', 'Night Train Notes', 'Rain on 52nd'],
+    photo(img) { duo(img, BLUE, 1.3); },
+    back(c, S, m) {
+      c.save(); c.fillStyle = '#ff7a00'; c.fillRect(0, 0, S, S * .3);
+      c.fillStyle = '#0b1d3a'; c.textBaseline = 'alphabetic';
+      const fs = fitFont(c, m.title, S * .9, S * .105, '"Archivo Black", sans-serif'); c.fillText(m.title, S * .05, S * .05 + fs * .92);
+      c.fillStyle = '#fff'; fitFont(c, m.artist, S * .62, S * .05, '"Archivo Black", sans-serif'); c.fillText(m.artist, S * .05, S * .255);
+      c.restore();
+    },
+    front(c, S, m) {
+      c.save(); c.strokeStyle = c.fillStyle = '#fff'; c.lineWidth = S * .004;
+      c.font = S * .026 + 'px "Archivo Black", sans-serif'; c.textBaseline = 'middle'; c.textAlign = 'center';
+      const tw = c.measureText('STEREO').width + S * .03;
+      c.strokeRect(S * .95 - tw, S * .214, tw, S * .046); c.fillText('STEREO', S * .95 - tw / 2, S * .238);
+      c.textAlign = 'left'; c.font = S * .024 + 'px "Archivo Black", sans-serif'; c.fillText(m.cat, S * .05, S * .95);
+      c.restore();
+    } },
+  { name: 'Kaleido', col: '#ff8c00', depth: false,
+    titles: ['Mirror Garden', 'Sunday Spiral', 'Tangerine Echo', 'Lava Lamp Logic', 'Electric Daisies', 'Fold Me in Half'],
+    photo(img) {
+      const d = img.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const l = lum(d, i), v = Math.round(con(l, 1.2) * 255) * 3, g = l * 255;
+        for (let j = 0; j < 3; j++) d[i + j] = clamp(lerp(g + (d[i + j] - g) * 1.9, RAINBOW[v + j], .55), 0, 255);
+      }
+    },
+    layout(c, S, photo, cut, m) {
+      const N = photo.width;
+      c.drawImage(photo, 0, 0, N / 2, N, 0, 0, S / 2, S);
+      c.save(); c.translate(S, 0); c.scale(-1, 1); c.drawImage(photo, 0, 0, N / 2, N, 0, 0, S / 2, S); c.restore();
+      const v = c.createRadialGradient(S / 2, S / 2, S * .25, S / 2, S / 2, S * .75); v.addColorStop(0, 'rgba(40,0,60,0)'); v.addColorStop(1, 'rgba(40,0,60,.6)');
+      c.fillStyle = v; c.fillRect(0, 0, S, S);
+      c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.strokeStyle = '#2a0a3d'; c.lineJoin = 'round';
+      c.lineWidth = S * .016; arcText(c, m.title, S / 2, S * .62, S * .5, S * .095, 'Bungee, sans-serif', Math.PI * .85, ['#ff3d7f', '#ff8c00', '#ffe14d', '#3ddc84', '#3da5ff', '#b04dff']);
+      c.font = S * .036 + 'px Bungee, sans-serif'; c.lineWidth = S * .01; c.strokeText(m.artist.toUpperCase(), S / 2, S * .93); c.fillStyle = '#fff'; c.fillText(m.artist.toUpperCase(), S / 2, S * .93);
+      c.restore();
+    } },
+  { name: 'Paper Grain', col: '#e9c46a', depth: true,
+    titles: ['the long way home', 'kitchen light', 'small hours', 'paper boats', 'porch songs', 'october again'],
+    photo(img) {
+      const d = img.data, w = img.width, h = img.height;
+      for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+        const l = lum(d, i) * 255, x = (p % w) / w - .5, y = ((p / w) | 0) / h - .5, v = 1 - (x * x + y * y) * 1.1, n = (Math.random() - .5) * 24;
+        d[i] = clamp((lerp(d[i], l, .35) * .8 + 40) * v + n, 0, 255);
+        d[i + 1] = clamp((lerp(d[i + 1], l, .35) * .8 + 31) * v + n, 0, 255);
+        d[i + 2] = clamp((lerp(d[i + 2], l, .35) * .78 + 18) * v + n, 0, 255);
+      }
+    },
+    layout(c, S, photo, cut, m) {
+      c.fillStyle = '#efe6d4'; c.fillRect(0, 0, S, S);
+      const wx = S * .08, wy = S * .08, ww = S * .84, wh = S * .66;
+      c.save(); c.beginPath(); c.rect(wx, wy, ww, wh); c.clip(); c.drawImage(photo, 0, 0, S, S); c.restore();
+      c.strokeStyle = 'rgba(0,0,0,.14)'; c.lineWidth = Math.max(1, S * .003); c.strokeRect(wx, wy, ww, wh);
+      if (cut) { c.save(); c.shadowColor = 'rgba(0,0,0,.28)'; c.shadowBlur = S * .02; c.shadowOffsetY = S * .006; c.drawImage(cut, 0, 0, S, S); c.restore(); }
+      c.fillStyle = '#2a2420'; c.textBaseline = 'alphabetic';
+      fitFont(c, m.title, S * .84, S * .075, '"Playfair Display", serif', 'italic 700 '); c.fillText(m.title, S * .08, S * .86);
+      c.fillStyle = '#7a6b5a'; c.font = '600 ' + S * .03 + 'px Fredoka, sans-serif'; c.fillText(m.artist + '  ·  ' + m.year, S * .08, S * .925);
+    } },
+  { name: 'Xerox', col: '#ff4fa3', depth: true,
+    titles: ['BROKEN TOASTER', 'LOUD & CHEAP', 'SPIT SHINE', 'CUT & PASTE', 'RIOT IN AISLE 5', 'NO REFUNDS'],
+    photo(img) {
+      const d = img.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const l = con(lum(d, i), 1.6) + (Math.random() - .5) * .35, r = Math.random();
+        const v = l > .5 ? (r < .004 ? 20 : 240) : (r < .01 ? 230 : 22);
+        d[i] = v; d[i + 1] = v - 2; d[i + 2] = v - 6;
+      }
+    },
+    back(c, S, m) { ransom(c, S, m); },
+    front(c, S, m) {
+      tape(c, S, S * .06, S * .05, -.7); tape(c, S, S * .94, S * .05, .7);
+      c.save(); c.font = S * .04 + 'px "Special Elite", monospace';
+      const a = m.artist.toLowerCase(), tw = Math.min(c.measureText(a).width, S * .7);
+      c.fillStyle = '#fff'; c.fillRect(S * .05, S * .87, tw + S * .04, S * .07);
+      c.fillStyle = '#151515'; c.textBaseline = 'middle'; fitFont(c, a, S * .7, S * .04, '"Special Elite", monospace'); c.fillText(a, S * .07, S * .906);
+      c.restore();
+    } },
+  { name: 'Static', col: '#00e5ff', depth: false,
+    titles: ['rewind me', 'tape hiss', 'late night channel', 'play / pause', 'vhs summer', 'tracking error'],
+    photo(img) {
+      const d = img.data, w = img.width, h = img.height, src = new Uint8ClampedArray(d), sh = Math.max(1, Math.round(w * .012)), band = (Date.now() / 30 % h) | 0;
+      for (let y = 0; y < h; y++) {
+        const hot = Math.abs(y - band) < h * .025, line = y % 2 ? .82 : 1;
+        for (let x = 0; x < w; x++) {
+          const i = (y * w + x) * 4, l = lum(d, i) * 255, n = (Math.random() - .5) * (hot ? 120 : 18);
+          const r = src[(y * w + Math.min(w - 1, x + sh)) * 4], g = src[i + 1], b = src[(y * w + Math.max(0, x - sh)) * 4 + 2];
+          d[i] = clamp((l + (r - l) * 1.4) * line + n, 0, 255); d[i + 1] = clamp((l + (g - l) * 1.4) * line + n, 0, 255); d[i + 2] = clamp((l + (b - l) * 1.4) * line + n, 0, 255);
+        }
+      }
+    },
+    back() {},
+    front(c, S, m) {
+      c.save(); c.fillStyle = '#fff'; c.shadowColor = 'rgba(0,0,0,.65)'; c.shadowOffsetX = c.shadowOffsetY = S * .006; c.textBaseline = 'top';
+      c.font = S * .085 + 'px VT323, monospace'; c.fillText('PLAY', S * .06, S * .05);
+      const pw = c.measureText('PLAY ').width; c.beginPath(); c.moveTo(S * .06 + pw, S * .07); c.lineTo(S * .06 + pw + S * .045, S * .095); c.lineTo(S * .06 + pw, S * .12); c.fill();
+      c.font = S * .05 + 'px VT323, monospace'; c.fillText(m.artist.toUpperCase(), S * .06, S * .145);
+      c.textBaseline = 'alphabetic'; c.fillText('SP ' + m.tc, S * .06, S * .95);
+      c.fillStyle = '#ffb000'; c.textAlign = 'right'; c.fillText(m.stamp, S * .94, S * .95);
+      c.textAlign = 'center'; c.shadowColor = 'transparent';
+      fitFont(c, m.title, S * .86, S * .12, 'VT323, monospace');
+      c.fillStyle = '#ff2bd6'; c.fillText(m.title, S / 2 - S * .007, S * .83); c.fillStyle = '#00e5ff'; c.fillText(m.title, S / 2 + S * .007, S * .83);
+      c.fillStyle = '#fff'; c.fillText(m.title, S / 2, S * .83);
+      c.restore();
+    } }
+];
+const BANDS = ['Velcro Sunday', 'Moth & Moped', 'The Quiet Arcade', 'Lilac Engine', 'Dial Tone Kids', 'Neon Ferns', 'Low Tide Club', 'Ghost Pepper Choir', 'The Vending Machines', 'Couch Cosmonauts', 'Saint Lemonade', 'Paper Comet'];
+let tplIdx = 0, nextMeta = null, catN = 1;
+const lastTitle = {};
+function newMeta(tpl) {
+  let title; do { title = tpl.titles[Math.floor(Math.random() * tpl.titles.length)]; } while (title === lastTitle[tpl.name] && tpl.titles.length > 1);
+  lastTitle[tpl.name] = title;
+  const now = new Date(), sec = Math.floor(Math.random() * 3600);
+  return { title, band: BANDS[Math.floor(Math.random() * BANDS.length)], cat: 'CS ' + String(4000 + catN).padStart(4, '0'), seed: (Math.random() * 1e9) | 0, year: YEAR,
+    stamp: now.toLocaleString('en-US', { month: 'short' }).toUpperCase() + ' ' + now.getDate() + ' ' + YEAR, tc: '0:' + String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0') };
+}
+const artistOf = m => $('artist').value.trim() || m.band;
+function setTpl(i) {
+  tplIdx = (i + TPL.length) % TPL.length; nextMeta = newMeta(TPL[tplIdx]);
+  $('ttxt').textContent = TPL[tplIdx].name; $('swatch').style.background = TPL[tplIdx].col;
+}
+try { $('artist').value = localStorage.getItem('coverShotArtist') || ''; } catch (e) {}
+$('artist').addEventListener('input', () => { try { localStorage.setItem('coverShotArtist', $('artist').value); } catch (e) {} });
+$('artist').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' || e.key === 'Escape') e.target.blur(); });
+
+/* ---------- Webcam, mapping and sampling ---------- */
+let V = { cw: 1, ch: 1, s: 1, vw: 1, vh: 1, ox: 0, oy: 0 };
+let tracker = null, segmenter = null, modelsP = null, mirrored = true, camOn = false, lastVT = -1;
+function view() {
+  const cw = innerWidth, ch = innerHeight, vw = video.videoWidth || 1, vh = video.videoHeight || 1, s = Math.max(cw / vw, ch / vh);
+  return { cw, ch, s, vw, vh, ox: (cw - vw * s) / 2, oy: (ch - vh * s) / 2 };
+}
+function toScreen(p) { const x = V.ox + p.x * V.vw * V.s; return { x: mirrored ? V.cw - x : x, y: V.oy + p.y * V.vh * V.s }; }
+// draws the square frame r (screen space, possibly tilted) into an N x N canvas, upright
+function sampleSquare(r, N, cv, ctx) {
+  fit(cv, N, N);
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, N, N); ctx.imageSmoothingEnabled = true;
+  ctx.translate(N / 2, N / 2); ctx.scale(N / r.s, N / r.s); ctx.rotate(-r.a); ctx.translate(-r.cx, -r.cy);
+  if (mirrored) { ctx.translate(V.cw, 0); ctx.scale(-1, 1); }
+  ctx.drawImage(video, V.ox, V.oy, V.vw * V.s, V.vh * V.s);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+}
+
+/* ---------- Cut-out of whoever or whatever is in the middle of the frame ---------- */
+function cleanMask(A, w, h, kx, ky) {
+  let s = ky * w + kx;
+  if (!A[s]) {
+    let bd = 1e9; s = -1; const R = Math.round(Math.max(w, h) * .15);
+    for (let y = Math.max(0, ky - R); y < Math.min(h, ky + R); y++) for (let x = Math.max(0, kx - R); x < Math.min(w, kx + R); x++)
+      if (A[y * w + x]) { const d = (x - kx) ** 2 + (y - ky) ** 2; if (d < bd) { bd = d; s = y * w + x; } }
+    if (s < 0) return 0;
+  }
+  const flood = (seed, ok) => {
+    const B = new Uint8Array(w * h), st = seed.filter(ok); st.forEach(i => B[i] = 1);
+    while (st.length) { const i = st.pop(), x = i % w;
+      if (x > 0 && !B[i - 1] && ok(i - 1)) { B[i - 1] = 1; st.push(i - 1); }
+      if (x < w - 1 && !B[i + 1] && ok(i + 1)) { B[i + 1] = 1; st.push(i + 1); }
+      if (i >= w && !B[i - w] && ok(i - w)) { B[i - w] = 1; st.push(i - w); }
+      if (i < w * h - w && !B[i + w] && ok(i + w)) { B[i + w] = 1; st.push(i + w); } }
+    return B;
+  };
+  const keep = flood([s], i => A[i]);
+  const edge = []; for (let x = 0; x < w; x++) edge.push(x, (h - 1) * w + x); for (let y = 0; y < h; y++) edge.push(y * w, y * w + w - 1);
+  const outside = flood(edge, i => !keep[i]);
+  let n = 0; for (let i = 0; i < A.length; i++) { A[i] = outside[i] ? 0 : 1; n += A[i]; }
+  return n;
+}
+function subjectMask(src) {
+  if (!segmenter) return null;
+  let A, mw, mh;
+  try {
+    const res = segmenter.segment(src, { keypoint: { x: .5, y: .5 } }), m = res.confidenceMasks && res.confidenceMasks[0];
+    if (m) { const f = m.getAsFloat32Array(); mw = m.width; mh = m.height; A = new Uint8Array(mw * mh); for (let i = 0; i < A.length; i++) A[i] = f[i] > .5 ? 1 : 0; }
+    res.close && res.close();
+  } catch (e) { console.warn('segment failed', e); return null; }
+  if (!A) return null;
+  const n = cleanMask(A, mw, mh, mw >> 1, mh >> 1);
+  if (n < mw * mh * .03 || n > mw * mh * .85) return null;
+  const hard = canvas(mw, mh), hc = hard.getContext('2d'), id = hc.createImageData(mw, mh);
+  for (let i = 0; i < A.length; i++) if (A[i]) id.data[i * 4 + 3] = 255;
+  hc.putImageData(id, 0, 0);
+  const soft = canvas(mw, mh), sc = soft.getContext('2d');
+  sc.filter = 'blur(' + Math.max(.6, mw / 300).toFixed(2) + 'px)'; sc.drawImage(hard, 0, 0);
+  return soft;
+}
+
+/* ---------- Composing a cover ---------- */
+function compose(tpl, m, src, mask, S, out, B) {
+  const N = src.width, img = rctx(src).getImageData(0, 0, N, N);
+  tpl.photo(img);
+  fit(B.photo, N, N).putImageData(img, 0, 0);
+  let cut = null;
+  if (mask && tpl.depth) {
+    const cc = fit(B.cut, N, N);
+    cc.globalCompositeOperation = 'copy'; cc.drawImage(B.photo, 0, 0);
+    cc.globalCompositeOperation = 'destination-in'; cc.drawImage(mask, 0, 0, N, N);
+    cc.globalCompositeOperation = 'source-over'; cut = B.cut;
+  }
+  const c = fit(out, S, S), meta = { ...m, artist: artistOf(m) };
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, S, S); c.imageSmoothingEnabled = true;
+  if (tpl.layout) tpl.layout(c, S, B.photo, cut, meta);
+  else { c.drawImage(B.photo, 0, 0, S, S); tpl.back(c, S, meta, !!cut); if (cut) c.drawImage(cut, 0, 0, S, S); tpl.front(c, S, meta); }
+}
+const bufC = () => { const c = canvas(1, 1); rctx(c); return c; };
+const P = { src: canvas(256, 256), photo: bufC(), cut: bufC(), out: canvas(1, 1), mask: null, maskT: 0 };
+const psrc = rctx(P.src);
+let segLive = true, segN = 0, segAvg = 0;
+function renderPreview(r, now) {
+  sampleSquare(r, 256, P.src, psrc);
+  if (segmenter && segLive && TPL[tplIdx].depth && now - P.maskT > 90) {
+    const t0 = performance.now();
+    P.mask = subjectMask(P.src); P.maskT = now;
+    const dt = performance.now() - t0;
+    if (++segN > 3) { segAvg = segAvg ? segAvg * .8 + dt * .2 : dt; if (segAvg > 35) { segLive = false; console.warn('Live cut-out preview off: segmentation too slow'); } }
+  }
+  compose(TPL[tplIdx], nextMeta, P.src, segLive ? P.mask : null, 420, P.out, P);
+}
+
+/* ---------- Models ---------- */
+function setLoad(text, p) { $('load').textContent = text; $('prog').style.width = (p * 100).toFixed(0) + '%'; }
+async function fetchModel(url, est, onp) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('Model download failed (' + r.status + ')');
+  const total = +r.headers.get('content-length') || est, rd = r.body.getReader(), parts = [];
+  let got = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; onp(got, total); }
+  const out = new Uint8Array(got); let o = 0;
+  for (const p of parts) { out.set(p, o); o += p.length; }
+  return out;
+}
+async function create(Task, files, opts) {
+  try { return await Task.createFromOptions(files, { ...opts, baseOptions: { modelAssetBuffer: opts.buf.slice(), delegate: 'GPU' } }); }
+  catch (e) { console.warn('GPU delegate failed, using CPU', e); return Task.createFromOptions(files, { ...opts, baseOptions: { modelAssetBuffer: opts.buf.slice(), delegate: 'CPU' } }); }
+}
+function loadModels() {
+  if (modelsP) return modelsP;
+  modelsP = (async () => {
+    const got = [0, 0], tot = [7819105, 6227884];
+    const prog = (i, g, t) => { got[i] = g; tot[i] = t; const p = (got[0] + got[1]) / (tot[0] + tot[1]); setLoad('Loading hand tracking and cut-out models… ' + Math.round(p * 100) + '%', .03 + p * .82); };
+    setLoad('Loading models…', .03);
+    const [mod, hb, sb] = await Promise.all([import(MP + '/vision_bundle.mjs'),
+      fetchModel(HAND_MODEL, tot[0], (g, t) => prog(0, g, t)),
+      fetchModel(SEG_MODEL, tot[1], (g, t) => prog(1, g, t)).catch(e => { console.warn(e); return null; })]);
+    setLoad('Starting models…', .9);
+    const files = await mod.FilesetResolver.forVisionTasks(MP + '/wasm');
+    const { buf: _, ...handOpts } = { buf: 0, runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: .5, minHandPresenceConfidence: .5, minTrackingConfidence: .5 };
+    tracker = await create(mod.HandLandmarker, files, { ...handOpts, buf: hb });
+    if (sb && mod.InteractiveSegmenterLegacy) {
+      try {
+        segmenter = await create(mod.InteractiveSegmenterLegacy, files, { buf: sb, outputConfidenceMasks: true, outputCategoryMask: false });
+        subjectMask(canvas(256, 256));
+      } catch (e) { console.warn('Cut-out model unavailable; covers will have no cut-out', e); segmenter = null; }
+    }
+    setLoad(segmenter ? 'Ready' : 'Ready (cut-outs unavailable)', 1);
+  })();
+  modelsP.catch(e => { console.error(e); modelsP = null; setLoad('Could not load the models. Check your connection and reload.', 0); });
+  return modelsP;
+}
+function camError(e) {
+  if (e.name === 'Insecure') return 'This browser blocked the webcam on this address. Open the page from http://localhost (see the instructions) in Chrome.';
+  if (e.name === 'NotAllowedError') return 'Webcam access was blocked. Allow the camera for this page (the icon in the address bar), then click Start again.';
+  if (e.name === 'NotFoundError' || e.name === 'OverconstrainedError') return 'No webcam was found.';
+  if (e.name === 'NotReadableError') return 'The webcam is busy in another app (Zoom, FaceTime, OBS…). Close it and try again.';
+  return 'Could not start the webcam: ' + (e.message || e.name);
+}
+async function startCamera() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw Object.assign(new Error('insecure'), { name: 'Insecure' });
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } } });
+  video.srcObject = stream;
+  await video.play().catch(() => {});
+  mirrored = stream.getVideoTracks()[0].getSettings().facingMode !== 'environment';
+  document.body.classList.toggle('mirror', mirrored);
+  camOn = true; lastVT = -1;
+}
+$('go').onclick = async () => {
+  sfxInit(); $('err').classList.remove('on'); $('go').disabled = true;
+  try { await startCamera(); $('intro').hidden = true; loadModels(); }
+  catch (e) { const el = $('err'); el.textContent = camError(e); el.classList.add('on'); }
+  $('go').disabled = false;
+};
+
+/* ---------- Sound ---------- */
+let actx = null, muted = false;
+function sfxInit() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) { actx = null; } }
+function shutter() {
+  if (!actx || muted) return;
+  const n = Math.round(actx.sampleRate * .11), b = actx.createBuffer(1, n, actx.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) { const t = i / n; d[i] = (Math.random() * 2 - 1) * (t < .3 ? Math.pow(1 - t / .3, 3) : t > .55 ? Math.pow(1 - (t - .55) / .45, 4) * .8 : 0); }
+  const s = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
+  s.buffer = b; f.type = 'bandpass'; f.frequency.value = 2400; f.Q.value = .7; g.gain.value = .6;
+  s.connect(f).connect(g).connect(actx.destination); s.start();
+}
+
+/* ---------- Hands: two L shapes make the frame, a pinch is the shutter ---------- */
+const sub = (a, b) => ({ x: a.x - b.x, y: a.y - b.y, z: (a.z || 0) - (b.z || 0) });
+function intersect(p1, p2, p3, p4) {
+  const d = (p1.x - p2.x) * (p3.y - p4.y) - (p1.y - p2.y) * (p3.x - p4.x);
+  if (Math.abs(d) < 1e-6) return null;
+  const t = ((p1.x - p3.x) * (p3.y - p4.y) - (p1.y - p3.y) * (p3.x - p4.x)) / d;
+  return { x: p1.x + t * (p2.x - p1.x), y: p1.y + t * (p2.y - p1.y) };
+}
+function handInfo(lm, w) {
+  const pts = lm.map(toScreen);
+  const ratio = (t, m) => d3(w[t], w[0]) / Math.max(d3(w[m], w[0]), 1e-4);
+  const ri = ratio(8, 5), rr = ratio(16, 13), rp = ratio(20, 17);
+  const palm = Math.max(d3(w[0], w[9]), 1e-4), pinch = d3(w[4], w[8]) / palm, thumbOut = d3(w[4], w[5]) / palm;
+  const td = sub(w[4], w[2]), id = sub(w[8], w[5]);
+  const ang = Math.acos(clamp((td.x * id.x + td.y * id.y + td.z * id.z) / (Math.hypot(td.x, td.y, td.z) * Math.hypot(id.x, id.y, id.z) || 1), -1, 1)) * 57.3;
+  const isL = ri > 1.55 && thumbOut > .55 && (rr + rp) / 2 < 1.55 && ang > 35 && ang < 145;
+  const size = Math.hypot(pts[0].x - pts[9].x, pts[0].y - pts[9].y);
+  let corner = intersect(pts[2], pts[4], pts[5], pts[8]);
+  if (!corner || Math.hypot(corner.x - pts[5].x, corner.y - pts[5].y) > size * 1.2) corner = { x: (pts[2].x + pts[5].x) / 2, y: (pts[2].y + pts[5].y) / 2 };
+  return { pts, isL, pinch, ri, size, corner, idir: sub(pts[8], pts[5]), tdir: sub(pts[4], pts[2]),
+    pinched: !isL && pinch < .25 && ri > 1, open: isL || pinch > .4 };
+}
+const fAx = new OneEuro(1.4, .02), fAy = new OneEuro(1.4, .02), fBx = new OneEuro(1.4, .02), fBy = new OneEuro(1.4, .02), fT = new OneEuro(1, .3);
+let hands = [], lastDetect = -1e9, frame = null, frameSeen = -1e9, hist = [], pinching = false, lastSnapT = -1e9, covers = [], drag = null;
+function makeFrame(h1, h2, now) {
+  const [p, q] = h1.corner.x <= h2.corner.x ? [h1, h2] : [h2, h1];
+  let C = 0, S = 0;
+  for (const h of [p, q]) for (const d of [h.idir, h.tdir]) { const a = Math.atan2(d.y, d.x) * 4; C += Math.cos(a); S += Math.sin(a); }
+  if (now - frameSeen > 250) [fAx, fAy, fBx, fBy, fT].forEach(f => f.reset());
+  const th = clamp(fT.filter(Math.atan2(S, C) / 4, now), -.6, .6);
+  const A = { x: fAx.filter(p.corner.x, now), y: fAy.filter(p.corner.y, now) }, B = { x: fBx.filter(q.corner.x, now), y: fBy.filter(q.corner.y, now) };
+  const dx = B.x - A.x, dy = B.y - A.y, c = Math.cos(th), s = Math.sin(th);
+  const w = Math.abs(dx * c + dy * s), h = Math.abs(-dx * s + dy * c), side = (w + h) / 2;
+  if (w < 70 || h < 70) return null;
+  return { cx: (A.x + B.x) / 2, cy: (A.y + B.y) / 2, s: side, a: th, A, B };
+}
+// the frame as it was just before the fingers moved to pinch
+function frameAt(t) { let f = hist.length ? hist[0].f : frame; for (const e of hist) if (e.t <= t) f = e.f; return f; }
+const ghost = now => !drag && !frameLive(now) && now - frameSeen < GHOST_MS && now - lastSnapT > 300 ? frameAt(frameSeen - 160) : null;
+const frameLive = now => frame && now - frameSeen < 120;
+function onHands(res, now) {
+  hands = res.landmarks.map((lm, i) => handInfo(lm, res.worldLandmarks[i]));
+  lastDetect = now;
+  if (drag) return;
+  const Ls = hands.filter(h => h.isL), fr = Ls.length >= 2 ? makeFrame(Ls[0], Ls[1], now) : null;
+  if (fr) { frame = fr; frameSeen = now; hist.push({ t: now, f: fr }); while (hist.length && now - hist[0].t > 1200) hist.shift(); }
+  if (!pinching && hands.some(h => h.pinched)) {
+    pinching = true;
+    if (now - frameSeen < GHOST_MS && now - lastSnapT > 600) snap(frameAt(frameSeen - 160), now);
+  } else if (pinching && hands.every(h => h.open)) pinching = false;
+}
+
+/* ---------- Taking the shot ---------- */
+function snap(f, now) {
+  if (!f || !camOn || !video.videoWidth) return;
+  const tpl = TPL[tplIdx], m = { ...nextMeta, artist: artistOf(nextMeta) };
+  const src = canvas(512, 512); sampleSquare(f, 512, src, rctx(src));
+  const img = canvas(800, 800);
+  compose(tpl, m, src, tpl.depth ? subjectMask(src) : null, 800, img, { photo: bufC(), cut: bufC() });
+  covers.push({ r: { cx: f.cx, cy: f.cy, s: f.s, a: f.a }, img, born: now, dying: 0, tpl, m });
+  const alive = covers.filter(c => !c.dying);
+  if (alive.length > MAX_COVERS) alive[0].dying = now;
+  shutter(); catN++;
+  toast('“' + m.title + '” by ' + m.artist);
+  lastSnapT = now; hist = []; frame = null; frameSeen = -1e9;
+  setTpl(tplIdx + 1);
+}
+function coverAt(x, y) {
+  for (let i = covers.length - 1; i >= 0; i--) {
+    const c = covers[i]; if (c.dying) continue;
+    const dx = x - c.r.cx, dy = y - c.r.cy, ca = Math.cos(-c.r.a), sa = Math.sin(-c.r.a);
+    if (Math.abs(dx * ca - dy * sa) <= c.r.s / 2 && Math.abs(dx * sa + dy * ca) <= c.r.s / 2) return c;
+  }
+  return null;
+}
+function saveCover(c) {
+  const a = document.createElement('a');
+  a.href = c.img.toDataURL('image/png');
+  a.download = ((c.m.title + ' - ' + c.m.artist).replace(/[^\w\-& ]+/g, '').trim() || 'cover') + '.png';
+  document.body.appendChild(a); a.click(); a.remove();
+  toast('Saved “' + c.m.title + '”');
+}
+/* mouse: drag a square to frame, click a cover to save it */
+hud.addEventListener('pointerdown', e => { if (e.button) return; sfxInit(); drag = { x0: e.clientX, y0: e.clientY, moved: false, hit: coverAt(e.clientX, e.clientY) }; hud.setPointerCapture(e.pointerId); });
+hud.addEventListener('pointermove', e => {
+  if (!drag) { hud.style.cursor = coverAt(e.clientX, e.clientY) ? 'pointer' : 'crosshair'; return; }
+  const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0, s = Math.max(Math.abs(dx), Math.abs(dy));
+  if (s > 8) drag.moved = true;
+  if (drag.moved && camOn) frame = { cx: drag.x0 + Math.sign(dx || 1) * s / 2, cy: drag.y0 + Math.sign(dy || 1) * s / 2, s, a: 0, manual: true };
+});
+hud.addEventListener('pointerup', () => {
+  if (!drag) return;
+  const d = drag; drag = null;
+  if (d.moved && frame && frame.manual) { if (frame.s >= 60) snap(frame, performance.now()); frame = null; }
+  else if (!d.moved && d.hit) saveCover(d.hit);
+});
+hud.addEventListener('pointercancel', () => { drag = null; if (frame && frame.manual) frame = null; });
+
+/* ---------- Drawing ---------- */
+function rr(c, x, y, w, h, r) { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); }
+function sizeHud() {
+  const dpr = Math.min(devicePixelRatio || 1, 2), w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
+  if (hud.width !== w || hud.height !== h) { hud.width = w; hud.height = h; }
+  hctx.setTransform(dpr, 0, 0, dpr, 0, 0); hctx.clearRect(0, 0, innerWidth, innerHeight);
+}
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+function drawVinyl(c, s, col) {
+  c.beginPath(); c.arc(0, 0, s * .47, 0, 7); c.fillStyle = '#0d0d10'; c.fill();
+  c.lineWidth = Math.max(1, s * .004); c.strokeStyle = 'rgba(255,255,255,.07)';
+  for (let k = 0; k < 7; k++) { c.beginPath(); c.arc(0, 0, s * (.2 + k * .038), 0, 7); c.stroke(); }
+  if (c.createConicGradient) {
+    const g = c.createConicGradient(-.6, 0, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.08, 'rgba(255,255,255,.16)'); g.addColorStop(.16, 'rgba(255,255,255,0)');
+    g.addColorStop(.5, 'rgba(255,255,255,0)'); g.addColorStop(.58, 'rgba(255,255,255,.12)'); g.addColorStop(.66, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    c.beginPath(); c.arc(0, 0, s * .47, 0, 7); c.fillStyle = g; c.fill();
+  }
+  c.beginPath(); c.arc(0, 0, s * .16, 0, 7); c.fillStyle = col; c.fill();
+  c.beginPath(); c.arc(0, 0, s * .014, 0, 7); c.fillStyle = '#0d0d10'; c.fill();
+}
+function drawCover(c, cv, now) {
+  const { cx, cy, s, a } = cv.r, age = now - cv.born, pop = age < 300 ? 1 - age / 300 : 0, slide = easeOut(clamp((age - 180) / 650, 0, 1));
+  c.save(); c.globalAlpha = cv.dying ? clamp(1 - (now - cv.dying) / 300, 0, 1) : 1;
+  c.translate(cx, cy); c.rotate(a); c.scale(1 + pop * .08, 1 + pop * .08);
+  if (slide > 0) { c.save(); c.translate(slide * s * .34, 0); c.rotate(slide * 1.2); drawVinyl(c, s, cv.tpl.col); c.restore(); }
+  c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = s * .08; c.shadowOffsetY = s * .03;
+  c.drawImage(cv.img, -s / 2, -s / 2, s, s); c.shadowColor = 'transparent';
+  const g = c.createLinearGradient(-s / 2, -s / 2, s / 2, s / 2); g.addColorStop(0, 'rgba(255,255,255,.14)'); g.addColorStop(.4, 'rgba(255,255,255,0)');
+  c.fillStyle = g; c.fillRect(-s / 2, -s / 2, s, s);
+  if (pop) { c.fillStyle = 'rgba(255,255,255,' + pop + ')'; c.fillRect(-s / 2, -s / 2, s, s); }
+  c.restore();
+}
+function drawPreview(c, f, now, label, alpha) {
+  renderPreview(f, now);
+  const { cx, cy, s, a } = f, tpl = TPL[tplIdx];
+  c.save(); c.globalAlpha = alpha; c.translate(cx, cy); c.rotate(a);
+  c.drawImage(P.out, -s / 2, -s / 2, s, s);
+  c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,255,.9)'; c.strokeRect(-s / 2, -s / 2, s, s);
+  const k = s / 2, l = Math.min(36, s * .16);
+  c.beginPath();
+  for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { c.moveTo(sx * (k + 6), sy * (k + 6 - l)); c.lineTo(sx * (k + 6), sy * (k + 6)); c.lineTo(sx * (k + 6 - l), sy * (k + 6)); }
+  c.lineWidth = 5; c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = tpl.col; c.stroke();
+  c.font = '700 15px Fredoka, system-ui, sans-serif';
+  const tw = c.measureText(label).width + 22;
+  c.fillStyle = tpl.col; rr(c, -k - 6, -k - 40, tw, 26, 13); c.fill();
+  c.fillStyle = '#14110f'; c.textBaseline = 'middle'; c.fillText(label, -k + 5, -k - 27);
+  c.restore();
+}
+function drawHud(now) {
+  sizeHud();
+  const c = hctx;
+  covers = covers.filter(cv => !cv.dying || now - cv.dying < 300);
+  for (const cv of covers) drawCover(c, cv, now);
+  if (!camOn || !video.videoWidth) return;
+  const tplName = TPL[tplIdx].name;
+  if (frame && (frame.manual || frameLive(now))) drawPreview(c, frame, now, tplName + (frame.manual ? ' · release to snap' : ' · pinch to snap'), 1);
+  else { const g = ghost(now); if (g) drawPreview(c, g, now, tplName + ' · pinch to snap', clamp((GHOST_MS - (now - frameSeen)) / 300, 0, 1)); }
+  if (now - lastDetect > 250) return;
+  for (const h of hands) {
+    const p = h.pts;
+    if (DEBUG) { c.beginPath(); for (const [a, b] of BONES) { c.moveTo(p[a].x, p[a].y); c.lineTo(p[b].x, p[b].y); } c.lineWidth = 2; c.strokeStyle = 'rgba(255,255,255,.6)'; c.stroke(); }
+    c.fillStyle = h.pinched ? '#ffd23f' : h.isL ? '#fff' : 'rgba(255,255,255,.6)';
+    for (const k of [4, 8]) { c.beginPath(); c.arc(p[k].x, p[k].y, h.pinched ? 7 : 5, 0, 7); c.fill(); }
+  }
+}
+
+/* ---------- Status, toasts, keys ---------- */
+let toastT = 0;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2000); }
+function setStatus(s, text) { if (statusEl.dataset.s !== s) statusEl.dataset.s = s; if (statusTxt.textContent !== text) statusTxt.textContent = text; }
+function updateStatus(now) {
+  if (!camOn) return setStatus('none', 'Webcam off');
+  if (drag && drag.moved) return setStatus('frame', 'Release to snap');
+  if (!tracker) return setStatus('none', 'Loading models… you can drag a box meanwhile');
+  if (frameLive(now) || ghost(now)) return setStatus('frame', 'Pinch your fingers to snap');
+  if (now - lastSnapT < 1500) return setStatus('open', 'Got it! Frame somewhere new');
+  const fresh = now - lastDetect < 300, nL = fresh ? hands.filter(h => h.isL).length : 0;
+  if (nL === 1) return setStatus('open', 'Now an L with your other hand');
+  if (fresh && hands.length) return setStatus('open', 'Make an L with each hand');
+  setStatus('none', 'Hold up both hands and make a frame');
+}
+$('prev').onclick = () => setTpl(tplIdx - 1);
+$('next').onclick = () => setTpl(tplIdx + 1);
+function clearCovers() { const now = performance.now(); covers.forEach(c => c.dying = c.dying || now); }
+$('clear').onclick = clearCovers;
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || !$('intro').hidden) return;
+  sfxInit();
+  const k = e.key.toLowerCase(), now = performance.now();
+  if (k === ' ') { e.preventDefault(); const f = frameLive(now) ? frame : ghost(now); if (f) snap(f, now); else toast('Make a frame with both hands first, or drag a box'); }
+  else if (k === 'arrowleft') setTpl(tplIdx - 1);
+  else if (k === 'arrowright') setTpl(tplIdx + 1);
+  else if (k >= '1' && k <= String(TPL.length)) setTpl(+k - 1);
+  else if (k === 'c') clearCovers();
+  else if (k === 'v') toggleRec();
+  else if (k === 'm') { muted = !muted; toast(muted ? 'Sound off' : 'Sound on'); }
+});
+
+/* ---------- Recording: the webcam and covers, without the buttons ---------- */
+let rec = null;
+function toggleRec() {
+  if (rec) { rec.mr.stop(); return; }
+  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return toast('Recording is not supported in this browser');
+  const scale = Math.min(1.5, 1920 / innerWidth), cv = canvas(Math.round(innerWidth * scale) & ~1, Math.round(innerHeight * scale) & ~1);
+  const type = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)) || '';
+  const mr = new MediaRecorder(cv.captureStream(30), type ? { mimeType: type, videoBitsPerSecond: 8e6 } : undefined), chunks = [];
+  mr.ondataavailable = e => e.data.size && chunks.push(e.data);
+  mr.onstop = () => {
+    const blob = new Blob(chunks, { type: mr.mimeType || 'video/webm' }), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'cover-shot-' + Date.now() + (blob.type.includes('mp4') ? '.mp4' : '.webm');
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    rec = null; $('rec').setAttribute('aria-pressed', 'false'); $('rec').querySelector('span').textContent = 'Record';
+    toast('Video saved to your downloads');
+  };
+  rec = { mr, ctx: cv.getContext('2d'), scale, t0: performance.now() };
+  mr.start(500); $('rec').setAttribute('aria-pressed', 'true');
+}
+$('rec').onclick = toggleRec;
+function composeRec(now) {
+  const c = rec.ctx; c.setTransform(rec.scale, 0, 0, rec.scale, 0, 0);
+  c.fillStyle = '#000'; c.fillRect(0, 0, innerWidth, innerHeight);
+  if (camOn && video.videoWidth) { c.save(); if (mirrored) { c.translate(V.cw, 0); c.scale(-1, 1); } c.drawImage(video, V.ox, V.oy, V.vw * V.s, V.vh * V.s); c.restore(); }
+  c.drawImage(hud, 0, 0, innerWidth, innerHeight);
+  const s = Math.floor((now - rec.t0) / 1000), lab = 'Stop · ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  const span = $('rec').querySelector('span'); if (span.textContent !== lab) span.textContent = lab;
+}
+
+/* ---------- Main loop ---------- */
+function loop(now) {
+  requestAnimationFrame(loop);
+  V = view();
+  if (tracker && camOn && video.readyState >= 2 && video.currentTime !== lastVT) {
+    lastVT = video.currentTime;
+    let res = null;
+    try { res = tracker.detectForVideo(video, now); } catch (e) { console.warn(e); }
+    if (res) onHands(res, now);
+  }
+  drawHud(now);
+  updateStatus(now);
+  if (rec) composeRec(now);
+}
+['40px Anton', '40px "Archivo Black"', '40px Bungee', '40px Pacifico', 'italic 700 40px "Playfair Display"', '40px "Special Elite"', '40px VT323', '600 40px Fredoka']
+  .forEach(f => document.fonts && document.fonts.load(f).catch(() => {}));
+setTpl(0);
+requestAnimationFrame(loop);
+loadModels();
+if (DEBUG) window.__cs = { get covers() { return covers; }, get frame() { return frame; }, get hands() { return hands; }, get tplIdx() { return tplIdx; }, get segmenter() { return !!segmenter; }, get segLive() { return segLive; },
+  render(i, src, S) { const out = canvas(1, 1), t = TPL[i]; compose(t, newMeta(t), src, t.depth ? subjectMask(src) : null, S || 400, out, { photo: bufC(), cut: bufC() }); return out.toDataURL(); }, names: TPL.map(t => t.name) };
+}
+</script>
+</body>
+</html>
