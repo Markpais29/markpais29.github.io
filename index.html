@@ -186,7 +186,7 @@ body{transition:background-color 1.1s}header,nav{transition:background-color 1.1
 #apps svg{display:block;width:100%;aspect-ratio:4/3;background:#151823}
 #apps small{display:block;margin-top:5px;font-size:15px;font-weight:400;line-height:1.35;color:#b9bdc9}
 @media(max-width:560px){#apps{grid-template-columns:1fr}}
-#drive{height:46px;margin:0 22px 22px;padding:0 20px;border:0;border-radius:30px;background:var(--blue);color:#fff;font-family:inherit;font-size:17px;font-weight:600;cursor:pointer;transition:transform .5s var(--spring)}#drive:active{transform:scale(.94)}
+#drive,#fly{height:46px;margin:0 22px 22px;padding:0 20px;border:0;border-radius:30px;background:var(--blue);color:#fff;font-family:inherit;font-size:17px;font-weight:600;cursor:pointer;transition:transform .5s var(--spring)}#drive:active,#fly:active{transform:scale(.94)}
 .reel{position:relative;width:min(100%,380px)}
 .reel button{position:absolute;right:14px;top:14px;height:44px;padding:0 18px;border:0;border-radius:30px;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font:500 15px inherit;font-family:inherit;cursor:pointer}
 </style>
@@ -194,7 +194,7 @@ body{transition:background-color 1.1s}header,nav{transition:background-color 1.1
   <p class="stamp">2026</p>
   <h2 class="b"><span>What have you built?</span></h2>
   <p class="b"><span>Meet Hoopla, a drone that drives and hops.</span></p>
-  <figure class="box"><video src="img/drone.mp4" poster="img/drone.jpg" muted loop playsinline preload="metadata" aria-label="Hoopla, a simulated drone, rolling along a road on its hoops, then hopping over an obstacle"></video><figcaption>After a disaster, the ground is covered in debris and a drone's battery doesn't last long. So this one rolls, then hops over whatever's in the way instead of flying the whole distance. Designed in CAD, tested in simulation.</figcaption></figure>
+  <figure class="box"><video src="img/hoopla.mp4" poster="img/hoopla.jpg" width="1080" height="608" style="height:auto" muted loop playsinline preload="metadata" aria-label="Hoopla, a drone with four big hoops, rolling down a street full of rubble, hopping over a pile of broken concrete, then shown from above and as separate parts that snap together"></video><figcaption>After a disaster, the ground is covered in debris and a drone's battery doesn't last long. So this one rolls, then hops over whatever's in the way instead of flying the whole distance. Designed in CAD, tested in simulation, animated in Blender.</figcaption><button id="fly">See how far you can get</button></figure>
   <p class="b"><span>And Deo, a rover that balances on one ball.</span></p>
   <figure class="box" id="rover"><video src="img/rover.mp4" poster="img/rover.jpg" width="1080" height="608" style="height:auto" muted loop playsinline preload="metadata" aria-label="Deo, a small rover, rolling through a living room on one ball, opening up to show its parts, mapping the room, then making a keychain buzz when someone walks in"></video><figcaption>I wanted my room to tell me when someone walks in while I'm out. So I designed a little rover that learns the layout, finds a good spot to park, and buzzes a keychain in my pocket. No camera. The shape came from an upside-down roll-on deodorant, hence the name. Designed in CAD, animated in Blender.</figcaption><button id="drive">Try to knock it over</button></figure>
   <p class="b"><span>Four space games. Tap one to play.</span></p>
@@ -317,6 +317,7 @@ const play=e=>{const b=e.target.closest('button');if(!b)return;const n=$('span',
   if(cam&&!live){$('span',b).textContent='Plays on the live site';setTimeout(()=>$('span',b).textContent=n,1800);return}
   const f=document.createElement('iframe');f.allow='camera';f.src=`toys/${b.dataset.f}.html`;f.title=n;open(n,f)};
 $('#toys').onclick=$('#games').onclick=$('#apps').onclick=play;
+$('#fly').onclick=()=>{const f=document.createElement('iframe');f.src='toys/hoopla.html';f.title='Hoopla, a game';open('Hoopla',f)};
 $('#drive').onclick=()=>{const f=document.createElement('iframe');f.src='toys/rover.html';f.title='Deo, live simulation';open('Deo',f)};
 $('#posters').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=document.createElement('div');d.className='pic';d.innerHTML=`<img src="img/poster-${b.dataset.p}-full.jpg" alt="${$('img',b).alt}">`;open(b.dataset.p==='uuraf'?'UURAF 2026':'MidSURE 2026',d)};
 $('#sx').onclick=()=>sheet.close();
