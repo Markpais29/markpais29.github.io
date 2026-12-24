@@ -1,0 +1,334 @@
+Make me an iPhone Home Screen widget from the finished code below, and check that it works. Please keep its look and behavior exactly as they are: don't redesign it or suggest other ideas.
+
+What it does: it shows how many days in a row I've spent at least 15 minutes in Claude, as a spiral of 365 dots, one a day. My iPhone and Mac log each session by themselves into a Google Calendar of mine called "Build Log", as events named "Claude iPhone" and "Claude Mac". The widget reads that calendar through the Google Calendar connector and changes nothing in it. Yes, you may read Build Log once now to build this.
+
+It is a painted widget in two parts, art.js (the drawing) and live.js (the data). Check every 30 minutes, tap the center to refresh, and turn orange after 8 PM while I'm under the goal. If my Build Log is still empty, that's fine: day 1 starts with my first session.
+
+===== widget.json =====
+{
+ "name": "Claude Streak",
+ "prompt": "A streak of daily time spent in Claude on iPhone and Mac, logged automatically into the Build Log calendar in Google Calendar. 1 dot a day in a spiral of 365, check every 30 minutes, tap the center to refresh, orange after 8 PM while under the goal, this week vs last week, soft yellow from day 50 and bright gold by day 100, iPhone vs Mac split, a warning when a logger goes silent",
+ "look": {
+  "level": 2,
+  "style": "Year of light",
+  "idea": "365 points of light in one spiral",
+  "hero": "streak in large white figures",
+  "verdict": "day streak",
+  "archetype": "picture",
+  "palette": "black, white, green, earned gold",
+  "type": "system"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": {
+  "name": "Google Calendar",
+  "tools": [
+   "list_calendars",
+   "list_events"
+  ]
+ },
+ "updates": [
+  {
+   "kind": "poll",
+   "origin": "asked",
+   "words": "check every 30 minutes",
+   "minutes": 30
+  },
+  {
+   "kind": "clock",
+   "origin": "asked",
+   "words": "after 8 PM",
+   "every": 1440
+  }
+ ]
+}
+
+===== art.js =====
+// A year as 365 points of light in 1 sunflower spiral, like an instrument display behind black glass.
+// Composition: 1 number in still black space. The spiral starts at its edge on day 1 and grows outward, so the year is always whole.
+// Light: the points are the only light. Longer days are larger and nearer to white mint, never merely another hue.
+// Lettering: the system face, white for the number, gray for its name, green for today. Nothing is written twice.
+// Details: 1. exact golden angle, 1 pitch in the whole field. 2. points shrink toward the glass edge, as under a lens.
+// 3. days to come are fine graphite, in faint arms. 4. a missed day is an open hairline ring, today a green point in a fine white one.
+// 5. from day 50 of a streak each day is a little more golden, and from day 100 on it is bright gold. A break is green again.
+const GROUND = "#050706";
+const TAU = Math.PI * 2, GOLDEN = Math.PI * (3 - Math.sqrt(5));
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, f) => a + (b - a) * f;
+const smooth = (a, b, v) => { const f = clamp((v - a) / (b - a)); return f * f * (3 - 2 * f); };
+const rgb = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16));
+const tone = (stops, v) => { const x = clamp(v, 0, 0.9999) * (stops.length - 1), i = Math.floor(x); return "rgb(" + stops[i].map((a, k) => Math.round(mix(a, stops[i + 1][k], x - i))).join(",") + ")"; };
+const GREEN = ["#0B4A31", "#12804F", "#1FBF76", "#5CF0A8", "#D2FFE8"].map(rgb), ALERT = ["#7A1C14", "#FF5B4A", "#FFB3A6"].map(rgb);
+
+// signed distance to a box with round corners
+const box = (x, y, cx, cy, hw, hh, r) => { const qx = Math.abs(x - cx) - hw + r, qy = Math.abs(y - cy) - hh + r; return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r; };
+
+// F is the field { x, y, hw, hh, r }, H the still space in it { x, y, hw, hh, r }: the first 365 seats of the spiral that lie between them
+function field(F, H) {
+  const far = Math.max(...[-1, 1].flatMap(i => [-1, 1].map(j => Math.hypot(F.x + i * F.hw - H.x, F.y + j * F.hh - H.y))));
+  const lay = p => {
+    const out = [], end = (far / p) ** 2 * Math.PI;
+    for (let n = 1; n < end && out.length < 365; n++) {
+      const r = p * Math.sqrt(n / Math.PI), a = n * GOLDEN, x = H.x + r * Math.cos(a), y = H.y + r * Math.sin(a);
+      if (box(x, y, H.x, H.y, H.hw, H.hh, H.r) < p * 0.5) continue;
+      const edge = -box(x, y, F.x, F.y, F.hw, F.hh, F.r);
+      if (edge < p * 0.2) continue;
+      out.push({ x, y, r, a: Math.atan2(y - H.y, x - H.x), lens: mix(0.42, 1, smooth(0, p * 2.6, edge)) });
+    }
+    return out;
+  };
+  let lo = 2, hi = 40;
+  for (let i = 0; i < 13; i++) { const mid = (lo + hi) / 2; if (lay(mid).length >= 365) lo = mid; else hi = mid; }
+  return { list: lay(lo), R: lo * 0.45 };
+}
+
+// how golden a day is, by its place in the streak: 0 on day 50, 1 from day 100 on, null while it is still green
+const GOLD = ["#FFF08F", "#FFD84D", "#FFB90F"].map(rgb), warm = n => (n >= 50 ? clamp((n - 50) / 50) : null);
+const gold = (t, by) => { const x = clamp(t) * 1.9999, i = Math.floor(x); return "rgb(" + GOLD[i].map((v, k) => Math.round(clamp(mix(v, GOLD[i + 1][k], x - i) * by, 0, 255))).join(",") + ")"; };
+
+function year(c, w, h, F, H, d) {
+  const g = c.createRadialGradient(H.x, H.y, 0, H.x, H.y, Math.max(w, h) * 0.75);
+  g.addColorStop(0, "#0C1512"); g.addColorStop(0.5, "#080C0B"); g.addColorStop(1, GROUND);
+  c.fillStyle = GROUND; c.fillRect(-12, 0, w + 24, h); c.fillStyle = g; c.fillRect(-12, 0, w + 24, h);
+
+  const { list, R } = field(F, H), last = d.stones.length - 1, runs = d.runs ?? [], big = n => n === 50 || n === 100;
+  const quiet = Array.from({ length: 7 }, () => new Path2D()), lit = [], open = new Path2D();
+  list.forEach((s, i) => {
+    const m = d.stones[i];
+    if (i > last || (i === last && !(m > 0))) { // to come
+      const arm = 0.5 + 0.5 * Math.cos(2 * s.a - s.r / (R * 5.2)), r = R * s.lens * mix(0.30, 0.50, arm), p = quiet[Math.min(6, Math.floor(arm * 7))];
+      if (i !== last) { p.moveTo(s.x + r, s.y); p.arc(s.x, s.y, r, 0, TAU); }
+    } else if (m <= 0) { const r = R * s.lens * 0.52; open.moveTo(s.x + r, s.y); open.arc(s.x, s.y, r, 0, TAU); }
+    else { const won = m >= d.goal, f = won ? smooth(0, 1, (m - d.goal) / Math.max(30, 90 - d.goal)) : 0; const g = won ? warm(runs[i]) : null, top = won && big(runs[i]); if (i !== last) lit.push({ s, r: R * (top ? 1.12 * Math.max(0.8, s.lens) : s.lens * (won ? mix(0.70, 1.0, f) : 0.5)), v: won ? mix(0.42, 0.80, f) : 0.16, f, g, top }); }
+  });
+  quiet.forEach((p, k) => { c.fillStyle = "rgba(214,232,224," + mix(0.15, 0.46, k / 6).toFixed(3) + ")"; c.fill(p); });
+  c.strokeStyle = "rgba(214,232,224,0.42)"; c.lineWidth = Math.max(0.6, R * 0.13); c.stroke(open);
+
+  // a close, low halo, only from long days
+  if (lit.some(p => p.f > 0.3 && p.g == null)) c.layer({ filter: "blur(" + (R * 1.0).toFixed(1) + "px)", globalAlpha: 0.42 }, () => { const p = new Path2D(); lit.forEach(({ s, r, f, g }) => { if (f > 0.3 && g == null) { p.moveTo(s.x + r, s.y); p.arc(s.x, s.y, r * 1.12, 0, TAU); } }); c.fillStyle = "#1FD586"; c.fill(p); });
+  const sun = lit.filter(p => p.g != null && (p.top || p.f > 0.3));
+  if (sun.length) c.layer({ filter: "blur(" + (R * 1.0).toFixed(1) + "px)", globalAlpha: 0.5 }, () => { for (const { s, r, g, top } of sun) { c.fillStyle = gold(g, 0.92); c.beginPath(); c.arc(s.x, s.y, r * (top ? 1.3 : 1.1), 0, TAU); c.fill(); } });
+  // each point: 1 calm gradient, lighter where it faces up
+  for (const { s, r, v, g } of lit) {
+    const b = c.createLinearGradient(0, s.y - r, 0, s.y + r); b.addColorStop(0, g == null ? tone(GREEN, v + 0.13) : gold(g, 1.08)); b.addColorStop(1, g == null ? tone(GREEN, v - 0.1) : gold(g, 0.93));
+    c.fillStyle = b; c.beginPath(); c.arc(s.x, s.y, r, 0, TAU); c.fill();
+  }
+  // today
+  const s = list[last];
+  if (s) {
+    const met = d.min >= d.goal, r = R * 0.62;
+    c.fillStyle = GROUND; c.beginPath(); c.arc(s.x, s.y, R * 1.32, 0, TAU); c.fill();
+    c.strokeStyle = met ? "#FFFFFF" : "rgba(255,255,255,0.75)"; c.lineWidth = Math.max(0.8, R * 0.16); c.beginPath(); c.arc(s.x, s.y, R * 1.1, 0, TAU); c.stroke();
+    if (d.min > 0) { const g = met ? warm(runs[last]) : null; c.fillStyle = g == null ? tone(GREEN, met ? 0.78 : 0.6) : gold(g, 1); c.beginPath(); c.arc(s.x, s.y, r, 0, TAU); c.fill(); }
+  }
+}
+
+// today's way to the goal, as 1 fine line round the number. It starts at the top
+function ring(c, H, by, width, d) {
+  const hw = H.hw - by, hh = H.hh - by, r = Math.min(H.r - by, hw, hh), x = H.x, y = H.y, total = 4 * (hw - r + hh - r) + TAU * r, done = d.min == null ? 0 : clamp(d.min / d.goal);
+  const path = () => { c.beginPath(); c.moveTo(x, y - hh); c.lineTo(x + hw - r, y - hh); c.arc(x + hw - r, y - hh + r, r, -TAU / 4, 0); c.lineTo(x + hw, y + hh - r); c.arc(x + hw - r, y + hh - r, r, 0, TAU / 4); c.lineTo(x - hw + r, y + hh); c.arc(x - hw + r, y + hh - r, r, TAU / 4, TAU / 2); c.lineTo(x - hw, y - hh + r); c.arc(x - hw + r, y - hh + r, r, TAU / 2, TAU * 0.75); c.lineTo(x, y - hh); };
+  c.save(); c.lineWidth = width; c.lineCap = "round"; c.strokeStyle = d.late ? "rgba(255,122,51,0.32)" : "rgba(220,240,230,0.17)"; path(); c.stroke();
+  const f = d.warn ? 1 : done;
+  if (f > 0) {
+    const g = c.createConicGradient(-TAU / 4, x, y), set = d.warn ? ["#FF7A66", "#FF4D3D", "#FF7A66"] : d.late ? ["#FFA873", "#FF7A33", "#FFA873"] : ["#7DF7BD", "#22C97C", "#7DF7BD"];
+    set.forEach((s, i) => g.addColorStop(i / 2, s)); c.strokeStyle = g;
+    if (f < 1) c.setLineDash([total * f, total * 2]);
+    path(); c.stroke();
+  }
+  c.restore();
+}
+
+const say = (c, text, x, y, size, weight, color, width, space = 0, align = "center") => { c.font = weight + " " + size + "px system-ui"; c.textAlign = align; c.textBaseline = "alphabetic"; c.letterSpacing = space + "px"; c.fillStyle = color; c.fillText(text, x, y, width); c.letterSpacing = "0px"; };
+const WHITE = "#FFFFFF", GRAY = "#A3AFA9", MINT = "#5CF0A8", RED = "#FF8375", AMBER = "#FF9A5C";
+const words = d => ({
+  n: d.streak == null ? "–" : String(d.streak), days: d.streak === 1 ? "day" : "days",
+  today: d.warn || (d.late ? d.goal - d.min + " min to go" : d.min == null ? "No data yet" : d.min >= d.goal ? d.min + " min today" : d.min + " of " + d.goal + " min"),
+  short: d.warn || (d.late ? d.goal - d.min + " min left" : d.min == null ? "No data" : d.min >= d.goal ? d.min + " min" : d.min + "/" + d.goal + " min"),
+  color: d.warn ? RED : d.late ? AMBER : d.min == null ? GRAY : MINT,
+});
+
+const span = m => (m < 100 ? m + " min" : Math.floor(m / 60) + "h " + (m % 60) + "m");
+const race = d => (d.vs == null ? [span(d.week) + " this week", GRAY] : d.vs === 0 ? ["Same as last week", GRAY] : [(d.vs > 0 ? "+" : "\u2212") + span(Math.abs(d.vs)) + " vs last week", d.vs > 0 ? MINT : GRAY]);
+// where the last 7 days were built: 1 fine line, iPhone from the left, Mac from the right
+function split(c, x0, x1, y, size, d) {
+  const [a, b] = d.split ?? [0, 0], all = a + b, ICE = "#E9F3EE", OFF = "#7F8B86";
+  say(c, "iPhone", x0, y, size, 500, a > 0 ? MINT : OFF, 100, 0, "left"); const l = x0 + c.measureText("iPhone").width + size * 0.8;
+  say(c, "Mac", x1, y, size, 500, b > 0 ? ICE : OFF, 100, 0, "right"); const r = x1 - c.measureText("Mac").width - size * 0.8;
+  const t = size * 0.24, top = y - size * 0.36 - t / 2, bar = (x, w, f) => { if (w <= 0) return; c.fillStyle = f; c.beginPath(); c.roundRect(x, top, w, t, t / 2); c.fill(); };
+  if (!(all > 0)) return bar(l, r - l, "rgba(220,240,230,0.17)");
+  const gap = a > 0 && b > 0 ? t * 1.3 : 0, room = r - l - gap, w = a > 0 ? (b > 0 ? Math.max(t, Math.min(room - t, room * a / all)) : room) : 0;
+  const g = c.createLinearGradient(l, 0, l + w, 0); g.addColorStop(0, "#22C97C"); g.addColorStop(1, "#7DF7BD");
+  bar(l, w, g); bar(l + w + gap, room - w, ICE);
+}
+function foot(c, w, h, d, pad, size, up, down) {
+  if (d.best == null) return;
+  const [text, color] = race(d);
+  say(c, "Best " + d.best, pad, h - up, size, 500, GRAY, 110, 0, "left"); say(c, text, w - pad, h - up, size, 500, color, w - 2 * pad - 100, 0, "right");
+  split(c, pad, w - pad, h - down, size, d);
+}
+
+function small(c, w, h, d) {
+  const H = { x: w / 2, y: h / 2, hw: 51, hh: 51, r: 51 }, t = words(d);
+  year(c, w, h, { x: w / 2, y: h / 2, hw: w / 2 - 7, hh: h / 2 - 7, r: 26 }, H, d); ring(c, H, 2, 2, d);
+  say(c, t.n, H.x, H.y + 4, 44, 500, WHITE, 82, -1.6);
+  say(c, "day streak", H.x, H.y + 21, 13, 600, GRAY, 78);
+  say(c, t.short, H.x, H.y + 37, 13, 600, t.color, 62);
+}
+
+function medium(c, w, h, d) {
+  const t = words(d), F = { x: w / 2, y: h / 2, hw: w / 2 - 8, hh: h / 2 - 8, r: 26 };
+  if (d.largeText) {
+    const H = { x: w / 2, y: h / 2, hw: 118, hh: 60, r: 40 };
+    year(c, w, h, F, H, d); ring(c, H, 3, 3, d);
+    say(c, t.n, H.x, H.y - 6, 46, 600, WHITE, 190, -1.2); say(c, "day streak", H.x, H.y + 19, 24, 600, GRAY, 190); say(c, t.short, H.x, H.y + 45, 24, 600, t.color, 180);
+    return;
+  }
+  const H = { x: w * 0.36, y: h / 2, hw: 60, hh: 60, r: 60 };
+  year(c, w, h, F, H, d); ring(c, H, 2.2, 2.2, d);
+  say(c, t.n, H.x, H.y + 5, 52, 500, WHITE, 98, -2);
+  say(c, "day streak", H.x, H.y + 23, 13, 600, GRAY, 92);
+  say(c, t.short, H.x, H.y + 40, 13, 600, t.color, 72);
+}
+
+function big(c, w, h, d, H, foot) {
+  const t = words(d), side = Math.min(w / 2 - 9, (h - foot) / 2 - 7), cy = (h - foot) / 2 + 2;
+  H = { ...H, x: w / 2, y: cy };
+  year(c, w, h, { x: w / 2, y: cy, hw: w / 2 - 9, hh: (h - foot) / 2 - 7, r: side }, H, d); ring(c, H, 2.6, 2.6, d);
+  return { t, H };
+}
+function large(c, w, h, d) {
+  const { t, H } = big(c, w, h, d, { hw: 70, hh: 70, r: 70 }, 54);
+  say(c, t.n, H.x, H.y + 4, 64, 500, WHITE, 112, -2.6);
+  say(c, "day streak", H.x, H.y + 24, 15, 500, GRAY, 116);
+  say(c, t.today, H.x, H.y + 43, 13, 600, t.color, 94);
+  foot(c, w, h, d, 22, 13, 43, 20);
+}
+
+function tall(c, w, h, d) {
+  const L = d.largeText, { t, H } = big(c, w, h, d, L ? { hw: 108, hh: 74, r: 48 } : { hw: 74, hh: 74, r: 74 }, L ? 124 : 82);
+  if (L) {
+    say(c, t.n, H.x, H.y - 4, 60, 600, WHITE, 180, -2); say(c, "day streak", H.x, H.y + 24, 24, 600, GRAY, 180); say(c, t.short, H.x, H.y + 52, 24, 600, t.color, 170);
+    if (d.best != null) { const [text, color] = race(d); say(c, "Best " + d.best, w / 2, h - 90, 24, 600, GRAY, 290); say(c, text, w / 2, h - 60, 24, 600, color, 290); split(c, 24, w - 24, h - 27, 24, d); }
+    return;
+  }
+  say(c, t.n, H.x, H.y + 4, 66, 500, WHITE, 112, -2.6);
+  say(c, "day streak", H.x, H.y + 25, 15, 500, GRAY, 116);
+  say(c, t.today, H.x, H.y + 44, 13, 600, t.color, 96);
+  foot(c, w, h, d, 24, 15, 54, 26);
+}
+
+// the number itself takes the tap
+function places(frame, d) {
+  const L = d.largeText, box = { small: [30, 30, 102, 102], medium: L ? [53, 21, 236, 120] : [63, 21, 120, 120], large: [101, 84, 140, 140], tall: L ? [63, 143, 216, 148] : [97, 164, 148, 148] }[frame];
+  return box ? [{ name: "refresh", index: 0, x: box[0], y: box[1], w: box[2], h: box[3] }] : [];
+}
+
+
+
+;
+
+===== live.js =====
+// Claude streak: 1 point of light for each day since day 1, from the minutes in the "Build Log" calendar.
+// Events: "Claude iPhone" / "Claude Mac" are sessions, "Ping Mac" only says the Mac logger is alive. A silent iPhone means no session for 48 hours.
+const LOG = "Build Log"; // the name of the calendar
+const CAP = 4 * 3600000, SILENT = { iPhone: 48 * 3600000, Mac: 36 * 3600000 };
+const LATE = 20; // the hour when an open day turns orange
+const settingsOf = ctx => ctx.settings ?? Object.fromEntries(Object.entries(widget.settings).map(([key, s]) => [key, s.default]));
+
+const isoOf = day => new Date(day * 86400000).toISOString().slice(0, 10);
+const startOf = (day, zone) => { let lo = (day - 1) * 86400000, hi = (day + 1) * 86400000; while (hi - lo > 60000) { const mid = Math.floor((lo + hi) / 2); if (dayOf(mid, zone) < day) lo = mid; else hi = mid; } return Math.round(hi / 60000) * 60000; };
+
+// overlapping phone and Mac time counts once, and a session over midnight is split
+const minutesByDay = (spans, zone) => {
+  spans.sort((a, b) => a[0] - b[0]);
+  const merged = [], out = {};
+  for (const [a, b] of spans) { const last = merged[merged.length - 1]; if (last && a <= last[1]) last[1] = Math.max(last[1], b); else merged.push([a, b]); }
+  for (let [a, b] of merged) while (a < b) { const d = dayOf(a, zone), end = Math.min(b, startOf(d + 1, zone)); if (end <= a) break; out[d] = (out[d] ?? 0) + (end - a) / 60000; a = end; }
+  return out;
+};
+
+const facts = ctx => {
+  const { days, by = {}, seen, upto, first: began } = ctx.state, goal = Math.max(1, settingsOf(ctx).dailyGoal || 15), today = dayOf(ctx.now, ctx.timeZone);
+  const min = day => Math.floor(days[day] ?? 0), met = day => min(day) >= goal;
+  let run = 0, best = 0, now = 0, week = 0, before = 0;
+  const place = {}, split = [0, 0]; // place: which day of its streak each day was
+  for (let day = met(today) ? today : today - 1; met(day); day--) now++;
+  for (let day = Math.min(today, ...Object.keys(days).map(Number)); day <= today; day++) { run = met(day) ? run + 1 : 0; best = Math.max(best, run); place[day] = run; }
+  for (let day = today - 6; day <= today; day++) { week += min(day); before += min(day - 7); ["iPhone", "Mac"].forEach((name, i) => { split[i] += by[name]?.[day] ?? 0; }); }
+  const quiet = ["iPhone", "Mac"].filter(name => seen[name] && ctx.now - seen[name] > SILENT[name]);
+  const warn = ctx.loadError ? "Not updating" : quiet.length > 1 ? "Check both" : quiet.length ? "Check " + quiet[0] : "";
+  const late = !!upto && !warn && min(today) < goal && +new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone: ctx.timeZone }).format(new Date(ctx.now)) >= LATE;
+  // day 1 is the first day with a session. A full year of 365 points, then a new spiral
+  const day1 = began ?? today, age = Math.max(0, today - day1), first = day1 + Math.floor(age / 365) * 365;
+  return upto ? { streak: now, min: min(today), goal, best, week, vs: today - day1 >= 13 ? week - before : null, split: split.map(Math.round), late, warn, runs: Array.from({ length: today - first + 1 }, (_, i) => place[first + i] ?? 0), stones: Array.from({ length: today - first + 1 }, (_, i) => min(first + i)) }
+    : { streak: null, min: null, goal, best: null, week: null, vs: null, split: [0, 0], late: false, warn, runs: [], stones: [] };
+};
+
+widget = {
+  layout: 2,
+  largeText: true,
+  settings: { dailyGoal: { title: "Daily goal (min)", type: "number", min: 1, max: 240, step: 1, default: 15 } },
+  initialState: { days: {}, by: {}, seen: {}, upto: 0, first: null, calendarId: "" },
+  refreshMinutes: 30,
+
+  async load(ctx) {
+    const s = ctx.state, zone = ctx.timeZone, today = dayOf(ctx.now, zone), began = Date.now();
+    if (!s.calendarId) { // found once by its name, then kept, so it can be hidden in Google Calendar later
+      const found = ((await connector.call("list_calendars", { pageSize: 100 })).data?.calendars ?? []).find(c => c.summary === LOG);
+      if (!found) throw new Error("No calendar named " + LOG);
+      s.calendarId = found.id;
+    }
+    const from = s.upto ? s.upto - 1 : today - 370, spans = [], each = { iPhone: [], Mac: [] }, seen = { ...s.seen }; // only what is new
+    let token, pages = 0, lastStart = 0;
+    do {
+      const input = { calendarId: s.calendarId, startTime: isoOf(from - 1) + "T00:00:00", endTime: isoOf(today + 1) + "T23:00:00", timeZone: zone, orderBy: "startTime", pageSize: 250 };
+      if (token) input.pageToken = token;
+      const d = (await connector.call("list_events", input)).data;
+      if (!d || (d.events === undefined && !d.timeZone)) throw new Error("Unexpected calendar reply");
+      for (const e of d.events ?? []) {
+        const a = Date.parse(e.start?.dateTime), b = Date.parse(e.end?.dateTime), m = /^(Claude|Ping)\W+(iPhone|Mac)/.exec(e.summary ?? "");
+        if (!m || !(b >= a)) continue;
+        lastStart = Math.max(lastStart, a);
+        seen[m[2]] = Math.max(seen[m[2]] ?? 0, Math.min(b, ctx.now));
+        // the iPhone writes its start without seconds, always early: half a minute later is right on average
+        const start = m[2] === "iPhone" && a % 60000 === 0 ? Math.min(a + 30000, b) : a;
+        if (m[1] === "Claude") { const one = [start, Math.min(b, start + CAP, ctx.now)]; spans.push(one); each[m[2]].push(one); }
+      }
+      token = d.nextPageToken;
+    } while (token && ++pages < 6 && Date.now() - began < 10000);
+    // if not everything fit, keep the finished days and go on next time
+    const stop = token && lastStart ? dayOf(lastStart, zone) : today + 1;
+    const join = (old, list) => {
+      const out = {};
+      for (const [k, v] of Object.entries(old ?? {})) if ((+k < from || +k >= stop) && +k > today - 400) out[k] = v;
+      for (const [k, v] of Object.entries(minutesByDay(list, zone))) if (+k >= from && +k < stop) out[k] = Math.round(v * 10) / 10;
+      return out;
+    };
+    s.days = join(s.days, spans); s.by = { iPhone: join(s.by?.iPhone, each.iPhone), Mac: join(s.by?.Mac, each.Mac) };
+    s.seen = seen; s.upto = Math.min(stop, today);
+    s.first ??= Object.entries(s.days).filter(([, v]) => v > 0).map(([k]) => +k).sort((a, b) => a - b)[0] ?? null;
+  },
+
+  // 8 PM, when an open day turns orange, and midnight
+  timeline(ctx) { const eight = startOf(dayOf(ctx.now, ctx.timeZone) + 1, ctx.timeZone) - (24 - LATE) * 3600000; return [...(eight > ctx.now ? [{ at: eight + 1000, state: {} }] : []), ...midnights(ctx.now, 1)]; },
+
+  actions: { async refresh(ctx) { await widget.load(ctx); } },
+
+  render(ctx) {
+    const d = { ...facts(ctx), largeText: ctx.largeText };
+    return ZStack({ align: "topLeading", fullBleed: true, containerBackground: GROUND },
+      Canvas({ key: JSON.stringify(d), label: "Claude streak" }, (c, w, h) => picture(c, w, h, d)),
+      Text(d.streak == null ? "No data yet" : d.streak + " days, " + d.min + " min", { color: "clear", font: 11, width: 120, lineLimit: 1, offset: { x: 20, y: 20 } }),
+      places(ctx, d).map(({ offset, width, height }) => Button({ action: "refresh", label: "Refresh", offset }, Rectangle({ fill: "clear", width, height }))));
+  },
+
+  lockScreen: {
+    circular: ctx => { const d = facts(ctx); return Gauge({ value: Math.min(d.min ?? 0, d.goal), max: d.goal, valueLabel: d.streak == null ? "–" : String(d.streak), label: "Claude streak", style: "circularCapacity" }); },
+    rectangular: ctx => { const d = facts(ctx); return VStack({ align: "leading", spacing: 0, maxWidth: "infinity", frameAlign: "leading" },
+      Text(d.streak == null ? "Claude streak" : d.streak + " day Claude streak", { font: 15, weight: "semibold", lineLimit: 1, minScale: 0.7 }),
+      Text(d.warn || (d.late ? d.goal - d.min + " min to go" : d.min == null ? "No data yet" : d.min >= d.goal ? d.min + " min today" : d.min + " of " + d.goal + " min today"), { font: 15, lineLimit: 1 }),
+      Progress({ value: Math.min(d.min ?? 0, d.goal), total: d.goal })); },
+    inline: ctx => { const d = facts(ctx); return Text("Claude streak: " + (d.streak == null ? "–" : d.streak)); },
+  },
+  extraWide: ctx => widget.render(ctx),
+};
