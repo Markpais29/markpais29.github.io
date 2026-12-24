@@ -7,7 +7,7 @@
 <style>
 /* Full-screen 3D room; status top left, keychain bottom right, buttons along the bottom */
 :root{color-scheme:light;--ink:#23303a;--coral:#ef6a4c;--cream:#f8f2e6}
-*{box-sizing:border-box}
+*{box-sizing:border-box}[hidden]{display:none!important}
 html,body{height:100%;margin:0}
 body{background:#ddd4c6;color:var(--ink);font:500 16px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
@@ -41,7 +41,7 @@ button:focus-visible{outline:3px solid #0074f0;outline-offset:3px}
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
 const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const say=(a,b)=>{$('say').textContent=a;$('tip').textContent=b||''};
-let R3;try{R3=new T.WebGLRenderer({canvas:$('gl'),antialias:true})}catch(e){$('no').style.display='grid';$('bar').hidden=$('top').hidden=true;throw e}
+let R3;try{R3=new T.WebGLRenderer({canvas:$('gl'),antialias:true})}catch(e){$('no').style.display='grid';$('bar').hidden=$('top').hidden=$('key').hidden=true;throw e}
 
 // ---------- the room, 4.8 x 3.6 m. One unit = 10 cm, y is up
 const X=24,Z=18,DOOR=[8.5,17.5];
