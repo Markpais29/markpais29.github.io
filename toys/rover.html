@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Deo, a rover on one ball</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+/* Full-screen 3D room; status top left, keychain bottom right, buttons along the bottom */
+:root{color-scheme:light;--ink:#23303a;--coral:#ef6a4c;--cream:#f8f2e6}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#ddd4c6;color:var(--ink);font:500 16px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
+#top{position:fixed;left:14px;top:max(14px,env(safe-area-inset-top));max-width:min(430px,calc(100% - 28px));padding:13px 18px 14px;border-radius:24px;background:rgba(255,255,255,.88);box-shadow:0 4px 16px rgba(60,40,20,.14);pointer-events:none}
+#say{font-size:clamp(20px,3vw,26px);font-weight:700;letter-spacing:-.025em;line-height:1.1;text-wrap:balance;max-width:16em}
+#tip{margin-top:4px;font-size:15px;color:#55626c}#tip:empty{display:none}
+#bar{position:fixed;left:14px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;max-width:calc(100% - 190px)}
+button{height:46px;padding:0 18px;border:0;border-radius:30px;background:rgba(255,255,255,.88);color:var(--ink);font-family:inherit;font-size:16px;font-weight:600;line-height:1;cursor:pointer;box-shadow:0 4px 16px rgba(60,40,20,.16);transition:transform .2s,opacity .2s}
+button:active{transform:scale(.94)}button:disabled{opacity:.45}button.go{background:var(--coral);color:#fff}
+button:focus-visible{outline:3px solid #0074f0;outline-offset:3px}
+#key{position:fixed;right:14px;bottom:max(14px,env(safe-area-inset-bottom));width:clamp(150px,25vw,218px);padding:4.4% 0 0;transform-origin:50% -20%;pointer-events:none;padding:0}
+#key .cord{width:5px;height:26px;margin:0 auto -4px;border-radius:4px;background:repeating-linear-gradient(#d9b36a 0 5px,#a8803c 5px 7px)}
+#key .case{position:relative;padding:8% 8% 7%;border-radius:32% / 29%;background:linear-gradient(160deg,#fffaf0,#eadfca);box-shadow:0 0 0 2.5px var(--coral),0 14px 34px rgba(50,30,10,.34),inset 0 -8px 14px rgba(120,90,50,.16)}
+#key canvas{display:block;width:100%;border-radius:23% / 26%;border:5px solid #0d1014;box-shadow:0 0 0 3px var(--glow,#8fb7a2);background:#0d1014;transition:box-shadow .3s}
+#key .btns{display:flex;justify-content:center;gap:12%;margin-top:8%}
+#key i{width:12%;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 -3px 4px rgba(0,0,0,.18),inset 0 2px 3px rgba(255,255,255,.6)}
+#key.buzz{animation:bz .11s linear 9;--glow:#3dff94}
+@keyframes bz{25%{transform:translate(-4px,2px) rotate(-2.2deg)}75%{transform:translate(4px,-2px) rotate(2.2deg)}}
+#no{position:fixed;inset:0;display:none;place-items:center;padding:30px;text-align:center}
+@media(max-width:560px){#bar{max-width:calc(100% - 180px)}button{height:44px;padding:0 15px}}
+@media(prefers-reduced-motion:reduce){#key.buzz{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="A 3D room with a small rover balancing on a ball. Tap the floor to send it somewhere, tap the rover to push it."></canvas>
+<div id="top" aria-live="polite"><div id="say">Give Deo a push.</div><div id="tip">Tap Deo to shove it. Tap the floor to send it somewhere.</div></div>
+<div id="bar"><button id="map" class="go">Map the room</button><button id="add">Add a person</button><button id="cam">See the room</button></div>
+<div id="key" aria-hidden="true"><div class="cord"></div><div class="case"><canvas id="scr" width="416" height="352"></canvas><div class="btns"><i style="background:#ffc53d"></i><i style="background:#ef6a4c"></i><i style="background:#3cc4b4"></i></div></div></div>
+<div id="no">This one needs 3D graphics, which this browser has switched off.</div>
+<script type="module">
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
+const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const say=(a,b)=>{$('say').textContent=a;$('tip').textContent=b||''};
+let R3;try{R3=new T.WebGLRenderer({canvas:$('gl'),antialias:true})}catch(e){$('no').style.display='grid';$('bar').hidden=$('top').hidden=true;throw e}
+
+// ---------- the room, 4.8 x 3.6 m. One unit = 10 cm, y is up
+const X=24,Z=18,DOOR=[8.5,17.5];
+const S=new T.Scene();S.background=new T.Color('#ddd4c6');S.fog=new T.Fog('#ddd4c6',260,520);
+R3.shadowMap.enabled=true;R3.shadowMap.type=T.PCFSoftShadowMap;R3.toneMapping=T.ACESFilmicToneMapping;R3.toneMappingExposure=.9;
+S.add(new T.HemisphereLight('#fff6e6','#b08a68',1.15));
+const sun=new T.DirectionalLight('#ffe0b8',3.1);sun.position.set(-34,30,8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-34,right:34,top:30,bottom:-30,near:1,far:110});sun.shadow.bias=-.0006;sun.shadow.normalBias=.04;S.add(sun);
+{const e=new T.Scene();e.background=new T.Color('#b9a892');const l=(c,k,x,y,z,w,h)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(k),side:2}));m.position.set(x,y,z);m.lookAt(0,0,0);e.add(m)};l('#fff1d8',7,-6,3,1,4,6);l('#ffffff',2.4,0,7,0,9,9);l('#e9f1ff',2,5,2,5,5,5);l('#6b4a30',1,0,-5,0,14,14);const g=new T.PMREMGenerator(R3);S.environment=g.fromScene(e,.04).texture;S.environmentIntensity=.42;g.dispose()}
+const std=(c,r=.7,m=0,o={})=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,...o});
+const mesh=(g,m,x=0,y=0,z=0,p=S,cast=true)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;p.add(o);return o};
+const rbox=(w,h,d,r=.3)=>{const s=new T.Shape(),a=w/2-r,b=d/2-r;s.absarc(a,b,r,0,Math.PI/2);s.absarc(-a,b,r,Math.PI/2,Math.PI);s.absarc(-a,-b,r,Math.PI,1.5*Math.PI);s.absarc(a,-b,r,1.5*Math.PI,2*Math.PI);const g=new T.ExtrudeGeometry(s,{depth:h-2*r*.6,bevelEnabled:true,bevelSize:r*.6,bevelThickness:r*.6,bevelSegments:4,curveSegments:6,bevelOffset:-r*.6});g.translate(0,0,-(h-2*r*.6)/2);g.rotateX(-Math.PI/2);return g};
+// floorboards, drawn once
+const fc=document.createElement('canvas');fc.width=2048;fc.height=1536;{const c=fc.getContext('2d'),n=30,h=fc.height/n;for(let i=0;i<n;i++){let x=-Math.random()*300;while(x<fc.width){const w=300+Math.random()*320,l=52+Math.random()*10;c.fillStyle=`hsl(${25+Math.random()*4} ${36+Math.random()*8}% ${l}%)`;c.fillRect(x,i*h,w,h);c.globalAlpha=.09;c.strokeStyle='#5b3417';c.lineWidth=1.2;for(let k=0;k<7;k++){const y=i*h+Math.random()*h,b=(Math.random()-.5)*14;c.beginPath();c.moveTo(x,y);c.bezierCurveTo(x+w*.3,y+b,x+w*.6,y-b,x+w,y);c.stroke()}c.globalAlpha=.5;c.fillStyle='#4a2c17';c.fillRect(x,i*h,1.6,h);c.globalAlpha=1;x+=w}c.fillStyle='rgba(74,44,23,.5)';c.fillRect(0,i*h,fc.width,1.6)}}
+const ft=new T.CanvasTexture(fc);ft.colorSpace=T.SRGBColorSpace;ft.anisotropy=8;
+mesh(new T.BoxGeometry(2*X+1,.8,2*Z+1),[0,0,1,0,0,0].map(i=>i?std('#fff',.55,0,{map:ft}):std('#9a6a45')),0,-.4,0,S,false);
+mesh(new T.PlaneGeometry(500,500).rotateX(-Math.PI/2),std('#d8cfc0',1),0,-.82,0,S,false);
+const wall=std('#efe7d8',.95),trim=std('#fffaf0',.6),HW=13;
+const wb=(w,h,d,x,y,z)=>mesh(new T.BoxGeometry(w,h,d),wall,x,y,z);
+wb(DOOR[0]+X+.8,HW,.8,(DOOR[0]-X-.8)/2,HW/2,-Z-.4);wb(X-DOOR[1]+.4,HW,.8,(X+DOOR[1]+.4)/2,HW/2,-Z-.4);wb(DOOR[1]-DOOR[0],1.6,.8,13,HW-.8,-Z-.4);
+for(const x of[DOOR[0],DOOR[1]])mesh(new T.BoxGeometry(.6,HW-1.4,1.2),trim,x,(HW-1.4)/2,-Z-.3);
+const win=[[-10,-1.5],[4.5,13]];let zz=-Z;for(const[a,b]of win){wb(.8,HW,a-zz,-X-.4,HW/2,(zz+a)/2);wb(.8,2.6,b-a,-X-.4,1.3,(a+b)/2);wb(.8,1.4,b-a,-X-.4,HW-.7,(a+b)/2);mesh(new T.BoxGeometry(.3,HW-4,.3),trim,-X-.4,HW/2+.6,(a+b)/2);mesh(new T.BoxGeometry(.3,.3,b-a),trim,-X-.4,HW/2+.9,(a+b)/2);zz=b}wb(.8,HW,Z-zz,-X-.4,HW/2,(zz+Z)/2);
+mesh(rbox(23,.12,14.5,.1),std('#d9cdb8',1),-8,.06,-3.8,S,false);
+// furniture, and the same shapes as solid cells for the rover
+const G=new Uint8Array(48*36),solid=(x,z)=>{const i=Math.floor(x+X),j=Math.floor(z+Z);return i<0||j<0||i>47||j>35||G[j*48+i]===1};
+const block=(x0,z0,x1,z1)=>{for(let j=0;j<36;j++)for(let i=0;i<48;i++){const x=i-X+.5,z=j-Z+.5;if(x>x0&&x<x1&&z>z0&&z<z1)G[j*48+i]=1}};
+{const f=std('#2f625e',.95),o=std('#a37c55',.6);const s=new T.Group();s.position.set(-8,0,-13.4);S.add(s);
+ mesh(rbox(21,1.8,8.4,.6),f,0,2.4,0,s);for(const k of[-1,1]){mesh(rbox(1.9,4.6,8.6,.7),f,k*9.6,3.6,0,s);mesh(rbox(8.5,1.8,6.4,.8),f,k*4.4,4,.9,s);const b=mesh(rbox(8.5,2.2,4.6,.9),f,k*4.4,6.4,-2.3,s);b.rotation.x=Math.PI/2-.2;for(const j of[-1,1])mesh(new T.CylinderGeometry(.38,.28,1.6),o,k*9.2,.8,j*3.2,s)}
+ mesh(rbox(21,6,1.4,.5),f,0,4.4,-3.6,s);const p=mesh(rbox(3.8,1.4,3.8,.7),std('#d8794f',.95),-6.2,6.4,.6,s);p.rotation.set(1.15,.2,.1);block(-18.6,-18,2.6,-9);
+ mesh(new T.CylinderGeometry(4.4,4.4,.35,48),o,-8,4.1,-3.6);for(let k=0;k<3;k++)mesh(new T.CylinderGeometry(.3,.2,4),o,-8+Math.cos(k*2.094+.5)*2.8,2,-3.6-Math.sin(k*2.094+.5)*2.8);block(-10.6,-6.4,-5.4,-.9);
+ const c=std('#ef6a4c',.9),d=std('#3a2a1e',.6),h=new T.Group();h.position.set(13,0,5.6);h.rotation.y=-.62;S.add(h);mesh(rbox(6,1,5.6,.5),c,0,3.6,0,h);const bk=mesh(rbox(6.2,.9,3.4,.45),c,0,6.4,2.7,h);bk.rotation.x=Math.PI/2-.22;for(const a of[-1,1])for(const b of[-1,1]){const l=mesh(new T.CylinderGeometry(.2,.14,3.4),d,a*2.5,1.6,b*2.1,h);l.rotation.set(b*.12,0,-a*.12)}block(10,3,16,8.4);
+ const q=new T.Group();q.position.set(21.4,0,-16.2);S.add(q);for(const k of[-1,1])mesh(new T.BoxGeometry(.3,12,3),o,k*2.2,6,0,q);const cl=['#b7502f','#e2c48d','#27475c','#7b8f6a','#d9d3c6','#8a2f3b'];for(let k=0;k<4;k++){mesh(new T.BoxGeometry(4.4,.3,3),o,0,.4+k*3.7,0,q);let x=-1.9;while(k<3&&x<1.7){const w=.35+Math.random()*.3,H=2+Math.random()*.9;mesh(new T.BoxGeometry(w,H,2),std(cl[Math.random()*6|0],.8),x+w/2,.55+k*3.7+H/2,.2,q);x+=w+.03}}block(19,-18,24,-14.4);
+ const pt=new T.Group();pt.position.set(-21.3,0,-15);S.add(pt);mesh(new T.CylinderGeometry(1.7,1.3,2.6,28),std('#e9e1d3',.7),0,1.3,0,pt);for(let k=0;k<13;k++){const l=mesh(new T.ConeGeometry(.42,5+Math.random()*3,5),std(k%2?'#4d7a45':'#3c6a3f',.6),Math.cos(k*2.4)*.7,4.6,Math.sin(k*2.4)*.7,pt);l.scale.z=.3;l.rotation.set(Math.sin(k*2.4)*.14,k,-Math.cos(k*2.4)*.14)}block(-24,-18,-19.4,-13)}
+
+// ---------- the map it learns, painted onto the floor
+const M=new Uint8Array(48*36),born=new Float32Array(48*36),mc=document.createElement('canvas');mc.width=960;mc.height=720;const m2=mc.getContext('2d'),mt=new T.CanvasTexture(mc);
+const mp=mesh(new T.PlaneGeometry(2*X,2*Z).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:mt,transparent:true,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2}),0,.16,0,S,false);mp.receiveShadow=false;mp.renderOrder=1;
+
+// ---------- the rover, turned from the CAD profile
+const rv=new T.Group(),body=new T.Group(),ballG=new T.Group();S.add(rv);rv.add(body,ballG);const SC=1.35;rv.scale.setScalar(SC);
+body.position.y=ballG.position.y=.3;
+{const pr=[];for(let i=0;i<=16;i++){const t=i/16;pr.push(new T.Vector2(.35-.11*t*t*1.02,.1+.26*Math.sin(t*Math.PI/2)))}
+ const L=(p,m)=>mesh(new T.LatheGeometry(p,64),m,0,0,0,body);
+ L([new T.Vector2(.345,-.02),new T.Vector2(.35,0),new T.Vector2(.35,.1),...pr],std('#f3eee3',.35));
+ L([new T.Vector2(.262,-.16),new T.Vector2(.345,-.16),new T.Vector2(.35,-.155),new T.Vector2(.35,-.025),new T.Vector2(.345,-.02),new T.Vector2(.3,-.02)],std('#dcb05a',.34,.55,{emissive:'#6b4a12',emissiveIntensity:.35}));
+ L([new T.Vector2(.24,.376),new T.Vector2(.2,.405),new T.Vector2(.14,.43),new T.Vector2(.07,.447),new T.Vector2(0,.45)],std('#33414d',.18,.1));
+ const eye=mesh(rbox(.09,.035,.03,.012),std('#0b0d10',.1),0,.342,.268,body);eye.rotation.x=0}
+const ringM=new T.MeshBasicMaterial({color:'#3dff94',toneMapped:false}),ringO=mesh(new T.TorusGeometry(.238,.009,10,64).rotateX(Math.PI/2),ringM,0,.369,0,body);
+{const c=document.createElement('canvas');c.width=1024;c.height=512;const g=c.getContext('2d');g.fillStyle='#e8644a';g.fillRect(0,0,1024,512);for(let i=0;i<420;i++){const v=Math.random(),y=Math.acos(1-2*v)/Math.PI*512,s=1/Math.max(.15,Math.sin(y/512*Math.PI));g.fillStyle=['#fff1dd','#5b241d','#ffb199'][i%3];g.beginPath();g.ellipse(Math.random()*1024,y,(2+Math.random()*3)*s,2+Math.random()*3,0,0,7);g.fill()}g.fillStyle='rgba(120,40,25,.6)';g.fillRect(0,0,3,512);g.fillRect(511,0,3,512);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;mesh(new T.SphereGeometry(.3,48,32),std('#fff',.3,0,{map:t}),0,0,0,ballG)}
+// Balancing. Each axis is an inverted pendulum on a ball: the ball has to roll under the body to catch it.
+// Three equal poles at p give the gains, so it always settles.
+const gv=98,Lp=2.2,p=5.2,k3=p**3*Lp/gv,k1=gv+3*p*p*Lp,k2=Lp*(3*p+k3);
+const st={x:8,z:8,vx:0,vz:0,ax:0,az:0,wx:0,wz:0,h:0},want={x:0,z:0},RB=.3*SC;let q=new T.Quaternion();
+const axis=(a,w,v,t,dt)=>{const u=Math.max(-170,Math.min(170,k1*a+k2*w+k3*(v-t)));w+=(gv*Math.sin(a)-u*Math.cos(a))/Lp*dt;a+=w*dt;a=Math.max(-.62,Math.min(.62,a));return[a,w,v+u*dt]};
+const free=(x,z,r=.62)=>{for(let k=0;k<10;k++){const t=k*.628;if(solid(x+Math.cos(t)*r,z+Math.sin(t)*r))return false}return true};
+const phys=dt=>{[st.ax,st.wx,st.vx]=axis(st.ax,st.wx,st.vx,want.x,dt);[st.az,st.wz,st.vz]=axis(st.az,st.wz,st.vz,want.z,dt);
+ let nx=st.x+st.vx*dt,nz=st.z+st.vz*dt;if(!free(nx,st.z)){st.vx*=-.35;nx=st.x}if(!free(nx,nz)){st.vz*=-.35;nz=st.z}
+ const dx=nx-st.x,dz=nz-st.z,d=Math.hypot(dx,dz);if(d>1e-6)q.premultiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(dz/d,0,-dx/d),d/RB));st.x=nx;st.z=nz};
+
+// ---------- finding its way round
+const cell=(x,z)=>(Math.max(0,Math.min(35,Math.floor(z+Z))))*48+Math.max(0,Math.min(47,Math.floor(x+X))),pos=c=>[c%48-X+.5,(c/48|0)-Z+.5];
+const ray=(x,z,a,range,mark)=>{const dx=Math.cos(a)*.35,dz=Math.sin(a)*.35;for(let d=0;d<range;d+=.35){x+=dx;z+=dz;const i=cell(x,z);if(solid(x,z)){if(mark&&Math.abs(x)<X&&Math.abs(z)<Z&&M[i]!==2){M[i]=2;born[i]=now}return[x,z,1]}if(mark&&!M[i]){M[i]=1;born[i]=now}}return[x,z,0]};
+const wide=c=>{const[x,z]=pos(c);return free(x,z,.95)};let okc=null;
+const bfs=(from,goal,known)=>{const pv=new Int32Array(1728).fill(-1),Q=[from];pv[from]=from;for(let h=0;h<Q.length;h++){const c=Q[h];if(c!==from&&goal(c)){const r=[];for(let k=c;k!==from;k=pv[k])r.unshift(k);return r}const x=c%48;for(const n of[x>0?c-1:-1,x<47?c+1:-1,c-48,c+48])if(n>=0&&n<1728&&pv[n]<0&&okc[n]&&(!known||M[n]===1)){pv[n]=c;Q.push(n)}}return null};
+okc=Uint8Array.from({length:1728},(_,c)=>wide(c)?1:0);
+const edge=c=>{let n=0;const x=c%48,z=c/48|0;for(let j=-2;j<3;j++)for(let i=-2;i<3;i++){const a=x+i,b=z+j;if(a>=0&&b>=0&&a<48&&b<36&&!M[b*48+a]&&!hid[b*48+a])n++}return n>2};
+const hid=new Uint8Array(1728);{for(let j=0;j<36;j++)for(let i=0;i<48;i++){const c=j*48+i;if(!G[c])continue;let all=true;for(let b=-1;b<2;b++)for(let a=-1;a<2;a++){const x=i+a,z=j+b;if(x>=0&&z>=0&&x<48&&z<36&&!G[z*48+x])all=false}if(all)hid[c]=1}}
+const sees=(x,z,a,b)=>{const d=Math.hypot(a-x,b-z),t=Math.atan2(b-z,a-x);const r=ray(x,z,t,d-.3,false);return!r[2]};
+const best=()=>{let top=[-1,0];for(let c=0;c<1728;c+=1){if(!okc[c]||M[c]!==1||(c%48+(c/48|0))%2)continue;const[x,z]=pos(c);let near=false;for(let k=0;k<8;k++)if(solid(x+Math.cos(k*.785)*1.9,z+Math.sin(k*.785)*1.9))near=true;if(!near)continue;let s=0;for(let k=0;k<48;k++){const r=ray(x,z,k*.131,60,false);s+=Math.hypot(r[0]-x,r[1]-z)}if(sees(x,z,13,-16))s*=1.25;if(s>top[0])top=[s,c]}return top[1]};
+
+let mode='idle',path=[],now=0,spin=0,seen=0,parkAt=0,hits=[],goal=null,stuck=0;const people=[],tried=new Set();
+const go=(c,known)=>{path=bfs(cell(st.x,st.z),k=>k===c,known)||[]};
+const steer=()=>{want.x=want.z=0;if(!path.length)return;
+ while(path.length>1){const[x,z]=pos(path[0]);if(Math.hypot(x-st.x,z-st.z)<2.1)path.shift();else break}
+ const[x,z]=pos(path[Math.min(2,path.length-1)]),d=Math.hypot(x-st.x,z-st.z);
+ if(path.length===1&&d<(mode==='map'?1.6:.45)){tried.add(path[0]);path=[];return}
+ const v=Math.min(mode==='map'||mode==='park'?10:8,(d+Math.max(0,path.length-3))*1.25+.35);want.x=(x-st.x)/d*v;want.z=(z-st.z)/d*v;   // aim a little ahead, ease off near the end
+ stuck=Math.hypot(st.vx,st.vz)<.4?stuck+1:0;if(stuck>120){tried.add(path.at(-1));path=[];stuck=0}};
+const think=()=>{
+ if(mode==='map'&&!path.length){path=bfs(cell(st.x,st.z),c=>!tried.has(c)&&edge(c),false)||[];if(!path.length){mode='park';parkAt=best();go(parkAt,false);say('Got it. Finding a good spot to watch from.')}}
+ else if(mode==='park'&&!path.length){mode='watch';say('Parked and watching.','Add someone, then look at your keychain.');$('map').textContent='Start again'}
+ steer()};
+const look=dt=>{ // a turning beam, like the distance sensor sweeping round
+ hits=[];if(mode!=='map'&&mode!=='park')return;for(let k=0,n=Math.ceil(dt*1500);k<n;k++){spin+=.0541;hits.push(ray(st.x,st.z,spin,15,true))}};
+
+// ---------- people
+const cols=['#3f7df6','#ff8a3c','#9a6cf0','#24b39b'];
+const person=()=>{const g=new T.Group(),m=std(cols[people.length%4],.45);const pr=[[0,0],[1.15,0],[1.3,.25],[1.2,1.2],[.8,3],[.45,4.1],[0,4.2]].map(a=>new T.Vector2(...a));mesh(new T.LatheGeometry(new T.SplineCurve(pr).getPoints(40),36),m,0,0,0,g);mesh(new T.SphereGeometry(1.15,32,24),m,0,4.9,0,g);S.add(g);
+ const o={g,x:13,z:-16.8,dx:0,dz:1,wait:0,t:Math.random()*9,c:cols[people.length%4],in:false};people.push(o);return o};
+const walk=dt=>{for(const o of people){o.t+=dt;if(o.wait>0)o.wait-=dt;else{const v=5.2*dt,nx=o.x+o.dx*v,nz=o.z+o.dz*v;let bad=!free(nx,nz,1.3)&&!(Math.abs(nx-13)<3&&nz<-14);if(Math.hypot(nx-st.x,nz-st.z)<2.6)bad=true;if(bad||Math.random()<dt*.25){const a=Math.random()*6.283;o.dx=Math.cos(a);o.dz=Math.sin(a);if(Math.random()<.35)o.wait=1+Math.random()*2}else{o.x=nx;o.z=nz}}
+  o.g.position.set(o.x,o.wait>0?0:Math.abs(Math.sin(o.t*7))*.45,o.z);o.g.rotation.z=o.wait>0?0:Math.sin(o.t*7)*.05;o.in=mode==='watch'&&sees(st.x,st.z,o.x,o.z)}
+ const n=people.filter(o=>o.in).length;if(n>seen){buzz();say(n===1?"Someone's here.":n+' people in the room.','Your keychain just buzzed.')}else if(n<seen&&mode==='watch')say(n?n+(n===1?' person':' people')+' in view.':'Nobody in view.');seen=n};
+let bzT=0;const buzz=()=>{const k=$('key');k.classList.remove('buzz');void k.offsetWidth;k.classList.add('buzz');clearTimeout(bzT);bzT=setTimeout(()=>k.classList.remove('buzz'),1050);try{navigator.vibrate?.([120,70,160])}catch(e){}};
+
+// ---------- the keychain screen
+const kc=$('scr').getContext('2d');const iso=(x,z,h=0)=>[204+(x*7.1+z*4.6)*.62,212-(x*2.35-z*6.3)*.573-h*5.5];
+const poly=(f,...a)=>{kc.fillStyle=f;kc.beginPath();a.forEach((q,i)=>i?kc.lineTo(...q):kc.moveTo(...q));kc.closePath();kc.fill()},ell=(f,x,y,a,b,o=1)=>{kc.globalAlpha=o;kc.fillStyle=f;kc.beginPath();kc.ellipse(x,y,a,b,0,0,7);kc.fill();kc.globalAlpha=1};
+const drawKey=t=>{const g=kc.createLinearGradient(0,0,0,352);g.addColorStop(0,'#bfe9e2');g.addColorStop(1,'#fdeccb');kc.fillStyle=g;kc.fillRect(0,0,416,352);
+ const a=X+1.4,b=Z+1.4;poly('#d98f63',iso(-a,b,-1.4),iso(a,b,-1.4),iso(a,b),iso(-a,b));poly('#b9724c',iso(a,b,-1.4),iso(a,-Z,-1.4),iso(a,-Z),iso(a,b));poly('#fff3df',iso(-a,b),iso(a,b),iso(a,-Z),iso(-a,-Z));
+ let known=0;for(let j=0;j<36;j++)for(let i=0;i<48;i++){const c=j*48+i;if(M[c])known++;const x=i-X,z=j-Z;poly(!M[c]&&!hid[c]?'#e9e2d2':((i>>2)+(j>>2))%2?'#b8e2ae':'#a9d8a2',iso(x,z),iso(x+1.06,z),iso(x+1.06,z+1.06),iso(x,z+1.06))}
+ poly('#f3dcc0',iso(-X,-Z),iso(-X,Z),iso(-X,Z,8),iso(-X,-Z,8));for(const[p0,p1]of win)poly('#8fd3ee',iso(-X,p0,2),iso(-X,p1,2),iso(-X,p1,6.6),iso(-X,p0,6.6));
+ poly('#ffe9cd',iso(-X,-Z),iso(X,-Z),iso(X,-Z,8),iso(-X,-Z,8));poly('#ffc46b',iso(DOOR[0],-Z),iso(DOOR[1],-Z),iso(DOOR[1],-Z,7),iso(DOOR[0],-Z,7));
+ const D=[{z:st.z,f(){const[x,y]=iso(st.x,st.z),s=1.05,awake=mode!=='idle'||people.length;if(mode==='watch'||mode==='map')for(let k=0;k<3;k++){const u=(t*.6+k/3)%1;kc.globalAlpha=.6*(1-u);kc.strokeStyle='#23b56c';kc.lineWidth=3;kc.beginPath();kc.ellipse(x,y,12+u*70,(12+u*70)*.5,0,0,7);kc.stroke()}kc.globalAlpha=1;
+  ell('#5b7f63',x,y+8*s,14*s,5*s,.35);ell('#f0694c',x,y+1*s,11*s,10*s);kc.fillStyle='#e3b04b';kc.fillRect(x-16*s,y-7*s,32*s,7*s);kc.fillStyle='#fffaf0';kc.beginPath();kc.moveTo(x-16*s,y-6*s);kc.bezierCurveTo(x-16*s,y-32*s,x+16*s,y-32*s,x+16*s,y-6*s);kc.fill();ell('#3b4a57',x,y-24*s,8*s,3.2*s);for(const k of[-1,1]){if(t%3<.13)ell('#2b2f36',x+k*5.6*s,y-13*s,2.8*s,.8);else ell('#2b2f36',x+k*5.6*s,y-13*s,2.5*s,3.3*s);ell('#ffab9b',x+k*10.5*s,y-9*s,2.4*s,1.5*s,.9)}}}];
+ for(const o of people)if(o.in)D.push({z:o.z,f(){let[x,y]=iso(o.x,o.z);ell('#4b6b52',x,y,11,4.6,.35);y-=o.wait>0?0:Math.abs(Math.sin(o.t*7))*4;for(const[e,c]of[[2.6,'#fff'],[0,o.c]]){kc.fillStyle=c;const w=11+e,tp=y-25-e;kc.beginPath();kc.moveTo(x-w,y-1+e);kc.bezierCurveTo(x-w,tp,x+w,tp,x+w,y-1+e);kc.bezierCurveTo(x+w*.7,y+4+e,x-w*.7,y+4+e,x-w,y-1+e);kc.fill();kc.beginPath();kc.arc(x,y-25,9+e,0,7);kc.fill()}for(const k of[-1,1])ell('#1d2733',x+k*3,y-24.5,1.4,2)}});
+ D.sort((u,v)=>u.z-v.z).forEach(d=>d.f());
+ const lab=mode==='map'||mode==='park'?Math.min(100,Math.round(known/(1728-hid.reduce((u,v)=>u+v,0))*100))+'%':seen;kc.fillStyle='rgba(35,48,58,.9)';kc.beginPath();kc.roundRect(272,288,126,50,25);kc.fill();ell(seen?'#5b93ff':'#7c8894',299,313,10,10);kc.fillStyle='#fff';kc.font='700 32px Inter,system-ui,sans-serif';kc.textAlign='center';kc.fillText(lab,350,324.5)};
+let mf=1;const drawMap=()=>{mf+=((mode==='watch'?(near>.5?.22:.6):1)-mf)*.05;m2.clearRect(0,0,960,720);for(let j=0;j<36;j++)for(let i=0;i<48;i++){const c=j*48+i,v=M[c];if(!v)continue;const u=Math.min(1,(now-born[c])*2.2),s=20*Math.min(1,u*1.6)-2;m2.fillStyle=v===2?`rgba(255,205,96,${(.95-.2*u)*mf})`:`rgba(60,240,155,${(.8-.6*u)*mf})`;m2.fillRect(i*20+10-s/2,j*20+10-s/2,s,s)}
+ m2.lineWidth=2;for(const h of hits){m2.strokeStyle='rgba(120,255,190,.5)';m2.beginPath();m2.moveTo((st.x+X)*20,(st.z+Z)*20);m2.lineTo((h[0]+X)*20,(h[1]+Z)*20);m2.stroke();if(h[2]){m2.fillStyle='#fff3c4';m2.beginPath();m2.arc((h[0]+X)*20,(h[1]+Z)*20,5,0,7);m2.fill()}}mt.needsUpdate=true};
+
+// ---------- camera: close on the rover, or the whole room
+const cam=new T.PerspectiveCamera(32,1,.5,900);let near=1,view=1;const at=new T.Vector3(st.x,.7,st.z);
+const size=()=>{const w=innerWidth,h=innerHeight;R3.setPixelRatio(Math.min(2,devicePixelRatio||1));R3.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};addEventListener('resize',size);size();
+const place=dt=>{near+=(view-near)*Math.min(1,dt*2.6);const e=near*near*(3-2*near),tall=Math.max(1,1.36/cam.aspect),D=(1-e)*92*tall+e*8.4*Math.max(1,.95/cam.aspect),ph=(1-e)*.82+e*.17,th=.5+.12*Math.sin(now*.12)*e;
+ at.lerp(new T.Vector3(st.x*e+(1-e)*(tall>1.5?1.2:0),.75*e+(1-e)*(tall>1.5?-6:1.5),st.z*e+(1-e)*(tall>1.5?4:1)),Math.min(1,dt*7));cam.position.set(at.x+Math.sin(th)*Math.cos(ph)*D,at.y+Math.sin(ph)*D,at.z+Math.cos(th)*Math.cos(ph)*D);cam.lookAt(at)};
+$('cam').onclick=()=>{view=view?0:1;$('cam').textContent=view?'See the room':'Get closer'};
+const wideView=()=>{view=0;$('cam').textContent='Get closer'};
+$('map').onclick=()=>{for(const o of people)S.remove(o.g);people.length=0;seen=0;M.fill(0);tried.clear();path=[];mode='map';$('map').textContent='Start again';$('add').disabled=true;wideView();say('Exploring.','Every green square is floor it has measured. Yellow is a wall or furniture.')};
+$('add').onclick=()=>{if(people.length>=4){S.remove(people.shift().g)}person();if(mode==='idle'){mode='watch';M.fill(1);for(let c=0;c<1728;c++)if(G[c])M[c]=2}wideView()};
+const rc=new T.Raycaster(),hitS=new T.Sphere(),pl=new T.Plane(new T.Vector3(0,1,0),0),v3=new T.Vector3();
+$('gl').onpointerdown=e=>{rc.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),cam);hitS.set(new T.Vector3(st.x,.55,st.z),near>.5?.62:2.2);
+ if(rc.ray.intersectsSphere(hitS)){rc.ray.intersectSphere(hitS,v3);const dx=st.x-v3.x,dz=st.z-v3.z,d=Math.hypot(dx,dz)||1;st.wx+=dx/d*4.4;st.wz+=dz/d*4.4;try{navigator.vibrate?.(15)}catch(x){}if(mode==='idle')say(['Nice try.','Still standing.','It rolls the ball under itself to catch the fall.','You can’t win this one.'][pushes++%4],'Tap the floor to send it somewhere.');return}
+ if(rc.ray.intersectPlane(pl,v3)&&mode!=='map'&&mode!=='park'){let b=-1,bd=99;for(let c=0;c<1728;c++)if(okc[c]){const[x,z]=pos(c),d=Math.hypot(x-v3.x,z-v3.z);if(d<bd){bd=d;b=c}}if(b>=0&&bd<6){go(b,false);dot.position.set(...[pos(b)[0],.2,pos(b)[1]]);dotT=1}}};
+let pushes=0,dotT=0;const dot=new T.Mesh(new T.RingGeometry(.5,.72,40).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#fff',transparent:true,depthTest:false}));dot.renderOrder=3;S.add(dot);
+addEventListener('keydown',e=>{const k={ArrowUp:[-.4,-1],ArrowDown:[.4,1],ArrowLeft:[-1,.4],ArrowRight:[1,-.4]}[e.key];if(k&&mode!=='map'&&mode!=='park'){e.preventDefault();const c=cell(st.x+k[0]*5,st.z+k[1]*5);if(okc[c])go(c,false)}});
+
+let last=0,acc=0,tickN=0,ry=0;
+const frame=t=>{t/=1000;const dt=Math.min(.05,t-last||.016);last=t;now+=dt;acc+=dt;
+ while(acc>1/240){acc-=1/240;if(tickN++%4===0)think();phys(1/240)}
+ look(dt);walk(dt);if(mode!=='map'&&mode!=='park')$('add').disabled=false;
+ const sp=Math.hypot(st.vx,st.vz);if(sp>1.2){const a=Math.atan2(st.vx,st.vz);st.h+=((a-st.h+Math.PI*3)%(Math.PI*2)-Math.PI)*Math.min(1,dt*6)}else if(mode==='watch'){const o=people.find(o=>o.in);if(o){const a=Math.atan2(o.x-st.x,o.z-st.z);st.h+=((a-st.h+Math.PI*3)%(Math.PI*2)-Math.PI)*Math.min(1,dt*5)}}
+ {const on=st.x>-19.5&&st.x<3.5&&st.z>-11&&st.z<3.4;ry+=((on?.13:0)-ry)*Math.min(1,dt*14)}rv.position.set(st.x,ry,st.z);const l=Math.hypot(st.ax,st.az);body.quaternion.setFromAxisAngle(new T.Vector3(0,1,0),st.h);if(l>1e-5)body.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(st.az/l,0,-st.ax/l),l));ballG.quaternion.copy(q);
+ rv.scale.setScalar(SC*(1+(1-near)*1.1));ringM.color.set(seen?'#3dff94':'#59d68a').multiplyScalar(seen?1.1+.5*Math.sin(now*6):1);
+ dotT=Math.max(0,dotT-dt*1.4);dot.material.opacity=dotT;dot.scale.setScalar(1+(1-dotT)*.8);
+ place(dt);drawMap();drawKey(now);R3.render(S,cam);requestAnimationFrame(frame)};
+requestAnimationFrame(frame);
+window.__rover={ // for testing
+st,get mode(){return mode},get path(){return path.length},people,M,get seen(){return seen},run(sec){for(let i=0;i<sec*60;i++){now+=1/60;for(let k=0;k<4;k++){if(k===0)think();phys(1/240)}look(1/60);walk(1/60)}}};
+</script>
+</body>
+</html>
